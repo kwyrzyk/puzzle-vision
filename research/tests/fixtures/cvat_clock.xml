@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rubik's Clock cube_0001 after the 1st scramble of tests/fixtures/tnoodle_clock.csv -->
+<annotations>
+    <version>1.1</version>
+    <meta>
+        <project>
+            <tasks>
+                <task>
+                    <id>39</id>
+                    <name>cube_0001</name>
+                </task>
+            </tasks>
+        </project>
+    </meta>
+    <image id="0" name="1_front.jpg" subset="default" task_id="39" width="300" height="300">
+        <polygon label="clock" points="0,0;300,0;300,300;0,300" />
+        <box label="3" xtl="0" ytl="0" xbr="100" ybr="100" />
+        <box label="8" xtl="100" ytl="0" xbr="200" ybr="100" />
+        <box label="2" xtl="200" ytl="0" xbr="300" ybr="100" />
+        <box label="5" xtl="0" ytl="100" xbr="100" ybr="200" />
+        <box label="12" xtl="100" ytl="100" xbr="200" ybr="200" />
+        <box label="8" xtl="200" ytl="100" xbr="300" ybr="200" />
+        <box label="8" xtl="0" ytl="200" xbr="100" ybr="300" />
+        <box label="12" xtl="100" ytl="200" xbr="200" ybr="300" />
+        <box label="9" xtl="200" ytl="200" xbr="300" ybr="300" />
+    </image>
+    <image id="1" name="2_back_1.jpg" subset="default" task_id="39" width="300" height="300">
+        <polygon label="clock" points="0,0;300,0;300,300;0,300" />
+        <box label="6" xtl="200" ytl="100" xbr="300" ybr="200" />
+        <box label="3" xtl="0" ytl="200" xbr="100" ybr="300" />
+        <box label="2" xtl="100" ytl="200" xbr="200" ybr="300" />
+        <box label="12" xtl="100" ytl="100" xbr="200" ybr="200" />
+        <box label="9" xtl="0" ytl="100" xbr="100" ybr="200" />
+        <box label="10" xtl="0" ytl="0" xbr="100" ybr="100" />
+        <box label="4" xtl="200" ytl="200" xbr="300" ybr="300" />
+        <box label="9" xtl="100" ytl="0" xbr="200" ybr="100" />
+        <box label="9" xtl="200" ytl="0" xbr="300" ybr="100" />
+    </image>
+</annotations>

@@ -10,13 +10,13 @@ from pathlib import Path
 import shutil
 
 from puzzle_vision.annotations import ImageAnnotation
-from puzzle_vision.export.base import CLASSES, DatasetWriter, Shape, register, shapes
+from puzzle_vision.export.base import DatasetWriter, Shape, register, shapes
 
 
 @register("yolo-seg")
 class YoloSegWriter(DatasetWriter):
-    def __init__(self, out_dir: Path) -> None:
-        super().__init__(out_dir)
+    def __init__(self, out_dir: Path, classes: tuple[str, ...]) -> None:
+        super().__init__(out_dir, classes)
         self._splits: list[str] = []
 
     def add(self, split: str, image: ImageAnnotation, source: Path) -> None:
@@ -26,12 +26,13 @@ class YoloSegWriter(DatasetWriter):
                 (self.out_dir / kind / split).mkdir(parents=True)
         name = file_stem(image)
         shutil.copyfile(source, self.out_dir / "images" / split / f"{name}{source.suffix}")
-        write_labels(self.out_dir / "labels" / split / f"{name}.txt", shapes(image), image.size)
+        labels = self.out_dir / "labels" / split / f"{name}.txt"
+        write_labels(labels, shapes(image, self.classes), image.size)
 
     def close(self) -> None:
         # no 'path' key: Ultralytics then resolves split folders relative to data.yaml
         lines = [f"{split}: images/{split}" for split in self._splits]
-        lines += ["names:", *(f"  {i}: {name}" for i, name in enumerate(CLASSES))]
+        lines += ["names:", *(f"  {i}: {name}" for i, name in enumerate(self.classes))]
         (self.out_dir / "data.yaml").write_text("".join(f"{line}\n" for line in lines))
 
 

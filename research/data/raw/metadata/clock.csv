@@ -1,6 +1,6 @@
 cube_id,puzzle_id,camera_id,scramble
 cube_0001,4,2,UR0+ DR4- DL5- UL1+ U3- R5- D0+ L2- ALL6+ y2 U0+ R5- D4+ L4+ ALL3-
-cube_0002,4,2,UR1+ DR1- DL3- UL1+ U2+ R6+ D2- L5+ ALL3+ y2 U1+ R4- D2+ L3- ALL1+
+cube_0002,4,2,UR1- DR1- DL3- UL1+ U2+ R6+ D2- L5+ ALL3+ y2 U1+ R4- D2+ L3- ALL1+
 cube_0003,4,2,UR4+ DR1+ DL3+ UL0+ U5+ R1+ D1- L4- ALL1+ y2 U5+ R0+ D2+ L6+ ALL2+
 cube_0004,4,2,UR5+ DR6+ DL6+ UL2+ U5+ R5+ D2+ L1- ALL6+ y2 U0+ R3- D5- L3+ ALL2-
 cube_0005,4,2,UR6+ DR5+ DL5+ UL5- U5- R0+ D6+ L5- ALL3- y2 U5- R1- D0+ L5+ ALL1+

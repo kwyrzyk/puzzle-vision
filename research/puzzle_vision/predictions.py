@@ -9,15 +9,12 @@ from typing import Any, NamedTuple
 import numpy as np
 from PIL import Image, ImageDraw
 
-from puzzle_vision.annotations import OUTLINE_LABEL, ImageAnnotation, Point, Sticker
-from puzzle_vision.cube import COLOR
-from puzzle_vision.export import CLASSES
-
-FACE_OF_CLASS = {CLASSES.index(color): face for face, color in COLOR.items()}
+from puzzle_vision.annotations import ImageAnnotation, Region
+from puzzle_vision.puzzles import Point
 
 
 class Detection(NamedTuple):
-    class_id: int
+    class_id: int  # index in Puzzle.classes, 0 = outline
     polygon: list[Point]  # pixels
     conf: float
 
@@ -67,14 +64,11 @@ def deduplicate(detections: list[Detection], max_iou: float = 0.5) -> list[Detec
     return kept
 
 
-def to_annotation(image: ImageAnnotation, detections: list[Detection]) -> ImageAnnotation:
-    """The annotated photo with stickers and outlines from detections"""
-    outline = CLASSES.index(OUTLINE_LABEL)
+def to_annotation(
+    image: ImageAnnotation, detections: list[Detection], classes: tuple[str, ...]
+) -> ImageAnnotation:
+    """The annotated photo with regions and outlines from detections; classes: Puzzle.classes"""
     return image._replace(
-        stickers=[
-            Sticker(FACE_OF_CLASS[d.class_id], d.polygon)
-            for d in detections
-            if d.class_id in FACE_OF_CLASS
-        ],
-        outlines=[d.polygon for d in detections if d.class_id == outline],
+        regions=[Region(classes[d.class_id], d.polygon) for d in detections if d.class_id],
+        outlines=[d.polygon for d in detections if d.class_id == 0],
     )

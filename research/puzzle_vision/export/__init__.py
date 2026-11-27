@@ -8,9 +8,9 @@ from pathlib import Path
 
 from puzzle_vision.annotations import ImageAnnotation
 from puzzle_vision.export import yolo  # noqa: F401 - registers the writer
-from puzzle_vision.export.base import CLASSES, WRITERS, DatasetWriter, Shape, register, shapes
+from puzzle_vision.export.base import WRITERS, DatasetWriter, Shape, register, shapes
 
-__all__ = ["CLASSES", "WRITERS", "DatasetWriter", "Shape", "export", "register", "shapes"]
+__all__ = ["WRITERS", "DatasetWriter", "Shape", "export", "register", "shapes"]
 
 
 def export(

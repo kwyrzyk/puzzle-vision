@@ -1,4 +1,4 @@
-"""Raw data: CVAT annotations agree with the scrambles in metadata/3x3.csv."""
+"""Raw data: CVAT annotations agree with the scrambles in metadata/<type>.csv."""
 
 import csv
 from pathlib import Path
@@ -6,86 +6,116 @@ from pathlib import Path
 from PIL import Image
 import pytest
 
-from puzzle_vision.annotations import ImageAnnotation, Sticker, parse_cvat, set_face_colors
-from puzzle_vision.config import PUZZLE_3X3, cvat_annotations, raw_images_dir, raw_metadata
-from puzzle_vision.cube import FACELETS_PER_FACE, CubeState, Face
+from puzzle_vision.annotations import ImageAnnotation, Region, parse_cvat, set_photo
+from puzzle_vision.config import (
+    PUZZLE_3X3,
+    PUZZLE_CLOCK,
+    cvat_annotations,
+    raw_images_dir,
+    raw_metadata,
+)
 from puzzle_vision.export import shapes
 from puzzle_vision.export.yolo import read_labels, write_labels
-from puzzle_vision.predictions import FACE_OF_CLASS
+from puzzle_vision.puzzles import PUZZLES
+from puzzle_vision.puzzles.base import Puzzle
 
 EXIF_ORIENTATION = 0x0112
 TRANSPOSED = {5, 6, 7, 8}  # EXIF orientations that swap width and height
 
-CVAT_ANNOTATIONS = cvat_annotations(PUZZLE_3X3)
 
-with raw_metadata(PUZZLE_3X3).open(newline="") as f:
-    SCRAMBLES = {row["cube_id"]: row["scramble"] for row in csv.DictReader(f)}
+def _scrambles(puzzle: str) -> dict[str, str]:
+    with raw_metadata(puzzle).open(newline="") as f:
+        return {row["cube_id"]: row["scramble"] for row in csv.DictReader(f)}
+
+
+SCRAMBLES = {puzzle: _scrambles(puzzle) for puzzle in PUZZLES}
 
 # Errors found in the data, to be fixed in CVAT; strict xfail fails once fixed
-KNOWN_ERRORS = {}
+KNOWN_ERRORS: dict[str, dict[str, str]] = {
+    PUZZLE_3X3: {},
+    PUZZLE_CLOCK: {},
+}
 
 pytestmark = pytest.mark.skipif(
-    not CVAT_ANNOTATIONS.exists(), reason="annotations not pulled (run `dvc pull`)"
+    not all(cvat_annotations(puzzle).exists() for puzzle in PUZZLES),
+    reason="annotations not pulled (run `dvc pull`)",
 )
 
 
 @pytest.fixture(scope="module")
-def images() -> dict[str, list[ImageAnnotation]]:
-    by_cube: dict[str, list[ImageAnnotation]] = {cube_id: [] for cube_id in SCRAMBLES}
-    for image in parse_cvat(CVAT_ANNOTATIONS):
-        by_cube[image.cube_id].append(image)
-    return by_cube
+def images() -> dict[str, dict[str, list[ImageAnnotation]]]:
+    """Puzzle type -> cube_id -> photos"""
+    by_puzzle: dict[str, dict[str, list[ImageAnnotation]]] = {}
+    for puzzle, scrambles in SCRAMBLES.items():
+        by_cube: dict[str, list[ImageAnnotation]] = {cube_id: [] for cube_id in scrambles}
+        for image in parse_cvat(cvat_annotations(puzzle), PUZZLES[puzzle]):
+            by_cube[image.cube_id].append(image)
+        by_puzzle[puzzle] = by_cube
+    return by_puzzle
 
 
 @pytest.mark.parametrize(
-    "cube_id",
+    ("puzzle", "cube_id"),
     [
-        pytest.param(cube_id, marks=pytest.mark.xfail(reason=KNOWN_ERRORS[cube_id], strict=True))
-        if cube_id in KNOWN_ERRORS
-        else cube_id
-        for cube_id in SCRAMBLES
+        pytest.param(
+            puzzle,
+            cube_id,
+            marks=pytest.mark.xfail(reason=KNOWN_ERRORS[puzzle][cube_id], strict=True),
+        )
+        if cube_id in KNOWN_ERRORS[puzzle]
+        else (puzzle, cube_id)
+        for puzzle, scrambles in SCRAMBLES.items()
+        for cube_id in scrambles
     ],
 )
 def test_annotations_match_scramble(
-    images: dict[str, list[ImageAnnotation]], cube_id: str
+    images: dict[str, dict[str, list[ImageAnnotation]]], puzzle: str, cube_id: str
 ) -> None:
-    assert sorted(image.face for image in images[cube_id]) == list(Face)
-    state, problems = CubeState(), []
-    for image in images[cube_id]:
+    puzzle_class = PUZZLES[puzzle]
+    photos = images[puzzle][cube_id]
+    assert sorted(image.face for image in photos) == list(puzzle_class.faces)
+    state, problems = puzzle_class(), []
+    for image in photos:
         if len(image.outlines) != 1:
             problems.append(f"{image.face.name}: {len(image.outlines)} outlines")
-        if len(image.stickers) == FACELETS_PER_FACE:
-            set_face_colors(state, image)
+        if len(image.regions) == puzzle_class.cell_count(image.face):
+            set_photo(state, image)
         else:
-            problems.append(f"{image.face.name}: {len(image.stickers)} stickers")
-    differences = state.differences(CubeState.from_scramble(SCRAMBLES[cube_id]))
-    names = [f"{f.face.name}{f.index + 1}" for f in differences]
+            problems.append(f"{image.face.name}: {len(image.regions)} cells")
+    differences = state.differences(puzzle_class.from_scramble(SCRAMBLES[puzzle][cube_id]))
+    names = [f"{cell.face.name}{cell.index + 1}" for cell in differences]
     assert not names, (names, state.defects())
     assert not problems
 
 
-def test_images_match_annotated_size(images: dict[str, list[ImageAnnotation]]) -> None:
-    for image in (image for cube in images.values() for image in cube):
-        with Image.open(raw_images_dir(PUZZLE_3X3) / image.cube_id / image.file_name) as photo:
+@pytest.mark.parametrize("puzzle", PUZZLES)
+def test_images_match_annotated_size(
+    images: dict[str, dict[str, list[ImageAnnotation]]], puzzle: str
+) -> None:
+    for image in (image for cube in images[puzzle].values() for image in cube):
+        with Image.open(raw_images_dir(puzzle) / image.cube_id / image.file_name) as photo:
             width, height = photo.size
             if photo.getexif().get(EXIF_ORIENTATION) in TRANSPOSED:
                 width, height = height, width
         assert (width, height) == image.size, (image.cube_id, image.file_name)
 
 
+@pytest.mark.parametrize("puzzle", PUZZLES)
 def test_yolo_labels_reproduce_scramble(
-    images: dict[str, list[ImageAnnotation]], tmp_path: Path
+    images: dict[str, dict[str, list[ImageAnnotation]]], puzzle: str, tmp_path: Path
 ) -> None:
-    """Colors read back from written YOLO labels give the scrambled cube"""
-    for cube_id in SCRAMBLES.keys() - KNOWN_ERRORS.keys():
-        state = CubeState()
-        for image in images[cube_id]:
+    """Cell values read back from written YOLO labels give the scrambled puzzle"""
+    puzzle_class: type[Puzzle] = PUZZLES[puzzle]
+    classes = puzzle_class.classes
+    for cube_id in SCRAMBLES[puzzle].keys() - KNOWN_ERRORS[puzzle].keys():
+        state = puzzle_class()
+        for image in images[puzzle][cube_id]:
             path = tmp_path / f"{cube_id}_{image.file_name}.txt"
-            write_labels(path, shapes(image), image.size)
-            stickers = [
-                Sticker(FACE_OF_CLASS[class_id], polygon)
+            write_labels(path, shapes(image, classes), image.size)
+            regions = [
+                Region(classes[class_id], polygon)
                 for class_id, polygon in read_labels(path, image.size)
-                if class_id in FACE_OF_CLASS
+                if class_id
             ]
-            set_face_colors(state, image._replace(stickers=stickers))
-        assert state == CubeState.from_scramble(SCRAMBLES[cube_id]), cube_id
+            set_photo(state, image._replace(regions=regions))
+        assert state == puzzle_class.from_scramble(SCRAMBLES[puzzle][cube_id]), cube_id
