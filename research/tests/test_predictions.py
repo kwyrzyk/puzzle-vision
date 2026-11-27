@@ -4,8 +4,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from puzzle_vision.annotations import Point, parse_cvat
-from puzzle_vision.cube import Face
+from puzzle_vision.annotations import Region, parse_cvat
 from puzzle_vision.predictions import (
     Detection,
     deduplicate,
@@ -13,8 +12,10 @@ from puzzle_vision.predictions import (
     polygon_iou,
     to_annotation,
 )
+from puzzle_vision.puzzles import Point
+from puzzle_vision.puzzles.puzzle_3x3 import Puzzle3x3
 
-FIXTURE = Path(__file__).parent / "fixtures" / "cvat_annotations.xml"
+FIXTURE_3X3 = Path(__file__).parent / "fixtures" / "cvat_3x3.xml"
 
 
 def square(x: float, y: float, side: float = 100) -> list[Point]:
@@ -48,12 +49,11 @@ def test_deduplicate() -> None:
     assert deduplicate([yellow, green, white]) == [white, green]
 
 
-def test_to_annotation() -> None:
-    photo = parse_cvat(FIXTURE)[0]
+def test_to_annotation_3x3() -> None:
+    photo = parse_cvat(FIXTURE_3X3, Puzzle3x3)[0]
     outline = Detection(0, square(0, 0, 300), 0.8)
-    predicted = to_annotation(photo, [outline, Detection(2, square(0, 0), 0.9)])
-    assert predicted._replace(stickers=[], outlines=[]) == photo._replace(stickers=[], outlines=[])
+    detections = [outline, Detection(2, square(0, 0), 0.9)]
+    predicted = to_annotation(photo, detections, Puzzle3x3.classes)
+    assert predicted._replace(regions=[], outlines=[]) == photo._replace(regions=[], outlines=[])
     assert predicted.outlines == [outline.polygon]
-    assert [(sticker.color, sticker.polygon) for sticker in predicted.stickers] == [
-        (Face.F, square(0, 0))
-    ]
+    assert predicted.regions == [Region("green", square(0, 0))]

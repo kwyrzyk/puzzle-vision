@@ -14,7 +14,8 @@ from puzzle_vision.config import (
     raw_metadata,
     raw_videos_dir,
 )
-from puzzle_vision.cube import parse_moves
+from puzzle_vision.puzzles.puzzle_3x3 import Puzzle3x3
+from puzzle_vision.puzzles.puzzle_clock import PuzzleClock
 
 # photo files of a sample, per puzzle type
 FILES = {
@@ -29,8 +30,6 @@ FILES = {
     PUZZLE_CLOCK: ["1_front.jpg", "2_back.jpg"],
 }
 CUBE_ID = re.compile(r"cube_\d{4}")
-CLOCK_MOVE = re.compile(r"(UR|DR|DL|UL|U|R|D|L|ALL)[0-6][+-]")
-PINS = {"UR", "DR", "DL", "UL"}
 
 
 def read_csv(name: str) -> list[dict[str, str]]:
@@ -78,9 +77,9 @@ def test_foreign_keys_exist(puzzle: str) -> None:
         assert row["camera_id"] in cameras, row["cube_id"]
 
 
-def test_cube_scrambles_are_in_valid_wca_notation() -> None:
+def test_3x3_scrambles_are_in_valid_wca_notation() -> None:
     for row in samples(PUZZLE_3X3):
-        moves = parse_moves(row["scramble"])  # ValueError on an invalid move
+        moves = Puzzle3x3.parse_moves(row["scramble"])  # ValueError on an invalid move
         assert moves, row["cube_id"]
 
         # no same face move twice in a row
@@ -90,17 +89,11 @@ def test_cube_scrambles_are_in_valid_wca_notation() -> None:
 
 def test_clock_scrambles_are_in_valid_wca_notation() -> None:
     for row in samples(PUZZLE_CLOCK):
-        tokens = row["scramble"].split()
-        assert tokens.count("y2") == 1, row["cube_id"]
-        moves = [t for t in tokens if t != "y2"]
-        # final pin positions of older scrambles may follow the moves
-        while moves and moves[-1] in PINS:
-            moves.pop()
-        bad = [t for t in moves if not CLOCK_MOVE.fullmatch(t)]
-        assert not bad, f"{row['cube_id']}: {bad}"
+        moves = PuzzleClock.parse_moves(row["scramble"])  # ValueError on an invalid move
+        assert moves.count(None) == 1, f"{row['cube_id']}: one y2 expected"
 
 
-def test_videos_belong_to_samples() -> None:
+def test_3x3_videos_belong_to_samples() -> None:
     cube_ids = {row["cube_id"] for row in samples(PUZZLE_3X3)}
     for row in read_csv("3x3_videos.csv"):
         assert row["cube_id"] in cube_ids, row
@@ -128,7 +121,7 @@ def test_every_sample_has_folder_with_its_photos(puzzle: str) -> None:
 
 
 @pytest.mark.skipif(not raw_videos_dir(PUZZLE_3X3).is_dir(), reason="raw videos not pulled")
-def test_every_video_exists() -> None:
+def test_every_3x3_video_exists() -> None:
     for row in read_csv("3x3_videos.csv"):
         assert (
             raw_videos_dir(PUZZLE_3X3) / row["cube_id"] / f"{row['video_id']}.mp4"
