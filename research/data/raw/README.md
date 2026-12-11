@@ -67,6 +67,8 @@ interactively).
 - `puzzle_id` → `puzzles.csv`, a puzzle of this type,
 - `camera_id` → `cameras.csv`,
 - `scramble` – sequence applied to the solved puzzle before taking photos.
+- `hdr` (3x3 only) – `true` if the photos were taken with the camera's multi-frame HDR (default
+  camera apps: cubes 1-35, 45), `false` for single frames without HDR (Open Camera).
 
 ### Convention
 Scrambles are in official WCA (World Cube Association) convention, each of the letters U (up), F (front), R (right), B (back), L (left), D (down) describes a clockwise move of the given face, a letter with ' indicates a counter-clockwise move, e.g. R'. A letter followed by 2 indicates a double move (180°), e.g. F2.

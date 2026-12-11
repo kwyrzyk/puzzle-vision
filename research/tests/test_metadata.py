@@ -77,6 +77,10 @@ def test_foreign_keys_exist(puzzle: str) -> None:
         assert row["camera_id"] in cameras, row["cube_id"]
 
 
+def test_3x3_hdr_is_a_boolean() -> None:
+    assert {row["hdr"] for row in samples(PUZZLE_3X3)} <= {"true", "false"}
+
+
 def test_3x3_scrambles_are_in_valid_wca_notation() -> None:
     for row in samples(PUZZLE_3X3):
         moves = Puzzle3x3.parse_moves(row["scramble"])  # ValueError on an invalid move

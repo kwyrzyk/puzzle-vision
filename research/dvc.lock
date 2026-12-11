@@ -49,13 +49,13 @@ stages:
     deps:
     - path: data/raw/annotations/3x3.xml
       hash: md5
-      md5: 5e3c63cbf1cef5f7679e51e5389f173d
-      size: 474166
+      md5: a02be5609c70127cf7206f8c7bc4179a
+      size: 647560
     - path: data/raw/images/3x3
       hash: md5
-      md5: 24b265333441194c67be79428f1c9c95.dir
-      size: 572774497
-      nfiles: 210
+      md5: 7d47237bb0a57998ef5553b7a77fe1d9.dir
+      size: 734947726
+      nfiles: 288
     - path: puzzle_vision/annotations.py
       hash: md5
       md5: 7d1eb5514d1ea9199cb086c017c9d30b
@@ -87,21 +87,21 @@ stages:
     outs:
     - path: data/processed/yolo_seg/3x3
       hash: md5
-      md5: 61ccdeca84c52e51b9d4602d161fc20f.dir
-      size: 572930033
-      nfiles: 421
+      md5: fd622822b9d29d7ed49eccef7c703f3f.dir
+      size: 735160982
+      nfiles: 577
   yolo_seg@clock:
     cmd: python -m puzzle_vision.dataset --puzzle clock --format yolo-seg
       --train 0.6 --val 0.1 --seed 42
     deps:
     - path: data/raw/annotations/clock.xml
       hash: md5
-      md5: 3a8973c06d27cec03aed24ed713306ae
+      md5: 05a07e4f2664556e9b802aa24329172e
       size: 77320
     - path: data/raw/images/clock
       hash: md5
-      md5: c9abe3fc7f5bd46988a196c79c10691c.dir
-      size: 97484873
+      md5: d1869fdcdeb263703ebd47e0556fd463.dir
+      size: 97637367
       nfiles: 40
     - path: puzzle_vision/annotations.py
       hash: md5
@@ -134,6 +134,6 @@ stages:
     outs:
     - path: data/processed/yolo_seg/clock
       hash: md5
-      md5: ee378328776f1fbcf1caf4b4846d602d.dir
-      size: 97514715
+      md5: dc97d26691b0b756abab3f19ec86d965.dir
+      size: 97667227
       nfiles: 81
