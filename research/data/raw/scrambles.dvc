@@ -1,0 +1,6 @@
+outs:
+- md5: 46eddbb894aaef8b9f7d533f5a6ecb09.dir
+  size: 399667621
+  nfiles: 340
+  hash: md5
+  path: scrambles
