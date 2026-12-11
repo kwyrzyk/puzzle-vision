@@ -1,0 +1,98 @@
+/* Fantasy: candy pink and purple, Polish */
+.en { display: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #ffd1e8, #c9b6ff);
+  color: #4a1d6b;
+  font-family: "Comic Sans MS", "Comic Neue", cursive;
+}
+
+#main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+#header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#title {
+  font-size: 30px;
+  color: #d6338a;
+  text-shadow: 2px 2px 0 #ffffff;
+}
+
+select {
+  border: 2px solid #d6338a;
+  border-radius: 10px;
+  background: #fff0f8;
+  color: #4a1d6b;
+}
+
+#scramble-box {
+  margin-top: 20px;
+  padding: 18px 24px;
+  background: #fffafd;
+  border: 3px dashed #b36bff;
+  border-radius: 20px;
+}
+
+#scramble-label {
+  color: #d6338a;
+  border-bottom: 2px dotted #d6338a;
+  display: inline-block;
+}
+
+#scramble {
+  font-size: 26px;
+  margin: 12px 0;
+}
+
+#prev, #next {
+  background: #b36bff;
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 6px 18px;
+}
+
+#timer {
+  font-size: 110px;
+  text-align: center;
+  margin-top: 30px;
+  color: #ffffff;
+  text-shadow: 4px 4px 0 #d6338a;
+}
+
+#stats {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#times-box {
+  width: 280px;
+  margin: 0 auto;
+  background: #ffffffaa;
+  border-radius: 16px;
+  padding: 10px 16px;
+}
+
+#times-title {
+  font-size: 18px;
+  color: #d6338a;
+  text-align: center;
+}
+
+#times {
+  width: 100%;
+  text-align: center;
+}
+
+#times td {
+  border-top: 1px solid #e7c6ff;
+}

@@ -121,3 +121,39 @@ one task per clock (task name = `cube_NNNN`). On every photo:
 
 Hours are read as on the photo, 12 o'clock at the top of the frame; they must agree with the
 scramble.
+
+## Scramble OCR
+Photos and screenshots of printed and displayed WCA scrambles, for reading scrambles (OCR).
+DVC: `scrambles.dvc`, one flat folder for both puzzle types (type only in the metadata):
+
+```
+scrambles/images/<type>_<kind>_<set>[-<number>].jpg   photo
+scrambles/images/<type>_<kind>_<set>[-<number>].png   screenshot of the same item
+metadata/scrambles.csv                                 truth, one row per scramble
+metadata/scramble_images.csv                           one row per image
+```
+
+Source: TNoodle (WCA scramble program) sheets generated 2026-11-28, sets A-Y of 3x3x3 and of
+Clock, 7 scrambles per set (`1`-`5`, extra `E1`, `E2`). The PDF itself is not kept;
+`scrambles.csv` has all 350 scrambles.
+
+| kind       | sets | what                                                                    |
+|------------|------|-------------------------------------------------------------------------|
+| `sheet`    | A-O  | the whole printed sheet, 7 scrambles                                    |
+| `scramble` | P-T  | one scramble cut out of the sheet (`number` = its row)                  |
+| `timer`    | U-Y  | `timer-mock/` page on a screen (laptop, monitor, phone); scramble `n` of the page = set `UVWXY[(n-1) // 7]`, row `(n-1) % 7` |
+
+`scramble_images.csv` columns:
+
+- `file` – name in `scrambles/images/`,
+- `type` – `3x3` or `clock`,
+- `source` – `photo` (phone camera) or `screenshot` (PDF page rendered and cropped, or the timer
+  page in headless Chromium, random resolution, crop and window size; crops never cut a move),
+- `kind`, `set`, `number` → `scrambles.csv` (`number` empty for a whole sheet = all 7),
+- `layout` – timer page style 1-5 (`timer-mock/css/<layout>.css`), empty otherwise,
+- `camera_id` → `cameras.csv`, empty for screenshots,
+- `visible` – empty if all moves are readable; otherwise the readable moves (a run of the
+  scramble, single scramble only). Glare that leaves the text readable keeps the full label.
+
+Photos were taken under varied light (daylight, lamp, dim, side shadow), angles and distances,
+paper flat or in hand; glare on screens is kept as hard cases.
