@@ -74,3 +74,10 @@ dev = [
     "rubiktwophase>=1.1.1",
     "ruff>=0.16.10",
 ]
+ocr = [
+    "onnxruntime>=1.32.0",
+    "rapidocr>=3.10.0",
+]
+yolo = [
+    "ultralytics==8.4.220",
+]
