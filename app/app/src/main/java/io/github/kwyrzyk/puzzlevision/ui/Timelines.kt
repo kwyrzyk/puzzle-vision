@@ -32,7 +32,7 @@ private class Series(val name: String, val value: (SavedFrame) -> Double?)
 /** One panel; [loose] is the limit within a window, null when there is none */
 private class Panel(val series: List<Series>, val strict: Double, val loose: Double?)
 
-/** The panels of notebook 3.3, in its order */
+/** The panels of notebook 3.5, in its order */
 private fun panelsOf(p: Params): List<Panel> {
     val strict = limits(p, gate_passed = false)
     val loose = limits(p, gate_passed = true)
@@ -51,7 +51,7 @@ private fun panelsOf(p: Params): List<Panel> {
 }
 
 /**
- * Metrics of every frame of a session, as the timeline of notebook 3.3: the limit dashed, the
+ * Metrics of every frame of a session, as the timeline of notebook 3.5: the limit dashed, the
  * loosened limit within a window dotted, windows shaded, captures green, duplicates orange.
  * Each panel shows 0 to 2 x its limit; larger values stay at the top.
  */
