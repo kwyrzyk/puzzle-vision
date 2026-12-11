@@ -15,7 +15,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class SavedFace(val first: Long, val last: Long, val colors: List<Lab>)
 
-/** What a frame of a session ended with; the JSON values are those of notebook 3.3 */
+/** What a frame of a session ended with; the JSON values are those of notebook 3.5 */
 @Serializable
 enum class FrameEvent {
     @SerialName("capture") CAPTURE,
@@ -23,7 +23,7 @@ enum class FrameEvent {
 }
 
 /**
- * One processed frame, a row of the timeline of notebook 3.3 with its column names.
+ * One processed frame, a row of the timeline of notebook 3.5 with its column names.
  * Metrics of the candidate with the smallest align; null without one.
  */
 @Serializable

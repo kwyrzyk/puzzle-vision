@@ -3,7 +3,7 @@ package io.github.kwyrzyk.puzzlevision.vision
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/* Params kept in notebook 3.3. naming convention for compatibility */
+/* Params kept in notebook 3.5. naming convention for compatibility */
 @Serializable
 data class Params(
     // Segmentation
