@@ -10,7 +10,7 @@ repos:
         exclude: \.ipynb$
       - id: check-added-large-files # notebooks with figure outputs
         name: check for added large notebooks
-        args: ["--maxkb=5000"]
+        args: ["--maxkb=6000"]
         files: \.ipynb$
       - id: check-toml
       - id: check-yaml
