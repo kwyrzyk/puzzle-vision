@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">DisMiss</string>
+    <string name="info_symbol" translatable="false">i</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_info">About this screen</string>
+    <string name="cd_back">Back</string>
 </resources>
