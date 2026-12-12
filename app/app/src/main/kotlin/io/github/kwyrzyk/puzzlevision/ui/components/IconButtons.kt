@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -25,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -63,10 +63,11 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun InfoButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = ChoiceBarButtonSize) {
     val description = stringResource(R.string.cd_info)
+    val letterSize = with(LocalDensity.current) { (size * 0.42f).toSp() }
     val letterStyle = TextStyle(
         fontFamily = PlexMono,
         fontWeight = FontWeight.SemiBold,
-        fontSize = (size.value * 0.42f).sp
+        fontSize = letterSize
     )
     Box(
         contentAlignment = Alignment.Center,
