@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -23,4 +24,16 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Puzzle Vision"
-include(":app")
+
+include(
+    ":core",
+    ":puzzles:cube-nxn:common:model",
+    ":puzzles:cube-nxn:cube3x3:model",
+    ":puzzles:cube-nxn:cube3x3:vision",
+    ":puzzles:clock:model",
+    ":puzzles:clock:vision",
+    ":vision",
+    ":ocr",
+    ":data",
+    ":app",
+)
