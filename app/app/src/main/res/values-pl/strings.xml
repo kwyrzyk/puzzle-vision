@@ -1,0 +1,5 @@
+<resources>
+    <string name="cd_settings">Ustawienia</string>
+    <string name="cd_info">Informacje o ekranie</string>
+    <string name="cd_back">Wstecz</string>
+</resources>
