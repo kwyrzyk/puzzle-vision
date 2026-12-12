@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.ui.components
+package io.github.kwyrzyk.puzzlevision.ui.components.net
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
