@@ -41,5 +41,5 @@ val AppTypography = Typography(
 
 object MonoStyles {
     val Scramble = mono(13).copy(lineHeight = 19.sp)
-    val Value = mono(14, FontWeight.Medium)
+    val Value = mono(16, FontWeight.Medium)
 }

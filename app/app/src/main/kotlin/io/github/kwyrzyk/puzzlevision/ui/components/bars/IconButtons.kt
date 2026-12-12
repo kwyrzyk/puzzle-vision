@@ -31,17 +31,16 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 import io.github.kwyrzyk.puzzlevision.ui.theme.PlexMono
 
-/** Choice bars use 36 dp buttons, header bars 44 dp. */
-val ChoiceBarButtonSize = 36.dp
-val HeaderBarButtonSize = 44.dp
+/** Minimum touch target of Material Design. */
+val BarButtonSize = 48.dp
 
 @Composable
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     SquareIconButton(
         R.drawable.ic_gear,
         R.string.cd_settings,
-        22.dp,
-        ChoiceBarButtonSize,
+        28.dp,
+        BarButtonSize,
         onClick,
         modifier
     )
@@ -52,8 +51,8 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     SquareIconButton(
         R.drawable.ic_back,
         R.string.cd_back,
-        20.dp,
-        HeaderBarButtonSize,
+        24.dp,
+        BarButtonSize,
         onClick,
         modifier
     )
@@ -61,7 +60,7 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** Explanation of the screen; always top right. */
 @Composable
-fun InfoButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = ChoiceBarButtonSize) {
+fun InfoButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = BarButtonSize) {
     val description = stringResource(R.string.cd_info)
     val letterSize = with(LocalDensity.current) { (size * 0.42f).toSp() }
     val letterStyle = TextStyle(
@@ -121,7 +120,6 @@ private fun IconButtonsPreview() {
             SettingsButton(onClick = {})
             InfoButton(onClick = {})
             BackButton(onClick = {})
-            InfoButton(onClick = {}, size = HeaderBarButtonSize)
         }
     }
 }
