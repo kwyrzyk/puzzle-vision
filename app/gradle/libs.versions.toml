@@ -8,6 +8,7 @@ minSdk = "31"
 jvmTarget = "17"
 composeBom = "2026.02.01"
 activityCompose = "1.13.0"
+coreSplashscreen = "1.2.0"
 lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 kotlinxSerialization = "1.9.0"
@@ -15,6 +16,7 @@ junit = "4.13.2"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "coreSplashscreen" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
