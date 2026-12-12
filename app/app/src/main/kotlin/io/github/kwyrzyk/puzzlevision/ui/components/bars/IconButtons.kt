@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.ui.components
+package io.github.kwyrzyk.puzzlevision.ui.components.bars
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
