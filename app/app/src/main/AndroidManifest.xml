@@ -10,7 +10,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PuzzleVision">
+        android:theme="@style/Theme.PuzzleVision.Starting">
         <!-- Phones only; large screens ignore the lock from Android 16. -->
         <activity
             android:name=".MainActivity"
