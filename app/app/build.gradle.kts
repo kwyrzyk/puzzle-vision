@@ -11,6 +11,11 @@ android {
         versionName = "0.1.0"
     }
 
+    // Lets the system offer the languages of res/values-* in the app language settings.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         release {
             optimization {
