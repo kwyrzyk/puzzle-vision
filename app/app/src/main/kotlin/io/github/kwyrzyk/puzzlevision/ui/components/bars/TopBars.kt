@@ -60,13 +60,13 @@ fun ChoiceTopBar(
                     contentColor = Palette.Background,
                     icon = R.drawable.ic_grid,
                     iconTint = Palette.Background,
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold)
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
                 )
             }
             InfoButton(onInfoClick)
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             modifier = Modifier.fillMaxWidth()
         ) {
             ChoiceChip(
@@ -76,7 +76,7 @@ fun ChoiceTopBar(
                 contentColor = Palette.Text,
                 icon = R.drawable.ic_list,
                 iconTint = Palette.TextSecondary,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodyLarge
             )
             ChoiceChip(
                 text = scramble,
@@ -85,7 +85,7 @@ fun ChoiceTopBar(
                 contentColor = Palette.Text,
                 border = Palette.LineStrong,
                 style = MonoStyles.Value,
-                padding = PaddingValues(horizontal = 10.dp)
+                padding = PaddingValues(horizontal = 12.dp)
             )
         }
     }
@@ -115,7 +115,7 @@ fun HeaderTopBar(
             modifier = Modifier.weight(1f)
         )
         extra()
-        InfoButton(onInfoClick, size = HeaderBarButtonSize)
+        InfoButton(onInfoClick)
     }
 }
 
@@ -129,15 +129,15 @@ private fun ChoiceChip(
     @DrawableRes icon: Int? = null,
     iconTint: Color = contentColor,
     border: Color? = null,
-    padding: PaddingValues = PaddingValues(start = 10.dp, end = 12.dp)
+    padding: PaddingValues = PaddingValues(start = 12.dp, end = 14.dp)
 ) {
     val shape = RoundedCornerShape(2.dp)
     val outlined = if (border != null) Modifier.border(1.dp, border, shape) else Modifier
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
-            .heightIn(min = ChoiceBarButtonSize)
+            .heightIn(min = BarButtonSize)
             .clip(shape)
             .background(background)
             .then(outlined)
@@ -149,7 +149,7 @@ private fun ChoiceChip(
                 painterResource(icon),
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
         Text(text, color = contentColor, style = style)
@@ -157,7 +157,7 @@ private fun ChoiceChip(
             painterResource(R.drawable.ic_dropdown),
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(8.dp)
+            modifier = Modifier.size(10.dp)
         )
     }
 }
