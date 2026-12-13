@@ -15,5 +15,11 @@ kotlin {
 }
 
 dependencies {
-    testImplementation(catalogLibrary("junit"))
+    testImplementation(platform(catalogLibrary("junit-bom")))
+    testImplementation(catalogLibrary("junit-jupiter"))
+    testRuntimeOnly(catalogLibrary("junit-platform-launcher"))
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
