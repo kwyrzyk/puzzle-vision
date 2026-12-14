@@ -1,0 +1,25 @@
+package io.github.kwyrzyk.puzzlevision.core.puzzle
+
+/** Identifier of a puzzle type, as `type` in the dataset metadata: "3x3", "clock". */
+@JvmInline
+value class PuzzleId(val value: String)
+
+/**
+ * Description of one puzzle type, with no state of its own: one object per puzzle.
+ *
+ * [S] is its state class, [F] its face enum and [M] one move of its notation.
+ */
+interface PuzzleDefinition<S : PuzzleState<F, M>, F : Enum<F>, M> {
+    val id: PuzzleId
+    val notation: Notation<M>
+
+    fun solved(): S
+
+    fun fromScramble(moves: List<M>): S = solved().also { it.apply(moves) }
+
+    /**
+     * The same physical state as [state], as read with the puzzle held in each orientation the
+     * puzzle allows; [state] itself first.
+     */
+    fun symmetries(state: S): List<S>
+}
