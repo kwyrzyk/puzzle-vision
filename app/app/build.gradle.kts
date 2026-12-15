@@ -28,7 +28,7 @@ android {
 }
 
 dependencies {
-    implementation(project(":puzzles:cube-nxn:cube3x3:vision"))
+    implementation(project(":puzzles:cube3x3:vision"))
     implementation(project(":puzzles:clock:vision"))
     implementation(project(":ocr"))
     implementation(project(":data"))
