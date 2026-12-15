@@ -27,9 +27,8 @@ rootProject.name = "Puzzle Vision"
 
 include(
     ":core",
-    ":puzzles:cube-nxn:common:model",
-    ":puzzles:cube-nxn:cube3x3:model",
-    ":puzzles:cube-nxn:cube3x3:vision",
+    ":puzzles:cube3x3:model",
+    ":puzzles:cube3x3:vision",
     ":puzzles:clock:model",
     ":puzzles:clock:vision",
     ":vision",
