@@ -4,6 +4,7 @@ import io.github.kwyrzyk.puzzlevision.core.puzzle.ParseResult
 import io.github.kwyrzyk.puzzlevision.core.puzzle.ScrambleText
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvFileSource
@@ -124,5 +125,31 @@ class MechanicsTest {
         val expectedDefects =
             expected.split(" ").filter(String::isNotEmpty).map(Cube3x3Defect::valueOf)
         assertEquals(expectedDefects, defects(values(edit(SOLVED, names, colors))))
+    }
+
+    @Test
+    fun `24 different rotations, identity first`() {
+        assertEquals(24, ROTATIONS.map { it.toList() }.toSet().size)
+        assertEquals((0 until 54).toList(), ROTATIONS.first().toList())
+    }
+
+    @Test
+    fun `rotation after rotation is a rotation`() {
+        val rotations = ROTATIONS.map { it.toList() }.toSet()
+        for (a in ROTATIONS) {
+            for (b in ROTATIONS) assertTrue(permute(a, b).toList() in rotations)
+        }
+    }
+
+    @Test
+    fun `rotations move whole faces`() {
+        val rotated = ROTATIONS.map { rotation ->
+            permute(values(SOLVED), rotation).joinToString("") { Cube3x3Face.entries[it].name }
+        }
+        assertEquals(24, rotated.toSet().size)
+        assertTrue(rotated.all { it.chunked(9).all { face -> face.toSet().size == 1 } })
+        // x: F goes up; y: F goes left
+        assertTrue("FFFFFFFFFRRRRRRRRRDDDDDDDDDBBBBBBBBBLLLLLLLLLUUUUUUUUU" in rotated)
+        assertTrue("UUUUUUUUUBBBBBBBBBRRRRRRRRRDDDDDDDDDFFFFFFFFFLLLLLLLLL" in rotated)
     }
 }
