@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.CsvFileSource
 import org.junit.jupiter.params.provider.CsvSource
 import org.junit.jupiter.params.provider.ValueSource
 
-private val SOLVED = List(2 * DIALS_PER_FACE) { 0 }
+private val SOLVED = List(DIALS) { SOLVED_HOUR.value }
 
 private fun moves(text: String) =
     (ScrambleText.parse(text, ClockNotation) as ParseResult.Valid).moves

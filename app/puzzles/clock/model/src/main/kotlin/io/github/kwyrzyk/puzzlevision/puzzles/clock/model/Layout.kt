@@ -18,10 +18,14 @@
  */
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
-private const val SIZE = 3
+internal const val SIZE = 3
 internal const val DIALS_PER_FACE = SIZE * SIZE
 
-private fun dial(row: Int, column: Int) = row * SIZE + column
+/** Number of dials on both faces, the size of the state. */
+internal val DIALS = ClockFace.entries.size * DIALS_PER_FACE
+
+/** Id of the front dial in [row] and [column]; add [DIALS_PER_FACE] for the back. */
+internal fun dial(row: Int, column: Int) = row * SIZE + column
 
 /** Ids of the front dials around the pin, the 2x2 block turned with it. */
 internal val ClockPin.block: List<Int>
