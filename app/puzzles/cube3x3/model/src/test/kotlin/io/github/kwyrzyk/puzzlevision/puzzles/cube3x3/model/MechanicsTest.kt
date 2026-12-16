@@ -54,7 +54,7 @@ class MechanicsTest {
     @Test
     fun `centers never move`() {
         val scrambled = after(SCRAMBLE)
-        val centers = Cube3x3Face.entries.map { scrambled[it.ordinal * 9 + CENTER_INDEX] }
+        val centers = scrambled.chunked(FACELETS_PER_FACE).map { it[CENTER_INDEX] }
         assertEquals("URFDLB", centers.joinToString(""))
     }
 

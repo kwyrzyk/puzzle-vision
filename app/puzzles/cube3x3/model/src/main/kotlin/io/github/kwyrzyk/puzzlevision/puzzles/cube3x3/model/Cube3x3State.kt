@@ -1,6 +1,5 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Defect
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleState
 
 /** Colors of the 54 facelets in Kociemba's order, each given as the face whose center has it. */
@@ -12,7 +11,7 @@ class Cube3x3State private constructor(values: IntArray) :
     ) {
     constructor(colors: List<Cube3x3Face>) : this(IntArray(colors.size) { colors[it].ordinal })
 
-    override fun defects(): List<Defect> = defects(values)
+    override fun defects(): List<Cube3x3Defect> = defects(values)
 
     override fun copy() = Cube3x3State(values.copyOf())
 
