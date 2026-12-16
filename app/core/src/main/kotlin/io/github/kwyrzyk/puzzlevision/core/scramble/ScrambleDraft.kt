@@ -1,6 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.core.edit
-
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 /**
  * A scramble being edited: moves and one cursor in a gap between them.

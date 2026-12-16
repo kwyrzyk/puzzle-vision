@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.core.edit
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 /** How the keys of a puzzle's keyboard edit a [ScrambleDraft]; one object per puzzle. */
 interface MoveEditRules<M> {

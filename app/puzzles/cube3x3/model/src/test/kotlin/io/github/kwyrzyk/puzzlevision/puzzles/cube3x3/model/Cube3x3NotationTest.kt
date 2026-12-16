@@ -1,7 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ParseResult
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ScrambleText
+import io.github.kwyrzyk.puzzlevision.core.scramble.ParseResult
+import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleText
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Face.F
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Face.R
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Face.U

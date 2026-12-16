@@ -1,8 +1,8 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ParseResult
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ScrambleText
+import io.github.kwyrzyk.puzzlevision.core.scramble.ParseResult
+import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleText
 import io.github.kwyrzyk.puzzlevision.core.verify.compare
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals

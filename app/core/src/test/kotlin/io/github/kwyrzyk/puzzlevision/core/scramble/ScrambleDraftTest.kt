@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.core.edit
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull

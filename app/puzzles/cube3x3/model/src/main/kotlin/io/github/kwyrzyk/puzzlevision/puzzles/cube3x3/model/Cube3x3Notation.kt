@@ -1,6 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
+import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
 
 /** WCA notation of face turns: a face letter, then nothing, `2` or `'`, e.g. `R`, `U2`, `F'`. */
 object Cube3x3Notation : Notation<Cube3x3Move> {

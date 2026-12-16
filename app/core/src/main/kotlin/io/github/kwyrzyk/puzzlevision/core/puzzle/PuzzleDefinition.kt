@@ -1,5 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.core.puzzle
 
+import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
+
 /** Identifier of a puzzle type, as `type` in the dataset metadata: "3x3", "clock". */
 @JvmInline
 value class PuzzleId(val value: String)

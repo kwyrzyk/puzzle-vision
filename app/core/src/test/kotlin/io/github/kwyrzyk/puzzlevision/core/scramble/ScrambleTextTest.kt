@@ -1,22 +1,22 @@
-package io.github.kwyrzyk.puzzlevision.core.puzzle
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 /** Notation with two moves, a and b. */
-private object TestNotation : Notation<String> {
+private object TwoMoveNotation : Notation<String> {
     override fun parseMove(token: String) = token.takeIf { it in setOf("a", "b") }
 
     override fun moveToken(move: String) = move
 }
 
-private fun parse(text: String) = ScrambleText.parse(text, TestNotation)
+private fun parse(text: String) = ScrambleText.parse(text, TwoMoveNotation)
 
 class ScrambleTextTest {
     @Test
     fun `moves are written separated by single spaces`() {
-        assertEquals("a b a", ScrambleText.format(listOf("a", "b", "a"), TestNotation))
-        assertEquals("", ScrambleText.format(emptyList(), TestNotation))
+        assertEquals("a b a", ScrambleText.format(listOf("a", "b", "a"), TwoMoveNotation))
+        assertEquals("", ScrambleText.format(emptyList(), TwoMoveNotation))
     }
 
     @Test
