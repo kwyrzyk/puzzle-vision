@@ -29,14 +29,8 @@ private fun Draft.text() = tokensText.joinToString(" ")
 
 class Cube3x3EditRulesTest {
     @Test
-    fun `face keys start moves and modifiers set their suffix`() {
+    fun `face keys start moves and modifiers end them`() {
         assertEquals("R U' F2", draft().type("R U ' F 2").text())
-        assertEquals("R'", draft().type("R 2 '").text())
-    }
-
-    @Test
-    fun `modifier without a token changes the move before the cursor`() {
-        assertEquals("R' U", draft("R U").toGap(1).type("'").text())
     }
 
     @Test
@@ -47,12 +41,20 @@ class Cube3x3EditRulesTest {
     }
 
     @Test
-    fun `modifiers need a move at the cursor, face keys are always enabled`() {
-        val empty = draft()
-        assertFalse(RULES.enabled("'", empty))
-        assertFalse(RULES.enabled("2", draft("R").toGap(0)))
-        assertTrue(RULES.enabled("2", draft("R")))
-        assertTrue(Cube3x3Face.entries.all { RULES.enabled(it.name, empty) })
+    fun `modifiers only right after a face key, face keys always`() {
+        val states = listOf(
+            draft(),
+            draft("R U"),
+            draft("R U").select(0),
+            draft().type("R '"),
+            draft().type("R 2")
+        )
+        for (draft in states) {
+            assertFalse(RULES.enabled("'", draft) || RULES.enabled("2", draft))
+            assertTrue(Cube3x3Face.entries.all { RULES.enabled(it.name, draft) })
+        }
+        assertTrue(RULES.enabled("'", draft().type("R")))
+        assertTrue(RULES.enabled("2", draft("U").select(0).type("R")))
     }
 
     @Test

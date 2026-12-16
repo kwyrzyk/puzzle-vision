@@ -4,22 +4,24 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.MoveEditRules
 import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleDraft
 
 /**
- * Keyboard of the 3x3: a face key starts a move with no suffix (on a selected move: overwrites
- * it), `'` and `2` set the suffix of the move at the cursor. Every token is a whole move.
+ * Keyboard of the 3x3, typing forward only: a face key starts a move with no suffix (on a
+ * selected move: overwrites it), then `'` or `2` may follow and end the move. Face keys are always
+ * enabled; the next one starts a new move.
  */
 class Cube3x3EditRules(override val scrambleLengthRange: IntRange = DEFAULT_LENGTH_RANGE) :
     MoveEditRules<Cube3x3Move> {
     override val keys = FACES + MODIFIERS
 
+    /** A modifier only right after a face key. */
     override fun enabled(key: String, draft: ScrambleDraft<Cube3x3Move>) =
-        key in FACES || draft.currentTokenText != null
+        key in FACES || draft.token in FACES
 
     override fun typeKey(
         key: String,
         draft: ScrambleDraft<Cube3x3Move>
     ): ScrambleDraft<Cube3x3Move> {
         require(enabled(key, draft)) { "key not enabled: $key" }
-        if (key in MODIFIERS) return change(draft, face(draft) + key)
+        if (key in MODIFIERS) return draft.write(draft.token + key)
         return when {
             draft.selectedMoveIdx != null -> draft.editToken(key)
             draft.token != null -> draft.commit().newToken(key)
@@ -31,17 +33,11 @@ class Cube3x3EditRules(override val scrambleLengthRange: IntRange = DEFAULT_LENG
     override fun nextVariant(draft: ScrambleDraft<Cube3x3Move>): ScrambleDraft<Cube3x3Move> {
         val move = Cube3x3Notation.parseMove(requireNotNull(draft.currentTokenText))!!
         val next = VARIANTS[(VARIANTS.indexOf(move.quarterTurns) + 1) % VARIANTS.size]
-        return change(draft, Cube3x3Notation.moveToken(Cube3x3Move(move.face, next)))
+        val text = Cube3x3Notation.moveToken(Cube3x3Move(move.face, next))
+        return if (draft.token != null) draft.write(text) else draft.editToken(text)
     }
 
     override fun mergeable(first: Cube3x3Move, second: Cube3x3Move) = first.face == second.face
-
-    private fun face(draft: ScrambleDraft<Cube3x3Move>) =
-        requireNotNull(draft.currentTokenText).take(1)
-
-    /** The move at the cursor written as [text]: the token, or else the move before the cursor. */
-    private fun change(draft: ScrambleDraft<Cube3x3Move>, text: String) =
-        if (draft.token != null) draft.write(text) else draft.editToken(text)
 
     companion object {
         private val FACES = Cube3x3Face.entries.map { it.name }
