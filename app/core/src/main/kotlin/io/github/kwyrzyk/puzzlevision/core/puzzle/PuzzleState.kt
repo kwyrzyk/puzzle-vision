@@ -5,10 +5,11 @@ import kotlin.enums.EnumEntries
 /**
  * Values of all cells of a puzzle (a sticker color, a dial hour); one subclass per puzzle type.
  *
- * [F] is the puzzle's face enum, [M] one parsed move of its notation. Values are kept face by
- * face in [faces] order, the cells of a face by index.
+ * [F] is the puzzle's face enum, [M] one parsed move of its notation, [V] the value of one cell.
+ * Values are kept as Int codes ([encode], [decode]), face by face in [faces] order, the cells of
+ * a face by index.
  */
-abstract class PuzzleState<F : Enum<F>, M>(
+abstract class PuzzleState<F : Enum<F>, M, V>(
     private val faces: EnumEntries<F>,
     private val cellCount: (F) -> Int,
     protected val values: IntArray
@@ -21,10 +22,10 @@ abstract class PuzzleState<F : Enum<F>, M>(
         require(values.size == count) { "expected $count values, got ${values.size}" }
     }
 
-    operator fun get(cell: Cell<F>): Int = values[position(cell)]
+    operator fun get(cell: Cell<F>): V = decode(values[position(cell)])
 
-    operator fun set(cell: Cell<F>, value: Int) {
-        values[position(cell)] = value
+    operator fun set(cell: Cell<F>, value: V) {
+        values[position(cell)] = encode(value)
     }
 
     fun apply(moves: List<M>) {
@@ -32,7 +33,7 @@ abstract class PuzzleState<F : Enum<F>, M>(
     }
 
     /** Cells whose values differ, in state order. */
-    fun differences(other: PuzzleState<F, M>): List<Cell<F>> {
+    fun differences(other: PuzzleState<F, M, V>): List<Cell<F>> {
         require(other.javaClass == javaClass) { "states of different puzzles" }
         return values.indices.filter { values[it] != other.values[it] }.map(::cellAt)
     }
@@ -41,11 +42,15 @@ abstract class PuzzleState<F : Enum<F>, M>(
     abstract fun defects(): List<Defect>
 
     /** An independent state with the same values; subclasses return their own type. */
-    abstract fun copy(): PuzzleState<F, M>
+    abstract fun copy(): PuzzleState<F, M, V>
 
     protected abstract fun applyMove(move: M)
 
-    override fun equals(other: Any?): Boolean = other is PuzzleState<*, *> &&
+    protected abstract fun encode(value: V): Int
+
+    protected abstract fun decode(code: Int): V
+
+    override fun equals(other: Any?): Boolean = other is PuzzleState<*, *, *> &&
         other.javaClass == javaClass &&
         values.contentEquals(other.values)
 

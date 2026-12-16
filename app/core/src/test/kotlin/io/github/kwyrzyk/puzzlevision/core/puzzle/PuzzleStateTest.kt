@@ -9,7 +9,7 @@ private enum class TestFace { A, B }
 
 /** Face A has 2 cells, face B 3; move m swaps the values at positions 0 and m. */
 private class TestState(vararg values: Int) :
-    PuzzleState<TestFace, Int>(TestFace.entries, { if (it == TestFace.A) 2 else 3 }, values) {
+    PuzzleState<TestFace, Int, Int>(TestFace.entries, { if (it == TestFace.A) 2 else 3 }, values) {
     override fun defects(): List<Defect> = emptyList()
 
     override fun copy() = TestState(*values.copyOf())
@@ -17,6 +17,24 @@ private class TestState(vararg values: Int) :
     override fun applyMove(move: Int) {
         values[0] = values[move].also { values[move] = values[0] }
     }
+
+    override fun encode(value: Int) = value
+
+    override fun decode(code: Int) = code
+}
+
+/** Values are letters, kept as codes 0 for a, 1 for b, ... */
+private class LetterState(vararg values: Int) :
+    PuzzleState<TestFace, Int, Char>(TestFace.entries, { if (it == TestFace.A) 2 else 3 }, values) {
+    override fun defects(): List<Defect> = emptyList()
+
+    override fun copy() = LetterState(*values.copyOf())
+
+    override fun applyMove(move: Int) = Unit
+
+    override fun encode(value: Char) = value - 'a'
+
+    override fun decode(code: Int) = 'a' + code
 }
 
 class PuzzleStateTest {
@@ -81,5 +99,13 @@ class PuzzleStateTest {
         copy[Cell(TestFace.A, 0)] = 9
         assertEquals(0, state[Cell(TestFace.A, 0)])
         assertNotEquals(state, copy)
+    }
+
+    @Test
+    fun `get and set convert values to codes`() {
+        val state = LetterState(0, 1, 2, 3, 4)
+        assertEquals('c', state[Cell(TestFace.B, 0)])
+        state[Cell(TestFace.A, 1)] = 'z'
+        assertEquals(LetterState(0, 25, 2, 3, 4), state)
     }
 }
