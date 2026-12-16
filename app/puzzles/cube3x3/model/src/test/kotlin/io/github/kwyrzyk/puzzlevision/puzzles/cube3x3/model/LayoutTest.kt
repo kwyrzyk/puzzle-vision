@@ -56,7 +56,8 @@ class LayoutTest {
     @Test
     fun `centers lie on face normals`() {
         for (face in Cube3x3Face.entries) {
-            assertEquals(face.normal, position(FACELETS[face.ordinal * 9 + CENTER_INDEX]))
+            val center = FACELETS[face.ordinal * FACELETS_PER_FACE + CENTER_INDEX]
+            assertEquals(face.normal, position(center))
         }
     }
 

@@ -22,8 +22,8 @@ package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
 
 private const val SIZE = 3
-const val FACELETS_PER_FACE = SIZE * SIZE
-const val CENTER_INDEX = 4
+internal const val FACELETS_PER_FACE = SIZE * SIZE
+internal const val CENTER_INDEX = 4
 
 internal val FACELETS: List<Cell<Cube3x3Face>> =
     Cube3x3Face.entries.flatMap { face -> (0 until FACELETS_PER_FACE).map { Cell(face, it) } }
