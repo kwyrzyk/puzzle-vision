@@ -39,6 +39,13 @@ class ScrambleDraft<M> private constructor(
             return if (typing == null) texts else texts.take(gap) + typing.token + texts.drop(gap)
         }
 
+    /** Move of every item of [tokensText]; null for a token that is not a move yet. */
+    val tokenMoves: List<M?>
+        get() {
+            if (typing == null) return moves
+            return moves.take(gap) + notation.parseMove(typing.token) + moves.drop(gap)
+        }
+
     /** Position of the token being typed in [tokensText], null without a token. */
     val editingTokenIdx: Int? get() = gap.takeIf { typing != null }
 
