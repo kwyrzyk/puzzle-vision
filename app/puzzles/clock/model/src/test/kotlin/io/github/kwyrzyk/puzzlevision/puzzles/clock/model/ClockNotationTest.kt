@@ -1,7 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ParseResult
-import io.github.kwyrzyk.puzzlevision.core.puzzle.ScrambleText
+import io.github.kwyrzyk.puzzlevision.core.scramble.ParseResult
+import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleText
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockMove.Flip
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockMove.PinTurn
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.DL

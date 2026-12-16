@@ -1,8 +1,8 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
 
 private const val ROTATIONS = 4
 

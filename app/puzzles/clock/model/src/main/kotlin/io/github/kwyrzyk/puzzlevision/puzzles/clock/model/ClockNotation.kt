@@ -1,6 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
+import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.DL
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.DR
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.UL

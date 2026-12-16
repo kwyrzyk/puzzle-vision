@@ -2,10 +2,10 @@ package io.github.kwyrzyk.puzzlevision.core.verify
 
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Defect
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleState
+import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

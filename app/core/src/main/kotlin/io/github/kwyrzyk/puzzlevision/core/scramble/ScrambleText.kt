@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.core.puzzle
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 /** Text of a scramble as in WCA scrambles: moves separated by whitespace. */
 object ScrambleText {

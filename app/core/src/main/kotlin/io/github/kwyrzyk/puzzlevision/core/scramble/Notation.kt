@@ -1,4 +1,4 @@
-package io.github.kwyrzyk.puzzlevision.core.puzzle
+package io.github.kwyrzyk.puzzlevision.core.scramble
 
 /** How single moves of type [M] of a puzzle are written, e.g. `R'` or `UR3+`. */
 interface Notation<M> {
