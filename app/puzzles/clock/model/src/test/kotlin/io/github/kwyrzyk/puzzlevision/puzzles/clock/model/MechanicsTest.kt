@@ -64,6 +64,32 @@ class MechanicsTest {
     }
 
     @ParameterizedTest
+    @CsvFileSource(resources = ["/tnoodle_clock.csv"], numLinesToSkip = 1)
+    fun `scrambled states have no defects`(scramble: String) {
+        assertEquals(emptyList<ClockDefect>(), defects(after(scramble).toIntArray()))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "0, 1, CORNERS",
+        "11, 1, CORNERS",
+        // the same wheel on both faces
+        "0 11, 3 9, ''",
+        "0 2, 1 1, CORNERS",
+        // edges and centers are free
+        "1, 5, ''",
+        "4, 7, ''",
+        "13, 3, ''"
+    )
+    fun `defects of edited states`(ids: String, hours: String, expected: String) {
+        val values = SOLVED.toIntArray()
+        for ((id, hour) in ids.split(" ").zip(hours.split(" "))) values[id.toInt()] = hour.toInt()
+        val expectedDefects =
+            expected.split(" ").filter(String::isNotEmpty).map(ClockDefect::valueOf)
+        assertEquals(expectedDefects, defects(values))
+    }
+
+    @ParameterizedTest
     @CsvSource("UL, 0 1 3 4, 11", "D, 3 4 5 6 7 8, 15 17", "ALL, 0 1 2 3 4 5 6 7 8, 9 11 15 17")
     fun `pins out choose the dials`(pins: String, front: String, back: String) {
         val changed = after("${pins}1+").withIndex().filter { it.value != 0 }.map { it.index }
