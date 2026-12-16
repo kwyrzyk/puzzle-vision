@@ -7,9 +7,10 @@ value class PuzzleId(val value: String)
 /**
  * Description of one puzzle type, with no state of its own: one object per puzzle.
  *
- * [S] is its state class, [F] its face enum and [M] one move of its notation.
+ * [S] is its state class, [F] its face enum, [M] one move of its notation and [V] the value of a
+ * cell.
  */
-interface PuzzleDefinition<S : PuzzleState<F, M>, F : Enum<F>, M> {
+interface PuzzleDefinition<S : PuzzleState<F, M, V>, F : Enum<F>, M, V> {
     val id: PuzzleId
     val notation: Notation<M>
 

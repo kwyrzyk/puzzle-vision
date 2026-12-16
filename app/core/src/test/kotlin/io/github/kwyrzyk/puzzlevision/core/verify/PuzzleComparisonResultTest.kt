@@ -13,7 +13,7 @@ private enum class RingFace { A }
 
 /** Four cells in a ring; move m swaps the values at positions 0 and m. */
 private class RingState(vararg values: Int) :
-    PuzzleState<RingFace, Int>(RingFace.entries, { 4 }, values) {
+    PuzzleState<RingFace, Int, Int>(RingFace.entries, { 4 }, values) {
     override fun defects(): List<Defect> = emptyList()
 
     override fun copy() = RingState(*values.copyOf())
@@ -22,12 +22,16 @@ private class RingState(vararg values: Int) :
         values[0] = values[move].also { values[move] = values[0] }
     }
 
+    override fun encode(value: Int) = value
+
+    override fun decode(code: Int) = code
+
     /** The ring turned by [steps] cells. */
     fun turned(steps: Int) = RingState(*IntArray(4) { values[(it + steps) % 4] })
 }
 
 /** The ring can be held turned by any of its 4 cells. */
-private object Ring : PuzzleDefinition<RingState, RingFace, Int> {
+private object Ring : PuzzleDefinition<RingState, RingFace, Int, Int> {
     override val id = PuzzleId("ring")
     override val notation = object : Notation<Int> {
         override fun parseMove(token: String) = token.toIntOrNull()

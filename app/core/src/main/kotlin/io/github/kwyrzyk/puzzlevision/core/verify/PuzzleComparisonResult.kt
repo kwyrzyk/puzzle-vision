@@ -11,8 +11,8 @@ data class PuzzleComparisonResult<S, F : Enum<F>>(val scanned: S, val difference
  * Compares a scanned state with the expected one over all symmetries of the scanned state, as
  * the puzzle may be scanned in any orientation; on a tie the first symmetry wins.
  */
-fun <S : PuzzleState<F, M>, F : Enum<F>, M> compare(
-    puzzle: PuzzleDefinition<S, F, M>,
+fun <S : PuzzleState<F, M, V>, F : Enum<F>, M, V> compare(
+    puzzle: PuzzleDefinition<S, F, M, V>,
     scanned: S,
     expected: S
 ): PuzzleComparisonResult<S, F> = puzzle.symmetries(scanned)
