@@ -1,19 +1,9 @@
 package io.github.kwyrzyk.puzzlevision.core.edit
 
-import io.github.kwyrzyk.puzzlevision.core.puzzle.Notation
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-
-/** Moves are a letter a-c and a digit 1-3, e.g. "a1"; a letter alone is a token in progress. */
-private object TestNotation : Notation<String> {
-    private val MOVE = Regex("[abc][123]")
-
-    override fun parseMove(token: String) = token.takeIf { MOVE.matches(it) }
-
-    override fun moveToken(move: String) = move
-}
 
 private fun draft(vararg moves: String) = ScrambleDraft.of(TestNotation, moves.toList())
 
