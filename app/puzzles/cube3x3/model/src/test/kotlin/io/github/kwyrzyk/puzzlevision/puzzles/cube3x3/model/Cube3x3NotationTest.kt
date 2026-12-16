@@ -50,6 +50,24 @@ class Cube3x3NotationTest {
     }
 
     @Test
+    fun `every move is written as it is read`() {
+        assertEquals("R'", Cube3x3Notation.moveToken(Cube3x3Move(R, 3)))
+        for (face in Cube3x3Face.entries) {
+            for (quarterTurns in 1..3) {
+                val move = Cube3x3Move(face, quarterTurns)
+                assertEquals(move, Cube3x3Notation.parseMove(Cube3x3Notation.moveToken(move)))
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = ["/scrambles_cube3x3.csv"], numLinesToSkip = 1)
+    fun `scrambles of the dataset are written back unchanged`(scramble: String) {
+        val moves = (ScrambleText.parse(scramble, Cube3x3Notation) as ParseResult.Valid).moves
+        assertEquals(scramble, ScrambleText.format(moves, Cube3x3Notation))
+    }
+
+    @Test
     fun `quarter turns outside 1 to 3 are rejected`() {
         assertThrows<IllegalArgumentException> { Cube3x3Move(R, 0) }
         assertThrows<IllegalArgumentException> { Cube3x3Move(R, 4) }

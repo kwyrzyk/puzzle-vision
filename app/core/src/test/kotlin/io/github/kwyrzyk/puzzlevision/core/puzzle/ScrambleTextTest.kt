@@ -6,11 +6,19 @@ import org.junit.jupiter.api.Test
 /** Notation with two moves, a and b. */
 private object TestNotation : Notation<String> {
     override fun parseMove(token: String) = token.takeIf { it in setOf("a", "b") }
+
+    override fun moveToken(move: String) = move
 }
 
 private fun parse(text: String) = ScrambleText.parse(text, TestNotation)
 
 class ScrambleTextTest {
+    @Test
+    fun `moves are written separated by single spaces`() {
+        assertEquals("a b a", ScrambleText.format(listOf("a", "b", "a"), TestNotation))
+        assertEquals("", ScrambleText.format(emptyList(), TestNotation))
+    }
+
     @Test
     fun `moves are parsed in order`() {
         assertEquals(ParseResult.Valid(listOf("a", "b", "a")), parse("a b a"))

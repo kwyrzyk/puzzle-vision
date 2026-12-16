@@ -4,6 +4,7 @@ import io.github.kwyrzyk.puzzlevision.core.puzzle.ParseResult
 import io.github.kwyrzyk.puzzlevision.core.puzzle.ScrambleText
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockMove.Flip
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockMove.PinTurn
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.DL
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.DR
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockPin.UR
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -63,6 +64,35 @@ class ClockNotationTest {
     @CsvFileSource(resources = ["/tnoodle_clock.csv"], numLinesToSkip = 1)
     fun `scrambles drawn by TNoodle are valid`(scramble: String) {
         assertInstanceOf(ParseResult.Valid::class.java, ScrambleText.parse(scramble, ClockNotation))
+    }
+
+    @Test
+    fun `every token is written as it is read`() {
+        val letters = listOf("UR", "DR", "DL", "UL", "U", "R", "D", "L", "ALL")
+        val turns = (0..6).map { "$it+" } + (1..5).map { "$it-" }
+        val tokens = letters.flatMap { pins -> turns.map { pins + it } } + "y2"
+        for (token in tokens) {
+            assertEquals(token, ClockNotation.moveToken(ClockNotation.parseMove(token)!!))
+        }
+    }
+
+    @ParameterizedTest
+    @CsvFileSource(resources = ["/tnoodle_clock.csv"], numLinesToSkip = 1)
+    fun `scrambles drawn by TNoodle are written back unchanged`(scramble: String) {
+        val moves = (ScrambleText.parse(scramble, ClockNotation) as ParseResult.Valid).moves
+        assertEquals(scramble, ScrambleText.format(moves, ClockNotation))
+    }
+
+    @Test
+    fun `turns of 0 and 6 hours are written with plus`() {
+        assertEquals("UR6+", ClockNotation.moveToken(PinTurn(setOf(UR), -6)))
+        assertEquals("UR0+", ClockNotation.moveToken(PinTurn(setOf(UR), 0)))
+    }
+
+    @Test
+    fun `pins without letters cannot be written`() {
+        val diagonal = PinTurn(setOf(UR, DL), 1)
+        assertThrows<IllegalArgumentException> { ClockNotation.moveToken(diagonal) }
     }
 
     @Test
