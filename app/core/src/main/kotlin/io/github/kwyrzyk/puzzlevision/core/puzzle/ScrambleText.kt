@@ -13,6 +13,10 @@ object ScrambleText {
         }
         return ParseResult.Valid(moves)
     }
+
+    /** Text of [moves] in [notation], separated by single spaces. */
+    fun <M> format(moves: List<M>, notation: Notation<M>): String =
+        moves.joinToString(" ", transform = notation::moveToken)
 }
 
 sealed interface ParseResult<out M> {

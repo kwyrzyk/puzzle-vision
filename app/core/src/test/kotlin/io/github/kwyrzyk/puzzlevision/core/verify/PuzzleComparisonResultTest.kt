@@ -35,6 +35,8 @@ private object Ring : PuzzleDefinition<RingState, RingFace, Int, Int> {
     override val id = PuzzleId("ring")
     override val notation = object : Notation<Int> {
         override fun parseMove(token: String) = token.toIntOrNull()
+
+        override fun moveToken(move: Int) = move.toString()
     }
 
     override fun solved() = RingState(0, 1, 2, 3)
