@@ -1,5 +1,6 @@
 plugins {
     id("puzzlevision.android-library")
+    id("puzzlevision.room")
 }
 
 android {
