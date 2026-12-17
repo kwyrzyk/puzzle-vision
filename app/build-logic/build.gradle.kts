@@ -8,4 +8,6 @@ dependencies {
     implementation(libs.compose.gradle.plugin)
     implementation(libs.serialization.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
+    implementation(libs.ksp.gradle.plugin)
+    implementation(libs.room.gradle.plugin)
 }
