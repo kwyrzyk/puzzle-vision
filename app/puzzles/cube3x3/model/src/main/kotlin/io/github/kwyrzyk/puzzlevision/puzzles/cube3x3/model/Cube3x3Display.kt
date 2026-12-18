@@ -12,7 +12,7 @@ object Cube3x3Display : PuzzleDisplay {
      * ```
      * '  U  2
      * L  F  R
-     *    D
+     *    D  ⌫
      *    B  ⌫
      * ```
      */
@@ -28,7 +28,7 @@ object Cube3x3Display : PuzzleDisplay {
             PlacedKey(Typed("R"), 1, 2),
             PlacedKey(Typed("D"), 2, 1),
             PlacedKey(Typed("B"), 3, 1),
-            PlacedKey(Key.Delete, 3, 2)
+            PlacedKey(Key.Delete, 2, 2, rowSpan = 2)
         )
     )
 }

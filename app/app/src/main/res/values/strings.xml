@@ -8,6 +8,7 @@
     <string name="cd_settings">Settings</string>
     <string name="cd_info">About this screen</string>
     <string name="cd_back">Back</string>
+    <string name="cd_delete">Delete</string>
     <string name="verdict_match">Matches the scramble</string>
     <string name="verdict_warning">Matches, but check</string>
     <string name="verdict_mismatch">Does not match the scramble</string>
