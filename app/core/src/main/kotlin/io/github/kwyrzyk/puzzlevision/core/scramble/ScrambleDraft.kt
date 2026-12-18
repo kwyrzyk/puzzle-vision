@@ -50,6 +50,9 @@ class ScrambleDraft<M> private constructor(
     /** Position of the move selected to be overwritten in [tokensText], null if none. */
     val selectedMoveIdx: Int? get() = (gap - 1).takeIf { overMove }
 
+    /** Gap of the cursor, null if it is on a token or a selected move. */
+    val cursorGap: Int? get() = gap.takeIf { typing == null && !overMove }
+
     /** Text of the move typing goes on with: the token, or else the move before the cursor. */
     val currentTokenText: String?
         get() = token ?: moves.getOrNull(gap - 1)?.let(notation::moveToken)
