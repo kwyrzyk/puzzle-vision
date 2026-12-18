@@ -20,7 +20,7 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
 /** Placeholder of the scan screen: the top bar and an empty area for the camera preview. */
 @Composable
-fun ScanScreen(modifier: Modifier = Modifier) {
+fun ScanScreen(onScrambleClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = modifier
@@ -36,7 +36,7 @@ fun ScanScreen(modifier: Modifier = Modifier) {
             onPuzzleClick = {},
             onInfoClick = {},
             onSessionClick = {},
-            onScrambleClick = {}
+            onScrambleClick = onScrambleClick
         )
         Box(
             Modifier
@@ -50,5 +50,5 @@ fun ScanScreen(modifier: Modifier = Modifier) {
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360, heightDp = 720)
 @Composable
 private fun ScanScreenPreview() {
-    DisMissTheme { ScanScreen() }
+    DisMissTheme { ScanScreen(onScrambleClick = {}) }
 }

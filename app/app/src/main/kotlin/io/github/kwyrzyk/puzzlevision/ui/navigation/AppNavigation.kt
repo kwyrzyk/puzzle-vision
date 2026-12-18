@@ -1,19 +1,31 @@
 package io.github.kwyrzyk.puzzlevision.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.kwyrzyk.puzzlevision.DisMissApplication
+import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanScreen
+import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
 import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 
 /** The back stack is a list: the last screen is shown, adding goes forward, removing goes back. */
 @Composable
 fun AppNavigation() {
+    val app = LocalContext.current.applicationContext as DisMissApplication
     val backStack = rememberNavBackStack(Screen.Splash)
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        // View models live as long as their entry on the back stack.
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator()
+        ),
         entryProvider = entryProvider {
             entry<Screen.Splash> {
                 // The splash leaves the history, so "back" on the scan screen closes the app.
@@ -22,7 +34,18 @@ fun AppNavigation() {
                     backStack.add(Screen.Scan)
                 })
             }
-            entry<Screen.Scan> { ScanScreen() }
+            entry<Screen.Scan> {
+                // Until the scramble list exists, the scramble chip opens a new 3x3 scramble.
+                ScanScreen(onScrambleClick = { backStack.add(Screen.ScrambleEdit("3x3")) })
+            }
+            entry<Screen.ScrambleEdit> { key ->
+                ScrambleEditRoute(
+                    puzzle = app.registry.byId(PuzzleId(key.puzzle)),
+                    repository = app.repository,
+                    initialText = key.initialText,
+                    onLeave = { backStack.removeLastOrNull() }
+                )
+            }
         }
     )
 }

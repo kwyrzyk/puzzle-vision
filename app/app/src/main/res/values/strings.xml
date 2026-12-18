@@ -32,6 +32,8 @@
     <string name="warning_length">Unusual number of moves.</string>
     <string name="fix">Fix</string>
     <string name="save_anyway">Save anyway</string>
+    <string name="discard_scramble">Discard the scramble?</string>
+    <string name="discard">Discard</string>
     <plurals name="move_count">
         <item quantity="one">%d move</item>
         <item quantity="other">%d moves</item>

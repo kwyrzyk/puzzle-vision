@@ -24,6 +24,8 @@
     <string name="warning_length">Nietypowa liczba ruchów.</string>
     <string name="fix">Popraw</string>
     <string name="save_anyway">Zapisz mimo to</string>
+    <string name="discard_scramble">Odrzucić scramble?</string>
+    <string name="discard">Odrzuć</string>
     <plurals name="move_count">
         <item quantity="one">%d ruch</item>
         <item quantity="few">%d ruchy</item>
