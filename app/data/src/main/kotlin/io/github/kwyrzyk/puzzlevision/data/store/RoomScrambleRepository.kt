@@ -29,7 +29,7 @@ class RoomScrambleRepository internal constructor(
         )
         val addedScramble = when (target) {
             is SaveTarget.NewSession -> {
-                val name = target.name ?: LocalDate.now(clock).toString()
+                val name = target.name ?: Session.defaultName(LocalDate.now(clock))
                 dao.insert(scramble, SessionEntity(puzzle = puzzle.value, name = name))
             }
 

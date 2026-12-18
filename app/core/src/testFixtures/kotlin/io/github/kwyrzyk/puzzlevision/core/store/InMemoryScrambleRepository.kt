@@ -23,7 +23,7 @@ class InMemoryScrambleRepository(private val clock: Clock = Clock.systemDefaultZ
             is SaveTarget.ExistingSession -> target.id
 
             is SaveTarget.NewSession -> {
-                val name = target.name ?: LocalDate.now(clock).toString()
+                val name = target.name ?: Session.defaultName(LocalDate.now(clock))
                 val addedSession = Session(++lastSessionId, puzzle, name)
                 savedSessions.update { it + addedSession }
                 addedSession.id
