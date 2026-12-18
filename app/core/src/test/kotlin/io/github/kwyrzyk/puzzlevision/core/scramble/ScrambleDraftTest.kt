@@ -128,6 +128,15 @@ class ScrambleDraftTest {
     }
 
     @Test
+    fun `cursor gap only when the cursor is between moves`() {
+        val draft = draft("a1", "b1")
+        assertEquals(2, draft.cursorGap)
+        assertEquals(1, draft.toGap(1).cursorGap)
+        assertNull(draft.newToken("c").cursorGap)
+        assertNull(draft.select(0).cursorGap)
+    }
+
+    @Test
     fun `cursor outside the moves is rejected`() {
         assertThrows<IllegalArgumentException> { draft("a1").toGap(2) }
         assertThrows<IllegalArgumentException> { draft("a1").select(1) }

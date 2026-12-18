@@ -1,0 +1,133 @@
+package io.github.kwyrzyk.puzzlevision.ui.scramble
+
+import io.github.kwyrzyk.puzzlevision.core.scramble.Key
+import io.github.kwyrzyk.puzzlevision.core.store.InMemoryScrambleRepository
+import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
+import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Any length is fine, so only the tested warnings show. */
+private val cube = RegisteredPuzzle(Cube3x3, Cube3x3EditRules(1..30), Cube3x3Display)
+private val clock = RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ScrambleEditViewModelTest {
+    private val repository = InMemoryScrambleRepository()
+
+    @Before
+    fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun resetMain() = Dispatchers.resetMain()
+
+    private fun cubeEditor(text: String = "") = ScrambleEditViewModel(cube, repository, text)
+
+    private fun ScrambleEditViewModel<*>.texts() = state.value.tiles.map { it.text }
+
+    private suspend fun savedTexts() = repository.scrambles(cube.id).first().map { it.text }
+
+    @Test
+    fun `initial text with the cursor at the end`() {
+        val state = cubeEditor("R U' F2").state.value
+        assertEquals(listOf("R", "U'", "F2"), state.tiles.map { it.text })
+        assertEquals(3, state.cursorGap)
+        assertEquals(3, state.moveCount)
+        assertTrue(state.tiles.none { it.selected })
+    }
+
+    @Test
+    fun `modifier keys enabled only after a face`() {
+        val editor = cubeEditor()
+        assertTrue(Key.Typed("'") !in editor.state.value.enabledKeys)
+        editor.pressKey(Key.Typed("R"))
+        assertTrue(Key.Typed("'") in editor.state.value.enabledKeys)
+        editor.pressKey(Key.Typed("'"))
+        assertEquals(listOf("R'"), editor.texts())
+        assertTrue(editor.state.value.tiles.single().selected)
+    }
+
+    @Test
+    fun `second tap on a tile changes the variant`() {
+        val editor = cubeEditor("R U")
+        editor.tapTile(0)
+        assertEquals(listOf("R", "U"), editor.texts())
+        assertNull(editor.state.value.cursorGap)
+        editor.tapTile(0)
+        assertEquals(listOf("R'", "U"), editor.texts())
+    }
+
+    @Test
+    fun `delete removes the move before the cursor`() {
+        val editor = cubeEditor("R U F")
+        editor.tapGap(2)
+        editor.pressKey(Key.Delete)
+        assertEquals(listOf("R", "F"), editor.texts())
+        assertEquals(1, editor.state.value.cursorGap)
+    }
+
+    @Test
+    fun `valid scramble is saved`() = runTest {
+        val editor = cubeEditor("R U' F2")
+        editor.save(SaveTarget.NoSession)
+        assertNull(editor.state.value.saveProblem)
+        assertEquals(listOf("R U' F2"), savedTexts())
+    }
+
+    @Test
+    fun `empty scramble is not saved`() = runTest {
+        val editor = cubeEditor()
+        editor.save(SaveTarget.NoSession)
+        assertEquals(SaveProblem.Empty, editor.state.value.saveProblem)
+        assertEquals(emptyList<String>(), savedTexts())
+    }
+
+    @Test
+    fun `half typed move is not saved`() = runTest {
+        val editor = ScrambleEditViewModel(clock, repository)
+        editor.pressKey(Key.Typed("U"))
+        editor.save(SaveTarget.NoSession)
+        assertEquals(SaveProblem.HalfTypedMove, editor.state.value.saveProblem)
+        assertEquals(emptyList<String>(), repository.scrambles(clock.id).first())
+    }
+
+    @Test
+    fun `warnings stop the save until saved anyway`() = runTest {
+        val editor = cubeEditor("F R R'")
+        editor.save(SaveTarget.NewSession(null))
+        assertEquals(SaveProblem.Warnings(listOf(1), false), editor.state.value.saveProblem)
+        assertEquals(emptyList<String>(), savedTexts())
+        editor.saveAnyway()
+        assertNull(editor.state.value.saveProblem)
+        assertEquals(listOf("F R R'"), savedTexts())
+        assertEquals(1, editor.state.value.sessions.size)
+    }
+
+    @Test
+    fun `after fixing, mergeable tiles are highlighted until merged`() {
+        val editor = cubeEditor("F R R'")
+        editor.save(SaveTarget.NoSession)
+        editor.dismissProblem()
+        assertNull(editor.state.value.saveProblem)
+        assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
+        editor.pressKey(Key.Delete)
+        assertTrue(editor.state.value.tiles.none { it.highlighted })
+    }
+}
