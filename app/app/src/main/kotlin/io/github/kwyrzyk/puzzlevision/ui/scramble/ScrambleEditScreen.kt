@@ -137,8 +137,12 @@ private fun SaveProblemDialog(
         is SaveProblem.Warnings -> AppDialog(
             title = stringResource(R.string.problem_warnings),
             actions = listOf(
-                DialogAction(stringResource(R.string.fix), onDismiss, ActionTone.Positive),
-                DialogAction(stringResource(R.string.save_anyway), onSaveAnyway, ActionTone.Warning)
+                DialogAction(
+                    stringResource(R.string.save_anyway),
+                    onSaveAnyway,
+                    ActionTone.Warning
+                ),
+                DialogAction(stringResource(R.string.fix), onDismiss, ActionTone.Positive)
             ),
             onDismiss = onDismiss,
             tone = DialogTone.Warning
