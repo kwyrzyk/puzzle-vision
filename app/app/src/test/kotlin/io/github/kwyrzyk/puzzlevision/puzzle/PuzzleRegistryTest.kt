@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzle
 
+import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
@@ -24,7 +25,8 @@ class PuzzleRegistryTest {
 
     @Test
     fun `ids must be unique`() {
-        val cube = RegisteredPuzzle(Cube3x3, Cube3x3EditRules(), Cube3x3Display)
+        val cube =
+            RegisteredPuzzle(Cube3x3, Cube3x3EditRules(), Cube3x3Display, R.string.puzzle_name_3x3)
         assertThrows(IllegalArgumentException::class.java) { PuzzleRegistry(listOf(cube, cube)) }
     }
 }

@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.scramble
 
+import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.scramble.Key
 import io.github.kwyrzyk.puzzlevision.core.store.InMemoryScrambleRepository
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
@@ -25,8 +26,10 @@ import org.junit.Before
 import org.junit.Test
 
 /** Any length is fine, so only the tested warnings show. */
-private val cube = RegisteredPuzzle(Cube3x3, Cube3x3EditRules(1..30), Cube3x3Display)
-private val clock = RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay)
+private val cube =
+    RegisteredPuzzle(Cube3x3, Cube3x3EditRules(1..30), Cube3x3Display, R.string.puzzle_name_3x3)
+private val clock =
+    RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay, R.string.puzzle_name_clock)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScrambleEditViewModelTest {

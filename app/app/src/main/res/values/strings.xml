@@ -3,6 +3,8 @@
     <string name="info_symbol" translatable="false">i</string>
     <string name="wordmark_dis" translatable="false">Dis</string>
     <string name="wordmark_miss" translatable="false">Miss</string>
+    <string name="puzzle_name_3x3" translatable="false">3x3</string>
+    <string name="puzzle_name_clock" translatable="false">Clock</string>
     <string name="tagline" translatable="false">Cube Scramble Checker</string>
     <string name="scramble_number" translatable="false">#%1$d</string>
     <string name="cd_settings">Settings</string>
