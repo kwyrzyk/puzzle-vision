@@ -10,6 +10,7 @@ import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget.NoSession
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,9 +29,18 @@ private val CUBE = PuzzleId("3x3")
 private val CLOCK = PuzzleId("clock")
 private val NOW = Instant.parse("2026-12-18T10:00:00Z")
 
+private class SettableClock(var now: Instant) : Clock() {
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+
+    override fun withZone(zone: ZoneId?): Clock = this
+
+    override fun instant(): Instant = now
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScrambleListViewModelTest {
-    private val repository = InMemoryScrambleRepository(Clock.fixed(NOW, ZoneOffset.UTC))
+    private val clock = SettableClock(NOW)
+    private val repository = InMemoryScrambleRepository(clock)
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -59,16 +69,32 @@ class ScrambleListViewModelTest {
     }
 
     @Test
-    fun `first session expanded at start, toggled, kept in the saved state`() = runTest {
-        val olderId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
-        val firstId = repository.add(CUBE, "U", NewSession(null)).sessionId!!
+    fun `sessions collapsed at start, toggled, kept in the saved state`() = runTest {
+        val sessionId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
         val savedState = SavedStateHandle()
         val list = list(savedState)
-        assertEquals(setOf(firstId), list.state.value.expandedSessions)
-        list.toggleSession(firstId)
-        assertEquals(emptySet<Long>(), list(savedState).state.value.expandedSessions)
-        list.toggleSession(olderId)
-        assertEquals(setOf(olderId), list.state.value.expandedSessions)
+        assertEquals(emptySet<Long>(), list.state.value.expandedSessions)
+        list.toggleSession(sessionId)
+        assertEquals(setOf(sessionId), list(savedState).state.value.expandedSessions)
+        list.toggleSession(sessionId)
+        assertEquals(emptySet<Long>(), list.state.value.expandedSessions)
+    }
+
+    @Test
+    fun `first day expanded at start, toggled, kept in the saved state`() = runTest {
+        clock.now = Instant.parse("2026-12-17T10:00:00Z")
+        repository.add(CUBE, "R", NoSession)
+        clock.now = NOW
+        repository.add(CUBE, "U", NoSession)
+        val today = LocalDate.of(2026, 12, 18)
+        val yesterday = LocalDate.of(2026, 12, 17)
+        val savedState = SavedStateHandle()
+        val list = list(savedState)
+        assertEquals(setOf(today), list.state.value.expandedDays)
+        list.toggleDay(today)
+        assertEquals(emptySet<LocalDate>(), list(savedState).state.value.expandedDays)
+        list.toggleDay(yesterday)
+        assertEquals(setOf(yesterday), list(savedState).state.value.expandedDays)
     }
 
     @Test

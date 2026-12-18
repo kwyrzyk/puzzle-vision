@@ -37,7 +37,7 @@ class InMemoryScrambleRepositoryTest {
         val sessionId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
         repository.add(CUBE, "U", NewSession("Finał"))
         assertEquals(sessionId, repository.add(CUBE, "F", ExistingSession(sessionId)).sessionId)
-        assertEquals(listOf("17-12-2026", "Finał"), sessionNames())
+        assertEquals(listOf("10:00 17-12-2026", "Finał"), sessionNames())
     }
 
     @Test

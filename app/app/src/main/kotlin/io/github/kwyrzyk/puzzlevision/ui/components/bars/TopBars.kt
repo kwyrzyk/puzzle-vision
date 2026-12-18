@@ -23,11 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -100,24 +100,41 @@ fun HeaderTopBar(
     modifier: Modifier = Modifier,
     extra: @Composable RowScope.() -> Unit = {}
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    // The title is centered on the bar, not between the sides of different widths.
+    Layout(
+        content = {
+            BackButton(onBackClick)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                extra()
+                InfoButton(onInfoClick)
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         modifier = modifier.fillMaxWidth()
-    ) {
-        BackButton(onBackClick)
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val start = measurables[0].measure(loose)
+        val end = measurables[1].measure(loose)
+        val width = constraints.maxWidth
+        val side = maxOf(start.width, end.width) + TitleGap.roundToPx()
+        val title = measurables[2].measure(
+            loose.copy(maxWidth = (width - 2 * side).coerceAtLeast(0))
         )
-        extra()
-        InfoButton(onInfoClick)
+        val height = maxOf(start.height, end.height, title.height)
+        layout(width, height) {
+            start.place(0, (height - start.height) / 2)
+            end.place(width - end.width, (height - end.height) / 2)
+            title.place((width - title.width) / 2, (height - title.height) / 2)
+        }
     }
 }
+
+private val TitleGap = 10.dp
 
 @Composable
 private fun ChoiceChip(

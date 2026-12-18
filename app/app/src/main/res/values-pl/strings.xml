@@ -33,4 +33,21 @@
         <item quantity="many">%d ruchów</item>
         <item quantity="other">%d ruchu</item>
     </plurals>
+    <string name="scrambles_title">Scramble</string>
+    <string name="no_scrambles">Brak zapisanych scrambli</string>
+    <string name="add_scramble">Dodaj scramble</string>
+    <string name="rename_session">Zmień nazwę sesji</string>
+    <string name="delete">Usuń</string>
+    <string name="delete_scramble">Usunąć scramble?</string>
+    <string name="delete_session">Usunąć sesję?</string>
+    <string name="delete_day">Usunąć dzień %1$s?</string>
+    <string name="delete_all">Usunąć wszystkie scramble?</string>
+    <string name="cd_edit">Edytuj</string>
+    <string name="cd_delete_all">Usuń wszystko</string>
+    <plurals name="scramble_count">
+        <item quantity="one">%d scramble</item>
+        <item quantity="few">%d scramble</item>
+        <item quantity="many">%d scrambli</item>
+        <item quantity="other">%d scrambla</item>
+    </plurals>
 </resources>

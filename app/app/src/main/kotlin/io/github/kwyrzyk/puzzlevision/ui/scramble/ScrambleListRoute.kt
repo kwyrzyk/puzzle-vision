@@ -1,0 +1,48 @@
+package io.github.kwyrzyk.puzzlevision.ui.scramble
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.core.store.SavedScramble
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
+import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
+import java.time.ZoneId
+
+/** [ScrambleListScreen] with its view model. */
+@Composable
+fun ScrambleListRoute(
+    puzzle: RegisteredPuzzle<*>,
+    repository: ScrambleRepository,
+    onBack: () -> Unit,
+    onAdd: () -> Unit,
+    onPick: (SavedScramble) -> Unit
+) {
+    val zone = remember { ZoneId.systemDefault() }
+    val viewModel = viewModel {
+        ScrambleListViewModel(puzzle.id, repository, createSavedStateHandle(), zone)
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ScrambleListScreen(
+        state,
+        zone,
+        ScrambleListEvents(
+            onBack = onBack,
+            onAdd = onAdd,
+            onPick = onPick,
+            onToggleDay = viewModel::toggleDay,
+            onToggleSession = viewModel::toggleSession,
+            onAskRename = viewModel::askRename,
+            onRename = viewModel::rename,
+            onDismissRename = viewModel::dismissRename,
+            onAskDeleteScramble = viewModel::askDeleteScramble,
+            onAskDeleteSession = viewModel::askDeleteSession,
+            onAskDeleteDay = viewModel::askDeleteDay,
+            onAskDeleteAll = viewModel::askDeleteAll,
+            onConfirmDelete = viewModel::confirmDelete,
+            onDismissDelete = viewModel::dismissDelete
+        )
+    )
+}

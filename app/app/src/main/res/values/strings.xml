@@ -35,9 +35,24 @@
     <string name="save_anyway">Save anyway</string>
     <string name="discard_scramble">Discard the scramble?</string>
     <string name="discard">Discard</string>
+    <string name="scrambles_title">Scrambles</string>
+    <string name="no_scrambles">No saved scrambles</string>
+    <string name="add_scramble">Add scramble</string>
+    <string name="rename_session">Rename session</string>
+    <string name="delete">Delete</string>
+    <string name="delete_scramble">Delete the scramble?</string>
+    <string name="delete_session">Delete the session?</string>
+    <string name="delete_day">Delete %1$s?</string>
+    <string name="delete_all">Delete all scrambles?</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete_all">Delete all</string>
     <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
     <plurals name="move_count">
         <item quantity="one">%d move</item>
         <item quantity="other">%d moves</item>
+    </plurals>
+    <plurals name="scramble_count">
+        <item quantity="one">%d scramble</item>
+        <item quantity="other">%d scrambles</item>
     </plurals>
 </resources>

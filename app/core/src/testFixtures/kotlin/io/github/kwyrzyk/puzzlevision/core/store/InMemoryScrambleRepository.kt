@@ -2,7 +2,7 @@ package io.github.kwyrzyk.puzzlevision.core.store
 
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import java.time.Clock
-import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -23,7 +23,7 @@ class InMemoryScrambleRepository(private val clock: Clock = Clock.systemDefaultZ
             is SaveTarget.ExistingSession -> target.id
 
             is SaveTarget.NewSession -> {
-                val name = target.name ?: Session.defaultName(LocalDate.now(clock))
+                val name = target.name ?: Session.defaultName(LocalDateTime.now(clock))
                 val addedSession = Session(++lastSessionId, puzzle, name)
                 savedSessions.update { it + addedSession }
                 addedSession.id

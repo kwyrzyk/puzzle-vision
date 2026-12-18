@@ -38,6 +38,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
+import java.time.LocalDateTime
 
 /** Typing or fixing a scramble, then saving it; state and events of [ScrambleEditViewModel]. */
 @Composable
@@ -102,7 +103,14 @@ fun ScrambleEditScreen(
         MoveKeyboard(keyGrid, state.enabledKeys, onKey)
     }
     state.saveProblem?.let { SaveProblemDialog(it, onSaveAnyway, onDismissProblem) }
-    if (state.namingSession) SessionNameDialog(onNameSession, onDismiss = onDismissProblem)
+    if (state.namingSession) {
+        SessionNameDialog(
+            stringResource(R.string.new_session),
+            Session.defaultName(LocalDateTime.now()),
+            onNameSession,
+            onDismiss = onDismissProblem
+        )
+    }
 }
 
 /** "17–25", or "20" for a single length. */
@@ -168,7 +176,7 @@ private fun ScrambleEditScreenPreview() {
         moveCount = texts.size,
         lengthOutOfRange = false,
         expectedLength = 17..25,
-        sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026")),
+        sessions = listOf(Session(1, PuzzleId("3x3"), "14:32 17-12-2026")),
         saveProblem = null,
         namingSession = false,
         saved = false

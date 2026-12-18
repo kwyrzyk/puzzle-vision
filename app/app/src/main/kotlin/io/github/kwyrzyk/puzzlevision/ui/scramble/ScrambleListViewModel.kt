@@ -21,7 +21,9 @@ import kotlinx.coroutines.launch
 
 data class ScrambleListState(
     val days: List<HistoryDay>,
-    /** At start the first session on the list. */
+    /** At start the first day. */
+    val expandedDays: Set<LocalDate>,
+    /** Collapsed at start. */
     val expandedSessions: Set<Long>,
     /** What the open delete confirmation removes. */
     val deleting: Deletion?,
@@ -46,38 +48,50 @@ class ScrambleListViewModel(
     private val savedState: SavedStateHandle,
     zone: ZoneId
 ) : ViewModel() {
-    /** Null until the first toggle. */
-    private val expanded = savedState.getStateFlow<LongArray?>(SAVED_EXPANDED, null)
+    /** Epoch days; null until the first toggle. */
+    private val expandedDays = savedState.getStateFlow<LongArray?>(SAVED_DAYS, null)
+    private val expandedSessions = savedState.getStateFlow(SAVED_SESSIONS, LongArray(0))
     private val deleting = MutableStateFlow<Deletion?>(null)
     private val renaming = MutableStateFlow<Session?>(null)
 
+    private val days = combine(repository.scrambles(puzzle), repository.sessions(puzzle)) {
+            scrambles,
+            sessions
+        ->
+        scrambleHistory(scrambles, sessions, zone)
+    }
+
     val state: StateFlow<ScrambleListState> =
         combine(
-            repository.scrambles(puzzle),
-            repository.sessions(puzzle),
-            expanded,
+            days,
+            expandedDays,
+            expandedSessions,
             deleting,
             renaming
-        ) { scrambles, sessions, expandedIds, deletion, renamed ->
-            val days = scrambleHistory(scrambles, sessions, zone)
-            val firstSession = days.firstNotNullOfOrNull { day ->
-                day.entries.filterIsInstance<HistoryEntry.InSession>().firstOrNull()
-            }
+        ) { days, dayIds, sessionIds, deletion, renamed ->
             ScrambleListState(
                 days,
-                expandedIds?.toSet() ?: setOfNotNull(firstSession?.session?.id),
+                dayIds?.map(LocalDate::ofEpochDay)?.toSet()
+                    ?: setOfNotNull(days.firstOrNull()?.date),
+                sessionIds.toSet(),
                 deletion,
                 renamed
             )
         }.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            ScrambleListState(emptyList(), emptySet(), null, null)
+            ScrambleListState(emptyList(), emptySet(), emptySet(), null, null)
         )
 
+    fun toggleDay(date: LocalDate) {
+        val dates = state.value.expandedDays
+        val toggled = if (date in dates) dates - date else dates + date
+        savedState[SAVED_DAYS] = toggled.map { it.toEpochDay() }.toLongArray()
+    }
+
     fun toggleSession(id: Long) {
-        val ids = state.value.expandedSessions
-        savedState[SAVED_EXPANDED] = (if (id in ids) ids - id else ids + id).toLongArray()
+        val ids = expandedSessions.value.toSet()
+        savedState[SAVED_SESSIONS] = (if (id in ids) ids - id else ids + id).toLongArray()
     }
 
     fun askDeleteScramble(scramble: SavedScramble) {
@@ -130,7 +144,8 @@ class ScrambleListViewModel(
     }
 }
 
-private const val SAVED_EXPANDED = "expanded"
+private const val SAVED_DAYS = "expanded days"
+private const val SAVED_SESSIONS = "expanded sessions"
 
 private fun HistoryEntry.scrambles() = when (this) {
     is HistoryEntry.Single -> listOf(scramble)

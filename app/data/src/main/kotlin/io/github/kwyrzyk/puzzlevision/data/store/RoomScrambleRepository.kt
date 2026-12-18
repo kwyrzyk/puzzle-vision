@@ -8,7 +8,7 @@ import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.core.store.Session
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
+import java.time.LocalDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -29,7 +29,7 @@ class RoomScrambleRepository internal constructor(
         )
         val addedScramble = when (target) {
             is SaveTarget.NewSession -> {
-                val name = target.name ?: Session.defaultName(LocalDate.now(clock))
+                val name = target.name ?: Session.defaultName(LocalDateTime.now(clock))
                 dao.insert(scramble, SessionEntity(puzzle = puzzle.value, name = name))
             }
 

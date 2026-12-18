@@ -35,7 +35,6 @@ import io.github.kwyrzyk.puzzlevision.ui.components.AppDialog
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
-import java.time.LocalDate
 
 /** Survives rotation and process death: no session, a new one by name, an existing one by id. */
 internal val SaveTargetSaver = listSaver<SaveTarget, Any>(
@@ -133,12 +132,17 @@ private fun ChipLabel(text: String) {
     )
 }
 
-/** Name of a new session, today's date by default. */
+/** Name of a new or renamed session. */
 @Composable
-internal fun SessionNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf(Session.defaultName(LocalDate.now())) }
+internal fun SessionNameDialog(
+    title: String,
+    initialName: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
     AppDialog(
-        title = stringResource(R.string.new_session),
+        title = title,
         actions = listOf(
             DialogAction(stringResource(R.string.cancel), onDismiss),
             DialogAction(
@@ -163,7 +167,7 @@ internal fun SessionNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Uni
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360)
 @Composable
 private fun SaveTargetPickerPreview() {
-    val sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026"))
+    val sessions = listOf(Session(1, PuzzleId("3x3"), "14:32 17-12-2026"))
     DisMissTheme {
         SaveTargetPicker(SaveTarget.ExistingSession(1), sessions, onTargetChange = {})
     }

@@ -50,7 +50,7 @@ class RoomScrambleRepositoryTest {
         val first = repository.add(CUBE, "R", NewSession(null))
         repository.add(CUBE, "U", NewSession("Finał"))
         val sessions = repository.sessions(CUBE).first()
-        assertEquals(listOf("17-12-2026", "Finał"), sessions.map { it.name })
+        assertEquals(listOf("10:00 17-12-2026", "Finał"), sessions.map { it.name })
         assertEquals(sessions[0].id, first.sessionId)
     }
 

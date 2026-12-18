@@ -11,6 +11,7 @@ import io.github.kwyrzyk.puzzlevision.DisMissApplication
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanScreen
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
+import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleListRoute
 import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 
 /** The back stack is a list: the last screen is shown, adding goes forward, removing goes back. */
@@ -35,8 +36,17 @@ fun AppNavigation() {
                 })
             }
             entry<Screen.Scan> {
-                // Until the scramble list exists, the scramble chip opens a new 3x3 scramble.
-                ScanScreen(onScrambleClick = { backStack.add(Screen.ScrambleEdit("3x3")) })
+                ScanScreen(onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) })
+            }
+            entry<Screen.Scrambles> { key ->
+                ScrambleListRoute(
+                    puzzle = app.registry.byId(PuzzleId(key.puzzle)),
+                    repository = app.repository,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
+                    // Until the scan takes a scramble, picking only goes back.
+                    onPick = { backStack.removeLastOrNull() }
+                )
             }
             entry<Screen.ScrambleEdit> { key ->
                 ScrambleEditRoute(
