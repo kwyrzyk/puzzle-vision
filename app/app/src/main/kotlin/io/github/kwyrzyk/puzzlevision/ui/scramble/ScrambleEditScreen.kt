@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +30,11 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.KeyGrid
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.core.store.Session
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
+import io.github.kwyrzyk.puzzlevision.ui.components.ActionTone
+import io.github.kwyrzyk.puzzlevision.ui.components.AppDialog
+import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
+import io.github.kwyrzyk.puzzlevision.ui.components.DialogText
+import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -101,42 +104,41 @@ private fun SaveProblemDialog(
     onSaveAnyway: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val ok = @Composable {
-        TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
-    }
+    val ok = listOf(DialogAction(stringResource(R.string.ok), onDismiss))
     when (problem) {
-        SaveProblem.HalfTypedMove -> AlertDialog(
-            onDismissRequest = onDismiss,
-            text = { Text(stringResource(R.string.problem_half_typed_move)) },
-            confirmButton = ok
-        )
+        SaveProblem.HalfTypedMove ->
+            AppDialog(
+                stringResource(R.string.problem_half_typed_move),
+                ok,
+                onDismiss,
+                DialogTone.Error
+            )
 
-        SaveProblem.Empty -> AlertDialog(
-            onDismissRequest = onDismiss,
-            text = { Text(stringResource(R.string.problem_empty)) },
-            confirmButton = ok
-        )
+        SaveProblem.Empty -> AppDialog(
+            stringResource(R.string.problem_empty),
+            ok,
+            onDismiss,
+            DialogTone.Error
+        ) {
+            DialogText(stringResource(R.string.problem_empty_detail))
+        }
 
-        is SaveProblem.Warnings -> AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.problem_warnings)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (problem.mergeable.isNotEmpty()) {
-                        Text(stringResource(R.string.warning_mergeable))
-                    }
-                    if (problem.lengthOutOfRange) {
-                        Text(stringResource(R.string.warning_length))
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = onSaveAnyway) { Text(stringResource(R.string.save_anyway)) }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.fix)) }
+        is SaveProblem.Warnings -> AppDialog(
+            title = stringResource(R.string.problem_warnings),
+            actions = listOf(
+                DialogAction(stringResource(R.string.fix), onDismiss, ActionTone.Positive),
+                DialogAction(stringResource(R.string.save_anyway), onSaveAnyway, ActionTone.Warning)
+            ),
+            onDismiss = onDismiss,
+            tone = DialogTone.Warning
+        ) {
+            if (problem.mergeable.isNotEmpty()) {
+                DialogText(stringResource(R.string.warning_mergeable))
             }
-        )
+            if (problem.lengthOutOfRange) {
+                DialogText(stringResource(R.string.warning_length))
+            }
+        }
     }
 }
 

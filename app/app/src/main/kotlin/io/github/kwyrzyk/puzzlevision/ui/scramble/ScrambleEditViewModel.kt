@@ -25,7 +25,7 @@ data class Tile(
     val text: String,
     /** The cursor is on this tile. */
     val selected: Boolean,
-    /** Mergeable with a neighbour, shown after "Fix". */
+    /** Mergeable with a neighbour, shown with the warnings and after "Fix". */
     val highlighted: Boolean
 )
 
@@ -62,7 +62,7 @@ class ScrambleEditViewModel<M>(
     private val draft = MutableStateFlow(ScrambleDraft.of(notation, parse(initialText, notation)))
     private val saveProblem = MutableStateFlow<SaveProblem?>(null)
 
-    /** After "Fix", until the next save attempt. */
+    /** After "Fix"; tiles stay highlighted until merged. */
     private val showMergeable = MutableStateFlow(false)
     private var pendingTarget: SaveTarget? = null
 
@@ -115,7 +115,6 @@ class ScrambleEditViewModel<M>(
 
             else -> null
         }
-        showMergeable.value = false
         if (problem == null) {
             store(target)
         } else {
@@ -135,7 +134,7 @@ class ScrambleEditViewModel<M>(
 
     /** "Fix": warnings highlight the mergeable tiles. */
     fun dismissProblem() {
-        showMergeable.value = saveProblem.value is SaveProblem.Warnings
+        if (saveProblem.value is SaveProblem.Warnings) showMergeable.value = true
         clearProblem()
     }
 
@@ -160,7 +159,7 @@ class ScrambleEditViewModel<M>(
         saved: Boolean,
         sessions: List<Session>
     ): ScrambleEditState {
-        val highlighted = if (showMergeable) {
+        val highlighted = if (showMergeable || problem is SaveProblem.Warnings) {
             warnings(draft, rules).mergeable.flatMap { listOf(it, it + 1) }.toSet()
         } else {
             emptySet()

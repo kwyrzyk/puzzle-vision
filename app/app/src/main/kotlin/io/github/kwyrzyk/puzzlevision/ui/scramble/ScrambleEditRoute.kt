@@ -1,9 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.scramble
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +13,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
+import io.github.kwyrzyk.puzzlevision.ui.components.ActionTone
+import io.github.kwyrzyk.puzzlevision.ui.components.AppDialog
+import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
+import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 
 /** [ScrambleEditScreen] with its view model; [onLeave] after saving or discarding. */
 @Composable
@@ -46,21 +47,25 @@ fun <M> ScrambleEditRoute(
         onDismissProblem = viewModel::dismissProblem
     )
     if (confirmingDiscard) {
-        AlertDialog(
-            onDismissRequest = { confirmingDiscard = false },
-            title = { Text(stringResource(R.string.discard_scramble)) },
-            confirmButton = {
+        AppDialog(
+            title = stringResource(R.string.discard_scramble),
+            actions = listOf(
+                DialogAction(stringResource(R.string.cancel), { confirmingDiscard = false }),
                 // Closed first: the entry stays composed while its exit animation runs.
-                TextButton(onClick = {
-                    confirmingDiscard = false
-                    onLeave()
-                }) { Text(stringResource(R.string.discard)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDiscard = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            }
+                DialogAction(
+                    stringResource(
+                        R.string.discard
+                    ),
+                    tone = ActionTone.Destructive,
+                    onClick = {
+                        confirmingDiscard = false
+                        onLeave()
+                    }
+                )
+            ),
+            onDismiss = { confirmingDiscard = false },
+            tone = DialogTone.Error,
+            icon = R.drawable.ic_delete
         )
     }
 }

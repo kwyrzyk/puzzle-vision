@@ -144,6 +144,16 @@ class ScrambleEditViewModelTest {
     }
 
     @Test
+    fun `mergeable tiles are highlighted with the warnings, also on the next save`() {
+        val editor = cubeEditor("F R R'")
+        editor.save(SaveTarget.NoSession)
+        assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
+        editor.dismissProblem()
+        editor.save(SaveTarget.NoSession)
+        assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
+    }
+
+    @Test
     fun `after fixing, mergeable tiles are highlighted until merged`() {
         val editor = cubeEditor("F R R'")
         editor.save(SaveTarget.NoSession)

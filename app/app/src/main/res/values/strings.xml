@@ -20,13 +20,14 @@
     <string name="new_scramble_title">New scramble · %1$s</string>
     <string name="save_to">Save to</string>
     <string name="new_session">New session</string>
-    <string name="existing_session">Existing</string>
+    <string name="existing_session">Session</string>
     <string name="session_name">Session name</string>
     <string name="save">Save</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="problem_half_typed_move">Finish the move before saving.</string>
-    <string name="problem_empty">The scramble is empty.</string>
+    <string name="problem_half_typed_move">Finish the move before saving</string>
+    <string name="problem_empty">The scramble is empty</string>
+    <string name="problem_empty_detail">A scramble without moves cannot be saved.</string>
     <string name="problem_warnings">Check the scramble</string>
     <string name="warning_mergeable">Neighbouring moves can be merged into one.</string>
     <string name="warning_length">Unusual number of moves.</string>

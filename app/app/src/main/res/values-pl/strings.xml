@@ -12,13 +12,14 @@
     <string name="new_scramble_title">Nowy scramble · %1$s</string>
     <string name="save_to">Zapisz do</string>
     <string name="new_session">Nowa sesja</string>
-    <string name="existing_session">Istniejąca</string>
+    <string name="existing_session">Sesja</string>
     <string name="session_name">Nazwa sesji</string>
     <string name="save">Zapisz</string>
     <string name="ok">OK</string>
     <string name="cancel">Anuluj</string>
-    <string name="problem_half_typed_move">Dokończ ruch przed zapisem.</string>
-    <string name="problem_empty">Scramble jest pusty.</string>
+    <string name="problem_half_typed_move">Dokończ ruch przed zapisem</string>
+    <string name="problem_empty">Scramble jest pusty</string>
+    <string name="problem_empty_detail">Nie można zapisać scrambla bez ruchów.</string>
     <string name="problem_warnings">Sprawdź scramble</string>
     <string name="warning_mergeable">Sąsiednie ruchy można złączyć w jeden.</string>
     <string name="warning_length">Nietypowa liczba ruchów.</string>

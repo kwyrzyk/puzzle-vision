@@ -6,15 +6,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +49,12 @@ fun ScrambleTiles(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxWidth()
     ) {
+        // A gap and the tile after it wrap together: a line starts with a gap, ends with a tile.
         for ((idx, tile) in tiles.withIndex()) {
-            Gap(cursor = idx == cursorGap, onClick = { onTapGap(idx) })
-            TileBox(tile, onClick = { onTapTile(idx) })
+            Row {
+                Gap(cursor = idx == cursorGap, onClick = { onTapGap(idx) })
+                TileBox(tile, onClick = { onTapTile(idx) })
+            }
         }
         Gap(cursor = tiles.size == cursorGap, onClick = { onTapGap(tiles.size) })
     }
@@ -56,6 +65,7 @@ private fun Gap(cursor: Boolean, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .bringIntoViewRequester(rememberCursorRequester(cursor, text = null))
             .size(GapWidth, TileHeight)
             .clickable(onClick = onClick)
     ) {
@@ -83,6 +93,7 @@ private fun TileBox(tile: Tile, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
+            .bringIntoViewRequester(rememberCursorRequester(tile.selected, tile.text))
             .height(TileHeight)
             .widthIn(min = TileHeight)
             .clip(shape)
@@ -97,6 +108,19 @@ private fun TileBox(tile: Tile, onClick: () -> Unit) {
             style = MonoStyles.Value
         )
     }
+}
+
+/** Scrolls the item into view when it gets the cursor or, with it, a new text. */
+@Composable
+private fun rememberCursorRequester(cursor: Boolean, text: String?): BringIntoViewRequester {
+    val requester = remember { BringIntoViewRequester() }
+    LaunchedEffect(cursor, text) {
+        if (cursor) {
+            withFrameNanos {} // after the layout of this change
+            requester.bringIntoView()
+        }
+    }
+    return requester
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360)
