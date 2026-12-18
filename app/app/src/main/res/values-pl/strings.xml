@@ -9,4 +9,25 @@
     <string name="verdict_impossible">Stan niemożliwy</string>
     <string name="verdict_unreadable">Nie udało się odczytać</string>
     <string name="no_session">Bez sesji</string>
+    <string name="new_scramble_title">Nowy scramble · %1$s</string>
+    <string name="save_to">Zapisz do</string>
+    <string name="new_session">Nowa sesja</string>
+    <string name="existing_session">Istniejąca</string>
+    <string name="session_name">Nazwa sesji</string>
+    <string name="save">Zapisz</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Anuluj</string>
+    <string name="problem_half_typed_move">Dokończ ruch przed zapisem.</string>
+    <string name="problem_empty">Scramble jest pusty.</string>
+    <string name="problem_warnings">Sprawdź scramble</string>
+    <string name="warning_mergeable">Sąsiednie ruchy można złączyć w jeden.</string>
+    <string name="warning_length">Nietypowa liczba ruchów.</string>
+    <string name="fix">Popraw</string>
+    <string name="save_anyway">Zapisz mimo to</string>
+    <plurals name="move_count">
+        <item quantity="one">%d ruch</item>
+        <item quantity="few">%d ruchy</item>
+        <item quantity="many">%d ruchów</item>
+        <item quantity="other">%d ruchu</item>
+    </plurals>
 </resources>

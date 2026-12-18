@@ -1,0 +1,163 @@
+package io.github.kwyrzyk.puzzlevision.ui.scramble
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.kwyrzyk.puzzlevision.R
+import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
+import io.github.kwyrzyk.puzzlevision.core.store.Session
+import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
+import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
+import java.time.LocalDate
+
+/** Survives rotation and process death: no session, a new one by name, an existing one by id. */
+internal val SaveTargetSaver = listSaver<SaveTarget, Any>(
+    save = { target ->
+        when (target) {
+            SaveTarget.NoSession -> emptyList()
+            is SaveTarget.NewSession -> listOf(target.name.orEmpty())
+            is SaveTarget.ExistingSession -> listOf(target.id)
+        }
+    },
+    restore = { saved ->
+        when (val value = saved.firstOrNull()) {
+            null -> SaveTarget.NoSession
+            is String -> SaveTarget.NewSession(value)
+            else -> SaveTarget.ExistingSession(value as Long)
+        }
+    }
+)
+
+/** "Save to": no session, a new session named in a dialog, or one of [sessions]. */
+@Composable
+fun SaveTargetPicker(
+    target: SaveTarget,
+    sessions: List<Session>,
+    onTargetChange: (SaveTarget) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var namingSession by rememberSaveable { mutableStateOf(false) }
+    var choosingSession by rememberSaveable { mutableStateOf(false) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.save_to),
+            color = Palette.TextSecondary,
+            style = MaterialTheme.typography.labelMedium
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = target == SaveTarget.NoSession,
+                onClick = { onTargetChange(SaveTarget.NoSession) },
+                label = { Text(stringResource(R.string.no_session)) }
+            )
+            FilterChip(
+                selected = target is SaveTarget.NewSession,
+                onClick = { namingSession = true },
+                label = {
+                    Text(
+                        (target as? SaveTarget.NewSession)?.name
+                            ?: stringResource(R.string.new_session)
+                    )
+                }
+            )
+            Box {
+                val existing = (target as? SaveTarget.ExistingSession)
+                    ?.let { chosen -> sessions.find { it.id == chosen.id } }
+                FilterChip(
+                    selected = existing != null,
+                    enabled = sessions.isNotEmpty(),
+                    onClick = { choosingSession = true },
+                    label = { Text(existing?.name ?: stringResource(R.string.existing_session)) },
+                    trailingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_dropdown),
+                            contentDescription = null,
+                            modifier = Modifier.size(10.dp)
+                        )
+                    }
+                )
+                DropdownMenu(
+                    expanded = choosingSession,
+                    onDismissRequest = { choosingSession = false }
+                ) {
+                    for (session in sessions) {
+                        DropdownMenuItem(
+                            text = { Text(session.name) },
+                            onClick = {
+                                choosingSession = false
+                                onTargetChange(SaveTarget.ExistingSession(session.id))
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+    if (namingSession) {
+        SessionNameDialog(
+            onConfirm = { name ->
+                namingSession = false
+                onTargetChange(SaveTarget.NewSession(name))
+            },
+            onDismiss = { namingSession = false }
+        )
+    }
+}
+
+/** Name of a new session, today's date by default. */
+@Composable
+private fun SessionNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf(Session.defaultName(LocalDate.now())) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.new_session)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.session_name)) },
+                singleLine = true
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(name.trim()) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360)
+@Composable
+private fun SaveTargetPickerPreview() {
+    val sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026"))
+    DisMissTheme {
+        SaveTargetPicker(SaveTarget.ExistingSession(1), sessions, onTargetChange = {})
+    }
+}
