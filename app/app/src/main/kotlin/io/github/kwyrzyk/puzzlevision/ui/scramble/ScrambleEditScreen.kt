@@ -138,7 +138,8 @@ private fun ScrambleEditScreenPreview() {
         enabledKeys = Cube3x3Display.keyGrid.keys.map { it.key }.toSet(),
         moveCount = texts.size,
         sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026")),
-        saveProblem = null
+        saveProblem = null,
+        saved = false
     )
     DisMissTheme {
         ScrambleEditScreen(

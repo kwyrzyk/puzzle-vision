@@ -36,7 +36,9 @@ data class ScrambleEditState(
     val enabledKeys: Set<Key>,
     val moveCount: Int,
     val sessions: List<Session>,
-    val saveProblem: SaveProblem?
+    val saveProblem: SaveProblem?,
+    /** Stored; the screen can leave. */
+    val saved: Boolean
 )
 
 /** Why a save attempt stopped. */
@@ -64,13 +66,23 @@ class ScrambleEditViewModel<M>(
     private val showMergeable = MutableStateFlow(false)
     private var pendingTarget: SaveTarget? = null
 
+    /** From the first store on: further saves are ignored, e.g. a double tap. */
+    private var saving = false
+    private val saved = MutableStateFlow(false)
+
     val state: StateFlow<ScrambleEditState> =
-        combine(draft, saveProblem, showMergeable, repository.sessions(puzzle.id), ::stateOf)
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Eagerly,
-                stateOf(draft.value, null, false, emptyList())
-            )
+        combine(
+            draft,
+            saveProblem,
+            showMergeable,
+            saved,
+            repository.sessions(puzzle.id),
+            ::stateOf
+        ).stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            stateOf(draft.value, null, false, false, emptyList())
+        )
 
     fun tapGap(gap: Int) = draft.update { it.toGap(gap) }
 
@@ -90,6 +102,7 @@ class ScrambleEditViewModel<M>(
     }
 
     fun save(target: SaveTarget) {
+        if (saving) return
         val current = draft.value
         val warnings = warnings(current, rules)
         val problem = when {
@@ -113,6 +126,7 @@ class ScrambleEditViewModel<M>(
 
     /** "Save anyway". */
     fun saveAnyway() {
+        if (saving) return
         check(saveProblem.value is SaveProblem.Warnings) { "nothing to save anyway" }
         val target = checkNotNull(pendingTarget)
         clearProblem()
@@ -131,14 +145,19 @@ class ScrambleEditViewModel<M>(
     }
 
     private fun store(target: SaveTarget) {
+        saving = true
         val text = ScrambleText.format(draft.value.moves(), notation)
-        viewModelScope.launch { repository.add(puzzle.id, text, target) }
+        viewModelScope.launch {
+            repository.add(puzzle.id, text, target)
+            saved.value = true
+        }
     }
 
     private fun stateOf(
         draft: ScrambleDraft<M>,
         problem: SaveProblem?,
         showMergeable: Boolean,
+        saved: Boolean,
         sessions: List<Session>
     ): ScrambleEditState {
         val highlighted = if (showMergeable) {
@@ -157,7 +176,8 @@ class ScrambleEditViewModel<M>(
             enabledKeys = (typedKeys + Key.Delete).toSet(),
             moveCount = draft.moves().size,
             sessions = sessions,
-            saveProblem = problem
+            saveProblem = problem,
+            saved = saved
         )
     }
 }

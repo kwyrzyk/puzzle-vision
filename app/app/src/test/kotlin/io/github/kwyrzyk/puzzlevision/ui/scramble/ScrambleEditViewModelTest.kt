@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -92,6 +93,24 @@ class ScrambleEditViewModelTest {
         editor.save(SaveTarget.NoSession)
         assertNull(editor.state.value.saveProblem)
         assertEquals(listOf("R U' F2"), savedTexts())
+        assertTrue(editor.state.value.saved)
+    }
+
+    @Test
+    fun `second save is ignored`() = runTest {
+        val editor = cubeEditor("R U' F2")
+        editor.save(SaveTarget.NoSession)
+        editor.save(SaveTarget.NoSession)
+        assertEquals(listOf("R U' F2"), savedTexts())
+    }
+
+    @Test
+    fun `second save anyway is ignored`() = runTest {
+        val editor = cubeEditor("F R R'")
+        editor.save(SaveTarget.NoSession)
+        editor.saveAnyway()
+        editor.saveAnyway()
+        assertEquals(listOf("F R R'"), savedTexts())
     }
 
     @Test
@@ -100,6 +119,7 @@ class ScrambleEditViewModelTest {
         editor.save(SaveTarget.NoSession)
         assertEquals(SaveProblem.Empty, editor.state.value.saveProblem)
         assertEquals(emptyList<String>(), savedTexts())
+        assertFalse(editor.state.value.saved)
     }
 
     @Test
