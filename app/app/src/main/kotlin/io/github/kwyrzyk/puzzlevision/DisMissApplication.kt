@@ -1,0 +1,14 @@
+package io.github.kwyrzyk.puzzlevision
+
+import android.app.Application
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
+import io.github.kwyrzyk.puzzlevision.data.store.RoomScrambleRepository
+import io.github.kwyrzyk.puzzlevision.puzzle.PuzzleRegistry
+
+/** Dependencies shared by all screens, one per process. */
+class DisMissApplication : Application() {
+    val registry = PuzzleRegistry.DEFAULT
+
+    /** The database opens on first use. */
+    val repository: ScrambleRepository by lazy { RoomScrambleRepository(this) }
+}
