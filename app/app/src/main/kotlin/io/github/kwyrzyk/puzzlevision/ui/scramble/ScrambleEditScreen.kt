@@ -82,7 +82,7 @@ fun ScrambleEditScreen(
                 moveCount,
                 rangeText(state.expectedLength)
             ),
-            color = if (state.lengthOutOfRange) Palette.Mismatch else Palette.TextSecondary,
+            color = if (state.lengthOutOfRange) Palette.Warning else Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
         SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
