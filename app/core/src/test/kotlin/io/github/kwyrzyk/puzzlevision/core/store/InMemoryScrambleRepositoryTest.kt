@@ -49,6 +49,13 @@ class InMemoryScrambleRepositoryTest {
     }
 
     @Test
+    fun `update text keeps id, time and session`() = runTest {
+        val added = repository.add(CUBE, "R", NewSession(null))
+        repository.updateText(added.id, "R U")
+        assertEquals(listOf(added.copy(text = "R U")), repository.scrambles(CUBE).first())
+    }
+
+    @Test
     fun `rename session`() = runTest {
         val sessionId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
         repository.renameSession(sessionId, "Eliminacje")

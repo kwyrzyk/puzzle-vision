@@ -28,6 +28,9 @@ internal interface ScrambleDao {
     @Query("SELECT * FROM sessions WHERE puzzle = :puzzle ORDER BY id")
     fun sessions(puzzle: String): Flow<List<SessionEntity>>
 
+    @Query("UPDATE scrambles SET text = :text WHERE id = :id")
+    suspend fun updateText(id: Long, text: String)
+
     @Query("UPDATE sessions SET name = :name WHERE id = :id")
     suspend fun renameSession(id: Long, name: String)
 

@@ -41,6 +41,10 @@ class InMemoryScrambleRepository(private val clock: Clock = Clock.systemDefaultZ
     override fun sessions(puzzle: PuzzleId): Flow<List<Session>> =
         savedSessions.map { all -> all.filter { it.puzzle == puzzle } }
 
+    override suspend fun updateText(id: Long, text: String) = savedScrambles.update { all ->
+        all.map { if (it.id == id) it.copy(text = text) else it }
+    }
+
     override suspend fun renameSession(id: Long, name: String) = savedSessions.update { all ->
         all.map { if (it.id == id) it.copy(name = name) else it }
     }

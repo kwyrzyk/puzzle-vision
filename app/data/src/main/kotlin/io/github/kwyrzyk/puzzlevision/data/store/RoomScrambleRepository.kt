@@ -44,6 +44,8 @@ class RoomScrambleRepository internal constructor(
     override fun sessions(puzzle: PuzzleId): Flow<List<Session>> =
         dao.sessions(puzzle.value).map { rows -> rows.map { it.toModel() } }
 
+    override suspend fun updateText(id: Long, text: String) = dao.updateText(id, text)
+
     override suspend fun renameSession(id: Long, name: String) = dao.renameSession(id, name)
 
     override suspend fun deleteScrambles(ids: Collection<Long>) = dao.deleteScrambles(ids)

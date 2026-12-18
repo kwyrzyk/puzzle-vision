@@ -11,6 +11,9 @@ interface ScrambleRepository {
 
     fun sessions(puzzle: PuzzleId): Flow<List<Session>>
 
+    /** New text of a scramble; its id, time and session stay. */
+    suspend fun updateText(id: Long, text: String)
+
     suspend fun renameSession(id: Long, name: String)
 
     /** A session left without scrambles is deleted too. */
