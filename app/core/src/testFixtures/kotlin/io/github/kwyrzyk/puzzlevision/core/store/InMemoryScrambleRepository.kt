@@ -1,0 +1,63 @@
+package io.github.kwyrzyk.puzzlevision.core.store
+
+import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+/** [ScrambleRepository] in memory, for tests of its clients; behaves as the Room one. */
+class InMemoryScrambleRepository(private val clock: Clock = Clock.systemDefaultZone()) :
+    ScrambleRepository {
+    private val savedScrambles = MutableStateFlow(emptyList<SavedScramble>())
+    private val savedSessions = MutableStateFlow(emptyList<Session>())
+    private var lastScrambleId = 0L
+    private var lastSessionId = 0L
+
+    override suspend fun add(puzzle: PuzzleId, text: String, target: SaveTarget): SavedScramble {
+        val sessionId = when (target) {
+            SaveTarget.NoSession -> null
+
+            is SaveTarget.ExistingSession -> target.id
+
+            is SaveTarget.NewSession -> {
+                val name = target.name ?: LocalDate.now(clock).toString()
+                val addedSession = Session(++lastSessionId, puzzle, name)
+                savedSessions.update { it + addedSession }
+                addedSession.id
+            }
+        }
+        val addedScramble =
+            SavedScramble(++lastScrambleId, puzzle, text, clock.instant(), sessionId)
+        savedScrambles.update { it + addedScramble }
+        return addedScramble
+    }
+
+    override fun scrambles(puzzle: PuzzleId): Flow<List<SavedScramble>> =
+        savedScrambles.map { all -> all.filter { it.puzzle == puzzle } }
+
+    override fun sessions(puzzle: PuzzleId): Flow<List<Session>> =
+        savedSessions.map { all -> all.filter { it.puzzle == puzzle } }
+
+    override suspend fun renameSession(id: Long, name: String) = savedSessions.update { all ->
+        all.map { if (it.id == id) it.copy(name = name) else it }
+    }
+
+    override suspend fun deleteScrambles(ids: Collection<Long>) {
+        savedScrambles.update { all -> all.filter { it.id !in ids } }
+        val usedSessionIds = savedScrambles.value.mapNotNull { it.sessionId }.toSet()
+        savedSessions.update { all -> all.filter { it.id in usedSessionIds } }
+    }
+
+    override suspend fun deleteSession(id: Long) {
+        savedScrambles.update { all -> all.filter { it.sessionId != id } }
+        savedSessions.update { all -> all.filter { it.id != id } }
+    }
+
+    override suspend fun deleteAll(puzzle: PuzzleId) {
+        savedScrambles.update { all -> all.filter { it.puzzle != puzzle } }
+        savedSessions.update { all -> all.filter { it.puzzle != puzzle } }
+    }
+}
