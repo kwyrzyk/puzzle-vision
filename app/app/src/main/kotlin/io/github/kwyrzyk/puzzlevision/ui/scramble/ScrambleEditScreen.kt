@@ -52,6 +52,7 @@ fun ScrambleEditScreen(
     onSave: (SaveTarget) -> Unit,
     onSaveAnyway: () -> Unit,
     onDismissProblem: () -> Unit,
+    onNameSession: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var target by rememberSaveable(stateSaver = SaveTargetSaver) {
@@ -96,6 +97,7 @@ fun ScrambleEditScreen(
         MoveKeyboard(keyGrid, state.enabledKeys, onKey)
     }
     state.saveProblem?.let { SaveProblemDialog(it, onSaveAnyway, onDismissProblem) }
+    if (state.namingSession) SessionNameDialog(onNameSession, onDismiss = onDismissProblem)
 }
 
 @Composable
@@ -153,6 +155,7 @@ private fun ScrambleEditScreenPreview() {
         moveCount = texts.size,
         sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026")),
         saveProblem = null,
+        namingSession = false,
         saved = false
     )
     DisMissTheme {
@@ -166,7 +169,8 @@ private fun ScrambleEditScreenPreview() {
             onKey = {},
             onSave = {},
             onSaveAnyway = {},
-            onDismissProblem = {}
+            onDismissProblem = {},
+            onNameSession = {}
         )
     }
 }

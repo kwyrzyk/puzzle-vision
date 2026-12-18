@@ -49,13 +49,13 @@ internal val SaveTargetSaver = listSaver<SaveTarget, Any>(
     restore = { saved ->
         when (val value = saved.firstOrNull()) {
             null -> SaveTarget.NoSession
-            is String -> SaveTarget.NewSession(value)
+            is String -> SaveTarget.NewSession(value.ifEmpty { null })
             else -> SaveTarget.ExistingSession(value as Long)
         }
     }
 )
 
-/** "Save to": no session, a new session named in a dialog, or one of [sessions]. */
+/** "Save to": no session, a new session (named when saved), or one of [sessions]. */
 @Composable
 fun SaveTargetPicker(
     target: SaveTarget,
@@ -63,7 +63,6 @@ fun SaveTargetPicker(
     onTargetChange: (SaveTarget) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var namingSession by rememberSaveable { mutableStateOf(false) }
     var choosingSession by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
@@ -81,13 +80,8 @@ fun SaveTargetPicker(
             )
             FilterChip(
                 selected = target is SaveTarget.NewSession,
-                onClick = { namingSession = true },
-                label = {
-                    ChipLabel(
-                        (target as? SaveTarget.NewSession)?.name
-                            ?: stringResource(R.string.new_session)
-                    )
-                },
+                onClick = { onTargetChange(SaveTarget.NewSession(null)) },
+                label = { ChipLabel(stringResource(R.string.new_session)) },
                 modifier = Modifier.weight(1f)
             )
             Box(Modifier.weight(1f)) {
@@ -126,15 +120,6 @@ fun SaveTargetPicker(
             }
         }
     }
-    if (namingSession) {
-        SessionNameDialog(
-            onConfirm = { name ->
-                namingSession = false
-                onTargetChange(SaveTarget.NewSession(name))
-            },
-            onDismiss = { namingSession = false }
-        )
-    }
 }
 
 @Composable
@@ -150,7 +135,7 @@ private fun ChipLabel(text: String) {
 
 /** Name of a new session, today's date by default. */
 @Composable
-private fun SessionNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun SessionNameDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf(Session.defaultName(LocalDate.now())) }
     AppDialog(
         title = stringResource(R.string.new_session),

@@ -44,7 +44,8 @@ fun <M> ScrambleEditRoute(
         onKey = viewModel::pressKey,
         onSave = viewModel::save,
         onSaveAnyway = viewModel::saveAnyway,
-        onDismissProblem = viewModel::dismissProblem
+        onDismissProblem = viewModel::dismissProblem,
+        onNameSession = viewModel::nameSession
     )
     if (confirmingDiscard) {
         AppDialog(

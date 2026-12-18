@@ -97,6 +97,38 @@ class ScrambleEditViewModelTest {
     }
 
     @Test
+    fun `new session is named after the checks`() = runTest {
+        val editor = cubeEditor("R U' F2")
+        editor.save(SaveTarget.NewSession(null))
+        assertTrue(editor.state.value.namingSession)
+        assertEquals(emptyList<String>(), savedTexts())
+        editor.nameSession("Finał")
+        assertEquals(listOf("R U' F2"), savedTexts())
+        assertEquals(listOf("Finał"), editor.state.value.sessions.map { it.name })
+        assertFalse(editor.state.value.namingSession)
+    }
+
+    @Test
+    fun `new session is named after saving anyway`() = runTest {
+        val editor = cubeEditor("F R R'")
+        editor.save(SaveTarget.NewSession(null))
+        assertFalse(editor.state.value.namingSession)
+        editor.saveAnyway()
+        assertTrue(editor.state.value.namingSession)
+        editor.nameSession("Finał")
+        assertEquals(listOf("F R R'"), savedTexts())
+    }
+
+    @Test
+    fun `cancelled naming saves nothing`() = runTest {
+        val editor = cubeEditor("R U' F2")
+        editor.save(SaveTarget.NewSession(null))
+        editor.dismissProblem()
+        assertFalse(editor.state.value.namingSession)
+        assertEquals(emptyList<String>(), savedTexts())
+    }
+
+    @Test
     fun `second save is ignored`() = runTest {
         val editor = cubeEditor("R U' F2")
         editor.save(SaveTarget.NoSession)
@@ -134,7 +166,7 @@ class ScrambleEditViewModelTest {
     @Test
     fun `warnings stop the save until saved anyway`() = runTest {
         val editor = cubeEditor("F R R'")
-        editor.save(SaveTarget.NewSession(null))
+        editor.save(SaveTarget.NewSession("Finał"))
         assertEquals(SaveProblem.Warnings(listOf(1), false), editor.state.value.saveProblem)
         assertEquals(emptyList<String>(), savedTexts())
         editor.saveAnyway()

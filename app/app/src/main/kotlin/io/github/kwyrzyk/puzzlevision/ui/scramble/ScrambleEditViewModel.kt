@@ -37,6 +37,8 @@ data class ScrambleEditState(
     val moveCount: Int,
     val sessions: List<Session>,
     val saveProblem: SaveProblem?,
+    /** Checks passed, the new session needs a name: [ScrambleEditViewModel.nameSession]. */
+    val namingSession: Boolean,
     /** Stored; the screen can leave. */
     val saved: Boolean
 )
@@ -68,20 +70,22 @@ class ScrambleEditViewModel<M>(
 
     /** From the first store on: further saves are ignored, e.g. a double tap. */
     private var saving = false
-    private val saved = MutableStateFlow(false)
+    private val step = MutableStateFlow(Step.Editing)
+
+    private enum class Step { Editing, Naming, Saved }
 
     val state: StateFlow<ScrambleEditState> =
         combine(
             draft,
             saveProblem,
             showMergeable,
-            saved,
+            step,
             repository.sessions(puzzle.id),
             ::stateOf
         ).stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            stateOf(draft.value, null, false, false, emptyList())
+            stateOf(draft.value, null, false, Step.Editing, emptyList())
         )
 
     fun tapGap(gap: Int) = draft.update { it.toGap(gap) }
@@ -116,7 +120,7 @@ class ScrambleEditViewModel<M>(
             else -> null
         }
         if (problem == null) {
-            store(target)
+            proceed(target)
         } else {
             pendingTarget = target
             saveProblem.value = problem
@@ -129,13 +133,32 @@ class ScrambleEditViewModel<M>(
         check(saveProblem.value is SaveProblem.Warnings) { "nothing to save anyway" }
         val target = checkNotNull(pendingTarget)
         clearProblem()
-        store(target)
+        proceed(target)
     }
 
-    /** "Fix": warnings highlight the mergeable tiles. */
+    /** Stores into a new session named [name], after [ScrambleEditState.namingSession]. */
+    fun nameSession(name: String) {
+        if (saving) return
+        check(step.value == Step.Naming) { "no session to name" }
+        pendingTarget = null
+        store(SaveTarget.NewSession(name))
+    }
+
+    /** "Fix" or "Cancel": warnings highlight the mergeable tiles; naming is dropped. */
     fun dismissProblem() {
         if (saveProblem.value is SaveProblem.Warnings) showMergeable.value = true
+        if (step.value == Step.Naming) step.value = Step.Editing
         clearProblem()
+    }
+
+    /** A new session without a name is named first. */
+    private fun proceed(target: SaveTarget) {
+        if (target is SaveTarget.NewSession && target.name == null) {
+            pendingTarget = target
+            step.value = Step.Naming
+        } else {
+            store(target)
+        }
     }
 
     private fun clearProblem() {
@@ -148,7 +171,7 @@ class ScrambleEditViewModel<M>(
         val text = ScrambleText.format(draft.value.moves(), notation)
         viewModelScope.launch {
             repository.add(puzzle.id, text, target)
-            saved.value = true
+            step.value = Step.Saved
         }
     }
 
@@ -156,7 +179,7 @@ class ScrambleEditViewModel<M>(
         draft: ScrambleDraft<M>,
         problem: SaveProblem?,
         showMergeable: Boolean,
-        saved: Boolean,
+        step: Step,
         sessions: List<Session>
     ): ScrambleEditState {
         val highlighted = if (showMergeable || problem is SaveProblem.Warnings) {
@@ -176,7 +199,8 @@ class ScrambleEditViewModel<M>(
             moveCount = draft.moves().size,
             sessions = sessions,
             saveProblem = problem,
-            saved = saved
+            namingSession = step == Step.Naming,
+            saved = step == Step.Saved
         )
     }
 }
