@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.R
@@ -67,37 +69,43 @@ fun SaveTargetPicker(
             color = Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Equal widths keep the three chips on one line; long names are cut.
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(
                 selected = target == SaveTarget.NoSession,
                 onClick = { onTargetChange(SaveTarget.NoSession) },
-                label = { Text(stringResource(R.string.no_session)) }
+                label = { ChipLabel(stringResource(R.string.no_session)) },
+                modifier = Modifier.weight(1f)
             )
             FilterChip(
                 selected = target is SaveTarget.NewSession,
                 onClick = { namingSession = true },
                 label = {
-                    Text(
+                    ChipLabel(
                         (target as? SaveTarget.NewSession)?.name
                             ?: stringResource(R.string.new_session)
                     )
-                }
+                },
+                modifier = Modifier.weight(1f)
             )
-            Box {
+            Box(Modifier.weight(1f)) {
                 val existing = (target as? SaveTarget.ExistingSession)
                     ?.let { chosen -> sessions.find { it.id == chosen.id } }
                 FilterChip(
                     selected = existing != null,
                     enabled = sessions.isNotEmpty(),
                     onClick = { choosingSession = true },
-                    label = { Text(existing?.name ?: stringResource(R.string.existing_session)) },
+                    label = {
+                        ChipLabel(existing?.name ?: stringResource(R.string.existing_session))
+                    },
                     trailingIcon = {
                         Icon(
                             painterResource(R.drawable.ic_dropdown),
                             contentDescription = null,
                             modifier = Modifier.size(10.dp)
                         )
-                    }
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
                 DropdownMenu(
                     expanded = choosingSession,
@@ -125,6 +133,11 @@ fun SaveTargetPicker(
             onDismiss = { namingSession = false }
         )
     }
+}
+
+@Composable
+private fun ChipLabel(text: String) {
+    Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** Name of a new session, today's date by default. */

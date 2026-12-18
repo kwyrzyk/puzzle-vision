@@ -66,6 +66,8 @@ private fun Gap(cursor: Boolean, onClick: () -> Unit) {
                     .height(TileHeight - 8.dp)
                     .background(Palette.Text)
             )
+        } else {
+            Text("+", color = Palette.LineStrong, style = MonoStyles.Value)
         }
     }
 }

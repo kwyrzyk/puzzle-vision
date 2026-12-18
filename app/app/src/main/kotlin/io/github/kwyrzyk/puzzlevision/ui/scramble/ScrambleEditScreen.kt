@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,11 +76,21 @@ fun ScrambleEditScreen(
             color = Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
-        MoveKeyboard(keyGrid, state.enabledKeys, onKey)
         SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
-        Button(onClick = { onSave(target) }, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = { onSave(target) },
+            shape = MaterialTheme.shapes.small,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Palette.Match,
+                contentColor = Palette.Background
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+        ) {
             Text(stringResource(R.string.save))
         }
+        MoveKeyboard(keyGrid, state.enabledKeys, onKey)
     }
     state.saveProblem?.let { SaveProblemDialog(it, onSaveAnyway, onDismissProblem) }
 }
