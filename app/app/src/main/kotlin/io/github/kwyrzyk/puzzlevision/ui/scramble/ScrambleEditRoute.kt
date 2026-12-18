@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
@@ -26,7 +27,9 @@ fun <M> ScrambleEditRoute(
     initialText: String,
     onLeave: () -> Unit
 ) {
-    val viewModel = viewModel { ScrambleEditViewModel(puzzle, repository, initialText) }
+    val viewModel = viewModel {
+        ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText)
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
     val back = { if (state.tiles.isEmpty()) onLeave() else confirmingDiscard = true }

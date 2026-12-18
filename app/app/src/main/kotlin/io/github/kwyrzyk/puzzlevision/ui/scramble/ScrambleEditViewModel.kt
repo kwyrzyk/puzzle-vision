@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.scramble
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.kwyrzyk.puzzlevision.core.scramble.Key
@@ -60,14 +61,25 @@ sealed interface SaveProblem {
 class ScrambleEditViewModel<M>(
     private val puzzle: RegisteredPuzzle<M>,
     private val repository: ScrambleRepository,
+    /** Keeps the moves when the system kills the app in the background. */
+    private val savedState: SavedStateHandle,
     initialText: String = ""
 ) : ViewModel() {
     private val notation = puzzle.definition.notation
     private val rules = puzzle.editRules
-    private val draft = MutableStateFlow(ScrambleDraft.of(notation, parse(initialText, notation)))
+    private val draft = MutableStateFlow(
+        ScrambleDraft.of(notation, parse(savedState[SAVED_MOVES] ?: initialText, notation))
+    )
     private val saveProblem = MutableStateFlow<SaveProblem?>(null)
 
     private var pendingTarget: SaveTarget? = null
+
+    init {
+        // A token not typed to the end is not kept.
+        viewModelScope.launch {
+            draft.collect { savedState[SAVED_MOVES] = ScrambleText.format(it.moves(), notation) }
+        }
+    }
 
     /** From the first store on: further saves are ignored, e.g. a double tap. */
     private var saving = false
@@ -201,6 +213,8 @@ class ScrambleEditViewModel<M>(
         )
     }
 }
+
+private const val SAVED_MOVES = "moves"
 
 private fun <M> parse(text: String, notation: Notation<M>): List<M> {
     val parsed = ScrambleText.parse(text, notation)

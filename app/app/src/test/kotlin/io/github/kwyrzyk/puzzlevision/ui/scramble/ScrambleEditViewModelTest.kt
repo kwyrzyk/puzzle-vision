@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.scramble
 
+import androidx.lifecycle.SavedStateHandle
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.scramble.Key
 import io.github.kwyrzyk.puzzlevision.core.store.InMemoryScrambleRepository
@@ -42,7 +43,8 @@ class ScrambleEditViewModelTest {
     @After
     fun resetMain() = Dispatchers.resetMain()
 
-    private fun cubeEditor(text: String = "") = ScrambleEditViewModel(cube, repository, text)
+    private fun cubeEditor(text: String = "") =
+        ScrambleEditViewModel(cube, repository, SavedStateHandle(), text)
 
     private fun ScrambleEditViewModel<*>.texts() = state.value.tiles.map { it.text }
 
@@ -55,6 +57,21 @@ class ScrambleEditViewModelTest {
         assertEquals(3, state.cursorGap)
         assertEquals(3, state.moveCount)
         assertTrue(state.tiles.none { it.selected })
+    }
+
+    @Test
+    fun `typed moves are kept in the saved state, without a half typed move`() {
+        val savedState = SavedStateHandle()
+        val editor = ScrambleEditViewModel(clock, repository, savedState, "UR4+")
+        editor.pressKey(Key.Typed("U"))
+        assertEquals("UR4+", savedState.get<String>("moves"))
+    }
+
+    @Test
+    fun `saved moves come back instead of the initial text`() {
+        val savedState = SavedStateHandle(mapOf("moves" to "R U"))
+        val editor = ScrambleEditViewModel(cube, repository, savedState, "F")
+        assertEquals(listOf("R", "U"), editor.texts())
     }
 
     @Test
@@ -156,7 +173,7 @@ class ScrambleEditViewModelTest {
 
     @Test
     fun `half typed move is not saved`() = runTest {
-        val editor = ScrambleEditViewModel(clock, repository)
+        val editor = ScrambleEditViewModel(clock, repository, SavedStateHandle())
         editor.pressKey(Key.Typed("U"))
         editor.save(SaveTarget.NoSession)
         assertEquals(SaveProblem.HalfTypedMove, editor.state.value.saveProblem)
@@ -193,7 +210,7 @@ class ScrambleEditViewModelTest {
             Cube3x3Display,
             R.string.puzzle_name_3x3
         )
-        val editor = ScrambleEditViewModel(shortScrambles, repository, "R")
+        val editor = ScrambleEditViewModel(shortScrambles, repository, SavedStateHandle(), "R")
         assertTrue(editor.state.value.lengthOutOfRange)
         assertEquals(2..3, editor.state.value.expectedLength)
         editor.pressKey(Key.Typed("U"))
