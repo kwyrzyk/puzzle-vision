@@ -25,7 +25,7 @@ data class Tile(
     val text: String,
     /** The cursor is on this tile. */
     val selected: Boolean,
-    /** Mergeable with a neighbour, shown with the warnings and after "Fix". */
+    /** Mergeable with a neighbour; shown live. */
     val highlighted: Boolean
 )
 
@@ -35,6 +35,9 @@ data class ScrambleEditState(
     val cursorGap: Int?,
     val enabledKeys: Set<Key>,
     val moveCount: Int,
+    /** [moveCount] out of [expectedLength]; shown live. */
+    val lengthOutOfRange: Boolean,
+    val expectedLength: IntRange,
     val sessions: List<Session>,
     val saveProblem: SaveProblem?,
     /** Checks passed, the new session needs a name: [ScrambleEditViewModel.nameSession]. */
@@ -64,8 +67,6 @@ class ScrambleEditViewModel<M>(
     private val draft = MutableStateFlow(ScrambleDraft.of(notation, parse(initialText, notation)))
     private val saveProblem = MutableStateFlow<SaveProblem?>(null)
 
-    /** After "Fix"; tiles stay highlighted until merged. */
-    private val showMergeable = MutableStateFlow(false)
     private var pendingTarget: SaveTarget? = null
 
     /** From the first store on: further saves are ignored, e.g. a double tap. */
@@ -78,14 +79,13 @@ class ScrambleEditViewModel<M>(
         combine(
             draft,
             saveProblem,
-            showMergeable,
             step,
             repository.sessions(puzzle.id),
             ::stateOf
         ).stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            stateOf(draft.value, null, false, Step.Editing, emptyList())
+            stateOf(draft.value, null, Step.Editing, emptyList())
         )
 
     fun tapGap(gap: Int) = draft.update { it.toGap(gap) }
@@ -144,9 +144,8 @@ class ScrambleEditViewModel<M>(
         store(SaveTarget.NewSession(name))
     }
 
-    /** "Fix" or "Cancel": warnings highlight the mergeable tiles; naming is dropped. */
+    /** "Fix", "OK" or "Cancel": back to editing; naming is dropped. */
     fun dismissProblem() {
-        if (saveProblem.value is SaveProblem.Warnings) showMergeable.value = true
         if (step.value == Step.Naming) step.value = Step.Editing
         clearProblem()
     }
@@ -178,15 +177,11 @@ class ScrambleEditViewModel<M>(
     private fun stateOf(
         draft: ScrambleDraft<M>,
         problem: SaveProblem?,
-        showMergeable: Boolean,
         step: Step,
         sessions: List<Session>
     ): ScrambleEditState {
-        val highlighted = if (showMergeable || problem is SaveProblem.Warnings) {
-            warnings(draft, rules).mergeable.flatMap { listOf(it, it + 1) }.toSet()
-        } else {
-            emptySet()
-        }
+        val warnings = warnings(draft, rules)
+        val highlighted = warnings.mergeable.flatMap { listOf(it, it + 1) }.toSet()
         val tiles = draft.tokensText.mapIndexed { idx, text ->
             val selected = idx == draft.editingTokenIdx || idx == draft.selectedMoveIdx
             Tile(text, selected, idx in highlighted)
@@ -197,6 +192,8 @@ class ScrambleEditViewModel<M>(
             cursorGap = draft.cursorGap,
             enabledKeys = (typedKeys + Key.Delete).toSet(),
             moveCount = draft.moves().size,
+            lengthOutOfRange = warnings.lengthOutOfRange,
+            expectedLength = rules.scrambleLengthRange,
             sessions = sessions,
             saveProblem = problem,
             namingSession = step == Step.Naming,

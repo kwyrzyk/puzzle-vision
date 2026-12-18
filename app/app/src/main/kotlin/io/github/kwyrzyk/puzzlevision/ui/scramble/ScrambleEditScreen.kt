@@ -75,9 +75,14 @@ fun ScrambleEditScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         )
+        val moveCount = pluralStringResource(R.plurals.move_count, state.moveCount, state.moveCount)
         Text(
-            pluralStringResource(R.plurals.move_count, state.moveCount, state.moveCount),
-            color = Palette.TextSecondary,
+            stringResource(
+                R.string.move_count_expected,
+                moveCount,
+                rangeText(state.expectedLength)
+            ),
+            color = if (state.lengthOutOfRange) Palette.Mismatch else Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
         SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
@@ -99,6 +104,10 @@ fun ScrambleEditScreen(
     state.saveProblem?.let { SaveProblemDialog(it, onSaveAnyway, onDismissProblem) }
     if (state.namingSession) SessionNameDialog(onNameSession, onDismiss = onDismissProblem)
 }
+
+/** "17–25", or "20" for a single length. */
+private fun rangeText(range: IntRange) =
+    if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"
 
 @Composable
 private fun SaveProblemDialog(
@@ -153,6 +162,8 @@ private fun ScrambleEditScreenPreview() {
         cursorGap = texts.size,
         enabledKeys = Cube3x3Display.keyGrid.keys.map { it.key }.toSet(),
         moveCount = texts.size,
+        lengthOutOfRange = false,
+        expectedLength = 17..25,
         sessions = listOf(Session(1, PuzzleId("3x3"), "17-12-2026")),
         saveProblem = null,
         namingSession = false,

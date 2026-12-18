@@ -176,23 +176,27 @@ class ScrambleEditViewModelTest {
     }
 
     @Test
-    fun `mergeable tiles are highlighted with the warnings, also on the next save`() {
-        val editor = cubeEditor("F R R'")
-        editor.save(SaveTarget.NoSession)
-        assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
-        editor.dismissProblem()
-        editor.save(SaveTarget.NoSession)
-        assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
-    }
-
-    @Test
-    fun `after fixing, mergeable tiles are highlighted until merged`() {
-        val editor = cubeEditor("F R R'")
-        editor.save(SaveTarget.NoSession)
-        editor.dismissProblem()
-        assertNull(editor.state.value.saveProblem)
+    fun `mergeable tiles are highlighted while typing, until merged`() {
+        val editor = cubeEditor("F R")
+        assertTrue(editor.state.value.tiles.none { it.highlighted })
+        editor.pressKey(Key.Typed("R"))
         assertEquals(listOf(false, true, true), editor.state.value.tiles.map { it.highlighted })
         editor.pressKey(Key.Delete)
         assertTrue(editor.state.value.tiles.none { it.highlighted })
+    }
+
+    @Test
+    fun `length out of the range is shown while typing`() {
+        val shortScrambles = RegisteredPuzzle(
+            Cube3x3,
+            Cube3x3EditRules(2..3),
+            Cube3x3Display,
+            R.string.puzzle_name_3x3
+        )
+        val editor = ScrambleEditViewModel(shortScrambles, repository, "R")
+        assertTrue(editor.state.value.lengthOutOfRange)
+        assertEquals(2..3, editor.state.value.expectedLength)
+        editor.pressKey(Key.Typed("U"))
+        assertFalse(editor.state.value.lengthOutOfRange)
     }
 }

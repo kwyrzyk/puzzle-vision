@@ -35,6 +35,7 @@
     <string name="save_anyway">Save anyway</string>
     <string name="discard_scramble">Discard the scramble?</string>
     <string name="discard">Discard</string>
+    <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
     <plurals name="move_count">
         <item quantity="one">%d move</item>
         <item quantity="other">%d moves</item>
