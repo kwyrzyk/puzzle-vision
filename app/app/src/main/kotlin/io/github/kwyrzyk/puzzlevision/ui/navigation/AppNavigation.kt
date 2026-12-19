@@ -53,7 +53,7 @@ fun AppNavigation() {
                     setup = checkNotNull(app.registry.byId(PuzzleId("3x3")).scanSetup),
                     scramble = scramble,
                     onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) },
-                    onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3")) }
+                    onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3", pick = true)) }
                 )
             }
             entry<Screen.Scrambles> { key ->
@@ -75,7 +75,10 @@ fun AppNavigation() {
                     repository = app.repository,
                     initialText = key.initialText,
                     editedId = key.scrambleId,
-                    onLeave = { backStack.removeLastOrNull() }
+                    onLeave = { added ->
+                        if (key.pick && added != null) scramble = added.text
+                        backStack.removeLastOrNull()
+                    }
                 )
             }
         }

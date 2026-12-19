@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.R
+import io.github.kwyrzyk.puzzlevision.core.store.SavedScramble
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
 import io.github.kwyrzyk.puzzlevision.ui.components.ActionTone
@@ -20,7 +21,10 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.LoadingScreen
 
-/** [ScrambleEditScreen] with its view model; [onLeave] after saving or discarding. */
+/**
+ * [ScrambleEditScreen] with its view model; [onLeave] after saving or discarding, with the
+ * scramble added if any.
+ */
 @Composable
 fun <M> ScrambleEditRoute(
     puzzle: RegisteredPuzzle<M>,
@@ -28,7 +32,7 @@ fun <M> ScrambleEditRoute(
     initialText: String,
     /** A saved scramble with [initialText], or null for a new one. */
     editedId: Long?,
-    onLeave: () -> Unit
+    onLeave: (added: SavedScramble?) -> Unit
 ) {
     val viewModel = viewModel {
         ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText, editedId)
@@ -36,10 +40,10 @@ fun <M> ScrambleEditRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return LoadingScreen()
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
-    val back = { if (state.leavingDiscards) confirmingDiscard = true else onLeave() }
+    val back = { if (state.leavingDiscards) confirmingDiscard = true else onLeave(null) }
     val editing = editedId != null
 
-    LaunchedEffect(state.saved) { if (state.saved) onLeave() }
+    LaunchedEffect(state.saved) { if (state.saved) onLeave(state.added) }
     BackHandler(onBack = back)
 
     ScrambleEditScreen(
@@ -74,7 +78,7 @@ fun <M> ScrambleEditRoute(
                     tone = ActionTone.Destructive,
                     onClick = {
                         confirmingDiscard = false
-                        onLeave()
+                        onLeave(null)
                     }
                 )
             ),
