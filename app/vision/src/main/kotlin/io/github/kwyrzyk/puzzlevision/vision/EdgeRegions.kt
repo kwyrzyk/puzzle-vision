@@ -1,0 +1,105 @@
+package io.github.kwyrzyk.puzzlevision.vision
+
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
+import kotlin.math.PI
+import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sqrt
+import org.opencv.core.Core
+import org.opencv.core.CvType
+import org.opencv.core.Mat
+import org.opencv.core.MatOfPoint
+import org.opencv.core.MatOfPoint2f
+import org.opencv.core.Size
+import org.opencv.imgproc.Imgproc
+
+/** Sizes in px of the image; areas as fractions of its shorter side squared. */
+data class EdgeParams(
+    val blur: Int,
+    val cannyLow: Double,
+    val cannyRatio: Double,
+    val dilation: Int,
+    val minArea: Double,
+    val maxArea: Double
+)
+
+/** Shape filter K: upper limits of the moment features and the compactness, lower of M7. */
+data class ShapeLimits(
+    val m1: Double,
+    val m2: Double,
+    val m3: Double,
+    val m7: Double,
+    val gamma: Double
+)
+
+/** Regions enclosed by Canny edges, off the border, of a cell's size and shape. */
+class EdgeRegions(private val params: EdgeParams, private val limits: ShapeLimits) :
+    RegionSegmenter {
+    override fun segment(image: Mat): List<List<Point>> {
+        val regions = Mat()
+        Imgproc.cvtColor(image, regions, Imgproc.COLOR_RGB2GRAY)
+        Imgproc.GaussianBlur(
+            regions,
+            regions,
+            Size(params.blur.toDouble(), params.blur.toDouble()),
+            0.0
+        )
+        Imgproc.Canny(regions, regions, params.cannyLow, params.cannyLow * params.cannyRatio)
+        val kernel = Mat.ones(params.dilation, params.dilation, CvType.CV_8U)
+        Imgproc.dilate(regions, regions, kernel)
+        Core.bitwise_not(regions, regions)
+        val contours = mutableListOf<MatOfPoint>()
+        val hierarchy = Mat()
+        Imgproc.findContours(
+            regions,
+            contours,
+            hierarchy,
+            Imgproc.RETR_LIST,
+            Imgproc.CHAIN_APPROX_SIMPLE
+        )
+        listOf(regions, kernel, hierarchy).forEach(Mat::release)
+
+        val side = min(image.width(), image.height()).toDouble()
+        val areas = params.minArea * side * side..params.maxArea * side * side
+        val found = contours
+            .filter { it.offBorder(image) && Imgproc.contourArea(it) in areas && it.hasCellShape() }
+            .map { contour -> contour.toList().map { Point(it.x, it.y) } }
+        contours.forEach(Mat::release)
+        return found
+    }
+
+    private fun MatOfPoint.offBorder(image: Mat): Boolean {
+        val box = Imgproc.boundingRect(this)
+        return box.x >= BORDER && box.y >= BORDER &&
+            box.x + box.width <= image.width() - BORDER &&
+            box.y + box.height <= image.height() - BORDER
+    }
+
+    /** Moments M1, M2, M3, M7 and compactness of Kasprzak 2006. */
+    private fun MatOfPoint.hasCellShape(): Boolean {
+        val m = Imgproc.moments(this)
+        val m00 = m.m00.takeIf { it != 0.0 } ?: 1e-9
+        // Pixel steps of a slanted edge lengthen the outline; the simplified one has none.
+        val curve = MatOfPoint2f(*toArray())
+        val simplified = MatOfPoint2f()
+        Imgproc.approxPolyDP(curve, simplified, SIMPLIFY * Imgproc.arcLength(curve, true), true)
+        val perimeter = Imgproc.arcLength(simplified, true)
+        curve.release()
+        simplified.release()
+        val m1 = (m.mu20 + m.mu02) / m00.pow(2)
+        val m2 = ((m.mu20 - m.mu02).pow(2) + 4 * m.mu11.pow(2)) / m00.pow(4)
+        val m3 = ((m.mu30 - 3 * m.mu12).pow(2) + (3 * m.mu21 - m.mu03).pow(2)) / m00.pow(5)
+        val m7 = (m.mu20 * m.mu02 - m.mu11.pow(2)) / m00.pow(4)
+        val gamma = perimeter / (2 * sqrt(PI * m00)) - 1
+        return m1 <= limits.m1 && m2 <= limits.m2 && m3 <= limits.m3 && m7 >= limits.m7 &&
+            gamma <= limits.gamma
+    }
+
+    private companion object {
+        /** px; regions closer to the border may be cut. */
+        const val BORDER = 3
+
+        /** Largest distance of the simplified outline, as a share of the perimeter. */
+        const val SIMPLIFY = 0.02
+    }
+}
