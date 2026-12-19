@@ -56,6 +56,7 @@
     <string name="scan_duplicate_detail">Show the next face.</string>
     <string name="scramble_list">Scramble list</string>
     <string name="scan_complete">All faces scanned</string>
+    <string name="scan_turn">Turn the cube as the arrows show</string>
     <string name="start_over">Start over</string>
     <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
     <plurals name="move_count">

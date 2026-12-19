@@ -1,5 +1,9 @@
 package io.github.kwyrzyk.puzzlevision.ui.scan
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,11 +23,18 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -80,14 +91,19 @@ fun ScanScreen(
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 preview()
-                ScanOverlay(state.centers, Modifier.fillMaxSize())
+                ScanOverlay(state, Modifier.fillMaxSize())
+                state.turn?.let { TurnChevrons(it, Modifier.fillMaxSize()) }
                 // Above the frame shape, so the puzzle in it stays visible.
                 val aboveFrame = (maxHeight - maxWidth * ScanFrame.SHAPE.toFloat()) / 2
                 when (state.notice) {
                     ScanNotice.Duplicate ->
                         DuplicateNotice(Modifier.align(Alignment.TopCenter).height(aboveFrame))
 
-                    ScanNotice.Complete -> CompleteBar(Modifier.align(Alignment.BottomCenter))
+                    ScanNotice.Turn ->
+                        PreviewBar(R.string.scan_turn, Modifier.align(Alignment.BottomCenter))
+
+                    ScanNotice.Complete ->
+                        PreviewBar(R.string.scan_complete, Modifier.align(Alignment.BottomCenter))
 
                     ScanNotice.None -> {}
                 }
@@ -126,9 +142,9 @@ fun ScanScreen(
 }
 
 @Composable
-private fun CompleteBar(modifier: Modifier) {
+private fun PreviewBar(@StringRes text: Int, modifier: Modifier) {
     Text(
-        stringResource(R.string.scan_complete),
+        stringResource(text),
         color = Palette.Text,
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.titleMedium,
@@ -140,23 +156,64 @@ private fun CompleteBar(modifier: Modifier) {
     )
 }
 
-/** The frame shape and a dot on each cell found; centered, sized by the preview width. */
+/**
+ * The frame shape, green while the puzzle turns, and a dot on each region found; centered, sized
+ * by the preview width.
+ */
 @Composable
-private fun ScanOverlay(centers: List<Offset>, modifier: Modifier) {
+private fun ScanOverlay(state: ScanUiState, modifier: Modifier) {
     Canvas(modifier) {
         val middle = Offset(size.width / 2, size.height / 2)
         val shape = size.width * ScanFrame.SHAPE.toFloat()
         drawRect(
-            Palette.Text,
+            if (state.notice == ScanNotice.Turn) Palette.Match else Palette.Text,
             topLeft = middle - Offset(shape / 2, shape / 2),
             size = Size(shape, shape),
             style = Stroke(1.dp.toPx())
         )
         val cut = size.width * ScanFrame.CUT.toFloat()
         val corner = middle - Offset(cut / 2, cut / 2)
-        centers.forEach { drawCircle(Palette.Match, 5.dp.toPx(), corner + it * cut) }
+        state.centers.forEach { drawCircle(Palette.Match, 5.dp.toPx(), corner + it * cut) }
     }
 }
+
+/**
+ * E1b, P4: still chevrons over the frame shape pointing to [degrees] (as `ViewSpec.arrival`);
+ * their columns light up once, one after another in the direction of the turn.
+ */
+@Composable
+private fun TurnChevrons(degrees: Float, modifier: Modifier) {
+    val sweep = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        sweep.animateTo(
+            COLUMNS.toFloat(),
+            tween(ScanViewModel.TURN_MS, easing = LinearEasing)
+        )
+    }
+    val lit = sweep.value.toInt()
+    Canvas(modifier) {
+        val middle = Offset(size.width / 2, size.height / 2)
+        val cell = size.width * ScanFrame.SHAPE.toFloat() / COLUMNS
+        val arm = cell * 0.25f
+        val line = Stroke(cell * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        rotate(degrees, middle) {
+            for (row in 0 until COLUMNS) {
+                for (column in 0 until COLUMNS) {
+                    val at = middle + Offset(column - 1f, row - 1f) * cell
+                    val chevron = Path().apply {
+                        moveTo(at.x - arm / 2, at.y - arm)
+                        lineTo(at.x + arm / 2, at.y)
+                        lineTo(at.x - arm / 2, at.y + arm)
+                    }
+                    val alpha = if (column == lit) 0.9f else 0.25f
+                    drawPath(chevron, Palette.Match.copy(alpha = alpha), style = line)
+                }
+            }
+        }
+    }
+}
+
+private const val COLUMNS = 3
 
 /** A warning over the preview, which stays visible behind it. */
 @Composable
@@ -219,7 +276,14 @@ private fun ViewSquares(captured: Int, total: Int) {
 private fun ScanScreenPreview() {
     DisMissTheme {
         ScanScreen(
-            ScanUiState(emptyList(), CaptureState.Holding(0.6f), ScanNotice.None, 3, 6),
+            ScanUiState(
+                emptyList(),
+                CaptureState.Searching,
+                ScanNotice.Turn,
+                turn = 0f,
+                captured = 3,
+                total = 6
+            ),
             "R2 U' F B2 L D2 R' U2 F' D L2 B U2 R2 F2 D' B2 L' U F2",
             ScanEvents({}, {}, {})
         ) {}
@@ -231,7 +295,13 @@ private fun ScanScreenPreview() {
 private fun ScanScreenDuplicatePreview() {
     DisMissTheme {
         ScanScreen(
-            ScanUiState(emptyList(), CaptureState.Searching, ScanNotice.Duplicate, 3, 6),
+            ScanUiState(
+                emptyList(),
+                CaptureState.Searching,
+                ScanNotice.Duplicate,
+                captured = 3,
+                total = 6
+            ),
             null,
             ScanEvents({}, {}, {})
         ) {}

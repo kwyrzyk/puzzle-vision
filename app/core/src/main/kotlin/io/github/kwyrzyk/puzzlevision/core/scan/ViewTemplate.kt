@@ -61,7 +61,14 @@ class ViewPattern<F : Enum<F>>(val template: ViewTemplate, val cells: List<Cell<
 }
 
 /** One view of a scan; several patterns if its shape may change, as on Square-1. */
-class ViewSpec<F : Enum<F>>(val patterns: List<ViewPattern<F>>)
+class ViewSpec<F : Enum<F>>(
+    val patterns: List<ViewPattern<F>>,
+    /**
+     * Where the front of the puzzle moves on screen to bring this view, in degrees clockwise from
+     * the right (90 = down); null for the first view.
+     */
+    val arrival: Double? = null
+)
 
 /** Views in the order of the scan. */
 class ScanPlan<F : Enum<F>>(val views: List<ViewSpec<F>>)

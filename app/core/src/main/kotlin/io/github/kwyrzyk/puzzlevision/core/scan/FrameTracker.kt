@@ -6,7 +6,9 @@ class DetectedCell(val outline: List<Point>, val center: Point)
 class ViewDetection(
     val template: ViewTemplate,
     /** By template cell; null if not found. */
-    val cells: List<DetectedCell?>
+    val cells: List<DetectedCell?>,
+    /** Centers of all regions that may be cells, also those off the template; for feedback. */
+    val regions: List<Point> = emptyList()
 ) {
     init {
         require(cells.size == template.cellCount) { "an entry for each template cell" }

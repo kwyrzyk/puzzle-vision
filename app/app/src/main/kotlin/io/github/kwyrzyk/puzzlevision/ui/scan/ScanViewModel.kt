@@ -20,16 +20,18 @@ import org.opencv.core.Mat
 import org.opencv.core.Rect
 
 data class ScanUiState(
-    /** Centers of the found cells, 0..1 within the cut square. */
+    /** Centers of the regions that may be cells, 0..1 within the cut square. */
     val centers: List<Offset>,
     val capture: CaptureState,
     val notice: ScanNotice,
+    /** With [ScanNotice.Turn]: [io.github.kwyrzyk.puzzlevision.core.scan.ViewSpec.arrival]. */
+    val turn: Float? = null,
     val captured: Int,
     val total: Int
 )
 
 /** What the preview tells, besides the dots. */
-enum class ScanNotice { None, Duplicate, Complete }
+enum class ScanNotice { None, Turn, Duplicate, Complete }
 
 /** Square cut of the frame and the frame shape, as shares of the preview width. */
 object ScanFrame {
@@ -69,8 +71,13 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
 
     override fun onCleared() = executor.shutdown()
 
-    private fun start() =
-        ScanUiState(emptyList(), CaptureState.Searching, ScanNotice.None, 0, views.size)
+    private fun start() = ScanUiState(
+        emptyList(),
+        CaptureState.Searching,
+        ScanNotice.None,
+        captured = 0,
+        total = views.size
+    )
 
     private fun analyze(image: ImageProxy) {
         val plane = image.planes.first()
@@ -88,8 +95,7 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
         val capture = autoCapture.onFrame(FrameReading(timeMs, view))
         when (capture) {
             is CaptureState.Duplicate -> {
-                val quiet = capturedAt?.let { timeMs - it < DUPLICATE_QUIET_MS } ?: false
-                if (!quiet) duplicate = true
+                if (!since(timeMs, QUIET_MS)) duplicate = true
             }
 
             is CaptureState.Captured -> {
@@ -99,24 +105,39 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
 
             else -> {}
         }
+        val captured = autoCapture.captures.size
+        val notice = when {
+            capture == CaptureState.Complete -> ScanNotice.Complete
+            since(timeMs, TURN_MS) -> ScanNotice.Turn
+            duplicate -> ScanNotice.Duplicate
+            else -> ScanNotice.None
+        }
         val size = ScanFrame.CUT_SIZE.toFloat()
         mutableState.value = ScanUiState(
-            centers = view.detection.cells.filterNotNull().map {
-                Offset(it.center.x.toFloat() / size, it.center.y.toFloat() / size)
+            // The face just captured is still in view while the puzzle turns.
+            centers = if (notice == ScanNotice.Turn) {
+                emptyList()
+            } else {
+                view.detection.regions.map { Offset(it.x.toFloat() / size, it.y.toFloat() / size) }
             },
             capture = capture,
-            notice = when {
-                capture == CaptureState.Complete -> ScanNotice.Complete
-                duplicate -> ScanNotice.Duplicate
-                else -> ScanNotice.None
+            notice = notice,
+            turn = views.getOrNull(captured)?.arrival?.toFloat().takeIf {
+                notice == ScanNotice.Turn
             },
-            captured = autoCapture.captures.size,
+            captured = captured,
             total = views.size
         )
     }
 
-    private companion object {
+    /** Less than [ms] after the last capture. */
+    private fun since(timeMs: Long, ms: Int) = capturedAt?.let { timeMs - it < ms } ?: false
+
+    companion object {
+        /** The turn to the next view: one sweep of the chevrons. */
+        const val TURN_MS = 900
+
         /** No duplicate notice this long after a capture. */
-        const val DUPLICATE_QUIET_MS = 2000
+        private const val QUIET_MS = 2000
     }
 }

@@ -29,6 +29,13 @@ class Cube3x3ScanTest {
     }
 
     @Test
+    fun `each face after the first comes with a turn of the whole cube`() {
+        val arrivals = Cube3x3Scan().plan.views.map { it.arrival }
+        // F from below, L, B and R from the left, D from below.
+        assertEquals(listOf(null, 270.0, 0.0, 0.0, 0.0, 270.0), arrivals)
+    }
+
+    @Test
     fun `default params are read from the file`() {
         assertEquals(Cube3x3ScanParams(300, 200, 0.2, 0.1, 0.23, 0.4), Cube3x3ScanParams.default())
     }

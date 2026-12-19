@@ -12,6 +12,7 @@ import io.github.kwyrzyk.puzzlevision.core.scan.ScanPlan
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewPattern
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewSpec
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewTemplate
+import kotlin.math.atan2
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -66,10 +67,31 @@ private val PHOTOS = listOf(
 
 private val PLAN = ViewTemplate.grid(3).let { template ->
     ScanPlan(
-        PHOTOS.map { (face, up) ->
-            ViewSpec(listOf(ViewPattern(template, faceView(face, up).map { Cell(face, it) })))
+        PHOTOS.mapIndexed { idx, (face, up) ->
+            val pattern = ViewPattern(template, faceView(face, up).map { Cell(face, it) })
+            val previous = PHOTOS.getOrNull(idx - 1)
+            ViewSpec(
+                listOf(pattern),
+                previous?.let { (seen, seenUp) ->
+                    arrival(seen, seenUp, face)
+                }
+            )
         }
     )
+}
+
+/**
+ * Screen direction in which the front moves to bring [next] after [face] seen with [up] at the
+ * top, as in [ViewSpec.arrival]: away from where [next] is.
+ */
+internal fun arrival(face: Cube3x3Face, up: Cube3x3Face, next: Cube3x3Face): Double {
+    val right = up.normal cross face.normal
+    // Screen y grows downwards.
+    val x = next.normal dot right
+    val y = -(next.normal dot up.normal)
+    require(x != 0 || y != 0) { "$next is not next to $face" }
+    // + 0.0 turns -0.0 into 0.0.
+    return Math.toDegrees(atan2(-y.toDouble(), -x.toDouble())).mod(360.0) + 0.0
 }
 
 /** Facelet indices of [face] row by row, as seen with [up] at the top. */

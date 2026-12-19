@@ -115,6 +115,7 @@ private fun <R> FrameReading<R>.alignedTo(previous: FrameReading<R>): FrameReadi
         centers.indices.minBy { centers[it] distanceTo p }
     }
     if (order.toSet().size != order.size) return null
-    val detection = ViewDetection(view.template, order.map(view.detection.cells::get))
+    val detection =
+        ViewDetection(view.template, order.map(view.detection.cells::get), view.detection.regions)
     return FrameReading(timeMs, ViewReading(detection, order.map(view.readings::get)))
 }

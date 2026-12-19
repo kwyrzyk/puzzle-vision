@@ -37,7 +37,7 @@ class LatticeFitter(
         val cells = (0 until template.cellCount).map { idx ->
             nodes?.get(idx % size to idx / size)?.let { DetectedCell(it.outline, it.boxCenter) }
         }
-        return ViewDetection(template, cells)
+        return ViewDetection(template, cells, found.map { it.boxCenter })
     }
 
     /** Regions at the nodes (column, row) of the best lattice, or null if a node is empty. */
