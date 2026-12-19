@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
@@ -41,6 +42,7 @@ fun OutlineButton(
         Text(
             text,
             color = Palette.Text,
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelLarge.copy(
                 fontWeight = if (emphasized) FontWeight.Bold else FontWeight.Medium
             )
