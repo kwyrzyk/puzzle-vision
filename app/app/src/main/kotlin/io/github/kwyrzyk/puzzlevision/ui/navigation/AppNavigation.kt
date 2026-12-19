@@ -6,9 +6,10 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -26,8 +27,17 @@ import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 fun AppNavigation() {
     val app = LocalContext.current.applicationContext as DisMissApplication
     val backStack = rememberNavBackStack(Screen.Splash)
+    val cube = PuzzleId("3x3")
     // The scramble picked for the scan; outside the entries so picking keeps the scan.
-    var scramble by rememberSaveable { mutableStateOf<String?>(null) }
+    var pickedId by remember { mutableStateOf(app.picks.picked(cube)) }
+    val pick = { id: Long ->
+        pickedId = id
+        app.picks.pick(cube, id)
+    }
+    val scrambles by remember { app.repository.scrambles(cube) }
+        .collectAsStateWithLifecycle(emptyList())
+    // By id: an edit on the list shows, a deleted scramble is gone.
+    val scramble = scrambles.find { it.id == pickedId }?.text
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -50,7 +60,7 @@ fun AppNavigation() {
             }
             entry<Screen.Scan> {
                 ScanRoute(
-                    setup = checkNotNull(app.registry.byId(PuzzleId("3x3")).scanSetup),
+                    setup = checkNotNull(app.registry.byId(cube).scanSetup),
                     scramble = scramble,
                     onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) },
                     onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3", pick = true)) }
@@ -64,7 +74,7 @@ fun AppNavigation() {
                     onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
                     onEdit = { backStack.add(Screen.ScrambleEdit(key.puzzle, it.text, it.id)) },
                     onPick = {
-                        scramble = it.text
+                        pick(it.id)
                         backStack.removeLastOrNull()
                     }
                 )
@@ -76,7 +86,7 @@ fun AppNavigation() {
                     initialText = key.initialText,
                     editedId = key.scrambleId,
                     onLeave = { added ->
-                        if (key.pick && added != null) scramble = added.text
+                        if (key.pick && added != null) pick(added.id)
                         backStack.removeLastOrNull()
                     }
                 )
