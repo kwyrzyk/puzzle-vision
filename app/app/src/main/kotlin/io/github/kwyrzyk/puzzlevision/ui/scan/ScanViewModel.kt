@@ -107,9 +107,13 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
         }
         val captured = autoCapture.captures.size
         val notice = when {
-            capture == CaptureState.Complete -> ScanNotice.Complete
+            // Also on the frame of the last capture.
+            captured == views.size -> ScanNotice.Complete
+
             since(timeMs, TURN_MS) -> ScanNotice.Turn
+
             duplicate -> ScanNotice.Duplicate
+
             else -> ScanNotice.None
         }
         val size = ScanFrame.CUT_SIZE.toFloat()

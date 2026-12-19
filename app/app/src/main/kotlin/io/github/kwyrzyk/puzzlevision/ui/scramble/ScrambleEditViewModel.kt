@@ -46,7 +46,9 @@ data class ScrambleEditState(
     /** Stored; the screen can leave. */
     val saved: Boolean,
     /** New scramble: anything typed; edited one: a change of its text. */
-    val leavingDiscards: Boolean
+    val leavingDiscards: Boolean,
+    /** False until the sessions are read; the screen waits for it. */
+    val loaded: Boolean = true
 )
 
 /** Why a save attempt stopped. */
@@ -102,7 +104,7 @@ class ScrambleEditViewModel<M>(
         ).stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            stateOf(draft.value, null, Step.Editing, emptyList())
+            stateOf(draft.value, null, Step.Editing, emptyList()).copy(loaded = false)
         )
 
     fun tapGap(gap: Int) = draft.update { it.toGap(gap) }

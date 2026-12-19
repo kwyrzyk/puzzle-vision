@@ -28,7 +28,9 @@ data class ScrambleListState(
     /** What the open delete confirmation removes. */
     val deleting: Deletion?,
     /** Session of the open name dialog. */
-    val renaming: Session?
+    val renaming: Session?,
+    /** False until the stored scrambles are read; the screen waits for it. */
+    val loaded: Boolean = true
 )
 
 /** Ids are taken when asked, so the confirmed scrambles are the deleted ones. */
@@ -80,7 +82,7 @@ class ScrambleListViewModel(
         }.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            ScrambleListState(emptyList(), emptySet(), emptySet(), null, null)
+            ScrambleListState(emptyList(), emptySet(), emptySet(), null, null, loaded = false)
         )
 
     fun toggleDay(date: LocalDate) {

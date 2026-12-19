@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.core.store.SavedScramble
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
+import io.github.kwyrzyk.puzzlevision.ui.components.LoadingScreen
 import java.time.ZoneId
 
 /** [ScrambleListScreen] with its view model. */
@@ -26,6 +27,7 @@ fun ScrambleListRoute(
         ScrambleListViewModel(puzzle.id, repository, createSavedStateHandle(), zone)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    if (!state.loaded) return LoadingScreen()
     ScrambleListScreen(
         state,
         zone,

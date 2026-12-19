@@ -1,5 +1,8 @@
 package io.github.kwyrzyk.puzzlevision.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +31,10 @@ fun AppNavigation() {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        // A new screen replaces the old one at once.
+        transitionSpec = { NO_TRANSITION },
+        popTransitionSpec = { NO_TRANSITION },
+        predictivePopTransitionSpec = { NO_TRANSITION },
         // View models live as long as their entry on the back stack.
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -74,3 +81,5 @@ fun AppNavigation() {
         }
     )
 }
+
+private val NO_TRANSITION = EnterTransition.None togetherWith ExitTransition.None
