@@ -11,15 +11,7 @@ import org.junit.jupiter.api.Test
 
 private const val SCRAMBLE = "B' L' U2 F R2 F2 L2 U' L' U' D' F R U' B' F R2 F' L' F' U D' F' B2 R"
 
-/** Standard scheme in Kociemba's face order: white, red, green, yellow, orange, blue. */
-private val PALETTE = listOf(
-    HsvConeColor(listOf(0.0, 0.0, 0.9)),
-    HsvConeColor(listOf(0.8, 0.0, 0.7)),
-    HsvConeColor(listOf(-0.4, 0.7, 0.6)),
-    HsvConeColor(listOf(0.4, 0.7, 0.9)),
-    HsvConeColor(listOf(0.5, 0.45, 0.9)),
-    HsvConeColor(listOf(-0.4, -0.7, 0.6))
-)
+private val PALETTE = Cube3x3Decoder.STANDARD_PALETTE
 
 class Cube3x3DecoderTest {
     private val decoder = Cube3x3Decoder(lightnessWeight = 0.4)
@@ -45,10 +37,8 @@ class Cube3x3DecoderTest {
     private fun read(colors: List<HsvConeColor>) = decode(colors) as Decoded.Read
 
     @Test
-    fun `decodes a clean read to its state, labels near the palette`() {
-        val read = read(colors(scrambled))
-        assertEquals(scrambled, read.state)
-        read.values.zip(PALETTE).forEach { (got, want) -> assertTrue(got.distanceTo(want) < 0.05) }
+    fun `decodes a clean read to its state`() {
+        assertEquals(scrambled, read(colors(scrambled)).state)
     }
 
     @Test
@@ -57,7 +47,7 @@ class Cube3x3DecoderTest {
             this[3] =
                 PALETTE[5].also { this[5] = this[3] }
         }
-        assertEquals(scrambled, read(colors(scrambled, japanese)).state)
+        assertEquals(scrambled, Cube3x3.withoutScheme(read(colors(scrambled, japanese)).state))
     }
 
     @Test

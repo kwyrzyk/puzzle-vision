@@ -25,4 +25,11 @@ interface PuzzleDefinition<S : PuzzleState<F, M, V>, F : Enum<F>, M, V> {
      * puzzle allows; [state] itself first.
      */
     fun symmetries(state: S): List<S>
+
+    /**
+     * [state] with its values renamed as the puzzle would read in the standard scheme, so that
+     * another scheme or the puzzle scrambled held otherwise compares equal; [state] itself for
+     * puzzles without a scheme.
+     */
+    fun withoutScheme(state: S): S = state
 }

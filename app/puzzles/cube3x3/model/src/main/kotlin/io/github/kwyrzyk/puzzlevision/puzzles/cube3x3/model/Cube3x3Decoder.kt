@@ -10,8 +10,8 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 
 import io.github.kwyrzyk.puzzlevision.core.color.HsvConeColor
-import io.github.kwyrzyk.puzzlevision.core.color.channelMedian
 import io.github.kwyrzyk.puzzlevision.core.math.balancedGroups
+import io.github.kwyrzyk.puzzlevision.core.math.cheapestAssignment
 import io.github.kwyrzyk.puzzlevision.core.math.distance
 import io.github.kwyrzyk.puzzlevision.core.math.rankedAssignments
 import io.github.kwyrzyk.puzzlevision.core.math.wardCenters
@@ -20,19 +20,16 @@ import io.github.kwyrzyk.puzzlevision.core.verify.Decoded
 import io.github.kwyrzyk.puzzlevision.core.verify.StateDecoder
 
 /**
- * The state is named by its centers; [Decoded.Read.values] are the median colors of the label
- * groups. Impossible if the decoding changes more than [MAX_CHANGES] stickers of the read or 2
- * of one piece.
+ * The state is in the colors of [STANDARD_PALETTE] (the face whose center has the color in the
+ * standard scheme), matched to the groups as a whole; another scheme or orientation then shows
+ * in [Cube3x3.withoutScheme]. Impossible if the decoding changes more than [MAX_CHANGES] stickers
+ * of the read or 2 of one piece.
  */
 class Cube3x3Decoder(private val lightnessWeight: Double) :
     StateDecoder<Cube3x3State, Cube3x3Face, HsvConeColor> {
-    override fun decode(
-        readings: Map<Cell<Cube3x3Face>, HsvConeColor>
-    ): Decoded<Cube3x3State, HsvConeColor> {
+    override fun decode(readings: Map<Cell<Cube3x3Face>, HsvConeColor>): Decoded<Cube3x3State> {
         val colors = FACELETS.map(readings::getValue)
-        val points = colors.map { c ->
-            doubleArrayOf(c.channels[0], c.channels[1], lightnessWeight * c.channels[2])
-        }
+        val points = colors.map(::weighted)
         val grouping = balancedGroups(points, wardCenters(points, FACES))
         val cost = points.map { p -> DoubleArray(FACES) { distance(p, grouping.centers[it]) } }
         // minBy keeps the first of equal costs.
@@ -44,11 +41,12 @@ class Cube3x3Decoder(private val lightnessWeight: Double) :
         if (changed.size > MAX_CHANGES || pieces.toSet().size < pieces.size) {
             return Decoded.Impossible
         }
-        val values = naming.map { group ->
-            colors.filterIndexed { idx, _ -> grouping.groups[idx] == group }
-                .channelMedian(::HsvConeColor)
+        val palette = STANDARD_PALETTE.map(::weighted)
+        val toPalette = naming.map { group ->
+            DoubleArray(FACES) { distance(grouping.centers[group], palette[it]) }
         }
-        return Decoded.Read(Cube3x3State(decoded.values.map { Cube3x3Face.entries[it] }), values)
+        val color = cheapestAssignment(toPalette.toTypedArray()).columns
+        return Decoded.Read(Cube3x3State(decoded.values.map { Cube3x3Face.entries[color[it]] }))
     }
 
     companion object {
@@ -57,6 +55,20 @@ class Cube3x3Decoder(private val lightnessWeight: Double) :
          * of colors between two pieces (notebook 3.3).
          */
         const val MAX_CHANGES = 2
+
+        /** The palette of notes 3.1 (all 48 cubes), V not weighted. */
+        val STANDARD_PALETTE = listOf(
+            listOf(0.004, 0.033, 0.888),
+            listOf(0.856, 0.034, 0.753),
+            listOf(-0.600, 0.567, 0.720),
+            listOf(0.419, 0.697, 0.882),
+            listOf(0.806, 0.279, 0.941),
+            listOf(-0.794, -0.459, 0.694)
+        ).map(::HsvConeColor)
+    }
+
+    private fun weighted(color: HsvConeColor) = color.channels.let { (a, b, v) ->
+        doubleArrayOf(a, b, lightnessWeight * v)
     }
 }
 
