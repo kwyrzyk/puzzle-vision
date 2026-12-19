@@ -26,6 +26,8 @@ data class ScanUiState(
     val notice: ScanNotice,
     /** With [ScanNotice.Turn]: [io.github.kwyrzyk.puzzlevision.core.scan.ViewSpec.arrival]. */
     val turn: Float? = null,
+    /** Just after a capture, also the last one: the frame is green. */
+    val confirming: Boolean = false,
     val captured: Int,
     val total: Int
 )
@@ -106,11 +108,12 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
             else -> {}
         }
         val captured = autoCapture.captures.size
+        val confirming = since(timeMs, TURN_MS)
         val notice = when {
             // Also on the frame of the last capture.
             captured == views.size -> ScanNotice.Complete
 
-            since(timeMs, TURN_MS) -> ScanNotice.Turn
+            confirming -> ScanNotice.Turn
 
             duplicate -> ScanNotice.Duplicate
 
@@ -119,7 +122,7 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
         val size = ScanFrame.CUT_SIZE.toFloat()
         mutableState.value = ScanUiState(
             // The face just captured is still in view while the puzzle turns.
-            centers = if (notice == ScanNotice.Turn) {
+            centers = if (confirming) {
                 emptyList()
             } else {
                 view.detection.regions.map { Offset(it.x.toFloat() / size, it.y.toFloat() / size) }
@@ -129,6 +132,7 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
             turn = views.getOrNull(captured)?.arrival?.toFloat().takeIf {
                 notice == ScanNotice.Turn
             },
+            confirming = confirming,
             captured = captured,
             total = views.size
         )
@@ -138,7 +142,7 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
     private fun since(timeMs: Long, ms: Int) = capturedAt?.let { timeMs - it < ms } ?: false
 
     companion object {
-        /** The turn to the next view: one sweep of the chevrons. */
+        /** The frame is green this long after a capture; the chevrons sweep once in it. */
         const val TURN_MS = 900
 
         /** No duplicate notice this long after a capture. */

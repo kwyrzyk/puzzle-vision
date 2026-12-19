@@ -157,7 +157,7 @@ private fun PreviewBar(@StringRes text: Int, modifier: Modifier) {
 }
 
 /**
- * The frame shape, green while the puzzle turns, and a dot on each region found; centered, sized
+ * The frame shape, green just after a capture, and a dot on each region found; centered, sized
  * by the preview width.
  */
 @Composable
@@ -166,7 +166,7 @@ private fun ScanOverlay(state: ScanUiState, modifier: Modifier) {
         val middle = Offset(size.width / 2, size.height / 2)
         val shape = size.width * ScanFrame.SHAPE.toFloat()
         drawRect(
-            if (state.notice == ScanNotice.Turn) Palette.Match else Palette.Text,
+            if (state.confirming) Palette.Match else Palette.Text,
             topLeft = middle - Offset(shape / 2, shape / 2),
             size = Size(shape, shape),
             style = Stroke(1.dp.toPx())
