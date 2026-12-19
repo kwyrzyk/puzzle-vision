@@ -10,7 +10,7 @@ android {
         applicationId = "io.github.kwyrzyk.puzzlevision"
         versionCode = 1
         versionName = "0.1.0"
-        // OpenCV ships 4 ABIs; phones are arm64, the emulator x86_64.
+        // OpenCV ships 4 ABIs; phones are arm64, the emulator x86_64. To decide before release.
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }
 

@@ -1,6 +1,10 @@
 package io.github.kwyrzyk.puzzlevision.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -19,6 +23,8 @@ import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 fun AppNavigation() {
     val app = LocalContext.current.applicationContext as DisMissApplication
     val backStack = rememberNavBackStack(Screen.Splash)
+    // The scramble picked for the scan; outside the entries so picking keeps the scan.
+    var scramble by rememberSaveable { mutableStateOf<String?>(null) }
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -38,7 +44,9 @@ fun AppNavigation() {
             entry<Screen.Scan> {
                 ScanRoute(
                     setup = checkNotNull(app.registry.byId(PuzzleId("3x3")).scanSetup),
-                    onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) }
+                    scramble = scramble,
+                    onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) },
+                    onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3")) }
                 )
             }
             entry<Screen.Scrambles> { key ->
@@ -48,8 +56,10 @@ fun AppNavigation() {
                     onBack = { backStack.removeLastOrNull() },
                     onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
                     onEdit = { backStack.add(Screen.ScrambleEdit(key.puzzle, it.text, it.id)) },
-                    // Until the scan takes a scramble, picking only goes back.
-                    onPick = { backStack.removeLastOrNull() }
+                    onPick = {
+                        scramble = it.text
+                        backStack.removeLastOrNull()
+                    }
                 )
             }
             entry<Screen.ScrambleEdit> { key ->

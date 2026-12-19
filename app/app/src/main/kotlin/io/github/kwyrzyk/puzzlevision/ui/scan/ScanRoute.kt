@@ -10,10 +10,15 @@ import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
 
 /** [ScanScreen] with its view model and the camera. */
 @Composable
-fun ScanRoute(setup: ScanSetup<*>, onScrambleClick: () -> Unit) {
+fun ScanRoute(
+    setup: ScanSetup<*>,
+    scramble: String?,
+    onScrambleClick: () -> Unit,
+    onAddScramble: () -> Unit
+) {
     val viewModel = viewModel { ScanViewModel(setup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ScanScreen(state, onScrambleClick) {
+    ScanScreen(state, scramble, ScanEvents(onScrambleClick, onAddScramble, viewModel::reset)) {
         CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
     }
 }

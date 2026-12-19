@@ -20,12 +20,16 @@ import org.opencv.core.Mat
 import org.opencv.core.Rect
 
 data class ScanUiState(
-    /** Outlines of the found cells, 0..1 within the cut square. */
-    val cells: List<List<Offset>>,
+    /** Centers of the found cells, 0..1 within the cut square. */
+    val centers: List<Offset>,
     val capture: CaptureState,
+    val notice: ScanNotice,
     val captured: Int,
     val total: Int
 )
+
+/** What the preview tells, besides the dots. */
+enum class ScanNotice { None, Duplicate, Complete }
 
 /** Square cut of the frame and the frame shape, as shares of the preview width. */
 object ScanFrame {
@@ -43,6 +47,12 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
     private val cut = SquareCut(ScanFrame.CUT, ScanFrame.CUT_SIZE)
     private val mutableState = MutableStateFlow(start())
 
+    /** Held until the next capture: the duplicate is held again right after. */
+    private var duplicate = false
+
+    /** ms; the face just captured is still in view while the puzzle turns. */
+    private var capturedAt: Long? = null
+
     val state: StateFlow<ScanUiState> = mutableState.asStateFlow()
 
     /** Frames and resets, one at a time off the main thread. */
@@ -52,12 +62,15 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
 
     fun reset() = executor.execute {
         autoCapture.reset()
+        duplicate = false
+        capturedAt = null
         mutableState.value = start()
     }
 
     override fun onCleared() = executor.shutdown()
 
-    private fun start() = ScanUiState(emptyList(), CaptureState.Searching, 0, views.size)
+    private fun start() =
+        ScanUiState(emptyList(), CaptureState.Searching, ScanNotice.None, 0, views.size)
 
     private fun analyze(image: ImageProxy) {
         val plane = image.planes.first()
@@ -71,15 +84,39 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
         val template = views[next].patterns.first().template
         val view = scanner.read(upright, template)
         upright.release()
-        val capture = autoCapture.onFrame(FrameReading(image.imageInfo.timestamp / 1_000_000, view))
+        val timeMs = image.imageInfo.timestamp / 1_000_000
+        val capture = autoCapture.onFrame(FrameReading(timeMs, view))
+        when (capture) {
+            is CaptureState.Duplicate -> {
+                val quiet = capturedAt?.let { timeMs - it < DUPLICATE_QUIET_MS } ?: false
+                if (!quiet) duplicate = true
+            }
+
+            is CaptureState.Captured -> {
+                duplicate = false
+                capturedAt = timeMs
+            }
+
+            else -> {}
+        }
         val size = ScanFrame.CUT_SIZE.toFloat()
         mutableState.value = ScanUiState(
-            cells = view.detection.cells.filterNotNull().map { cell ->
-                cell.outline.map { Offset(it.x.toFloat() / size, it.y.toFloat() / size) }
+            centers = view.detection.cells.filterNotNull().map {
+                Offset(it.center.x.toFloat() / size, it.center.y.toFloat() / size)
             },
             capture = capture,
+            notice = when {
+                capture == CaptureState.Complete -> ScanNotice.Complete
+                duplicate -> ScanNotice.Duplicate
+                else -> ScanNotice.None
+            },
             captured = autoCapture.captures.size,
             total = views.size
         )
+    }
+
+    private companion object {
+        /** No duplicate notice this long after a capture. */
+        const val DUPLICATE_QUIET_MS = 2000
     }
 }
