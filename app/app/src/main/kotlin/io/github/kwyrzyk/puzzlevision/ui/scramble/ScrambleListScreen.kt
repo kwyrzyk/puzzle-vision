@@ -143,6 +143,7 @@ fun ScrambleListScreen(
 class ScrambleListEvents(
     val onBack: () -> Unit,
     val onAdd: () -> Unit,
+    val onEdit: (SavedScramble) -> Unit,
     /** The scramble for the scan. */
     val onPick: (SavedScramble) -> Unit,
     val onToggleDay: (LocalDate) -> Unit,
@@ -302,7 +303,10 @@ private fun ScrambleRow(
             )
             Text(scramble.text, style = MonoStyles.Scramble)
         }
-        EntryActions(onEdit = null, onDelete = { events.onAskDeleteScramble(scramble) })
+        EntryActions(
+            onEdit = { events.onEdit(scramble) },
+            onDelete = { events.onAskDeleteScramble(scramble) }
+        )
     }
 }
 
@@ -411,7 +415,7 @@ private fun ScrambleListScreenPreview() {
             ScrambleListState(days, setOf(days[0].date), setOf(final.id), null, null),
             ZoneId.of("UTC"),
             ScrambleListEvents(
-                noop, noop, {}, {}, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop
+                noop, noop, {}, {}, {}, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop
             )
         )
     }

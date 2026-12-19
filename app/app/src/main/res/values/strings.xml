@@ -35,6 +35,8 @@
     <string name="save_anyway">Save anyway</string>
     <string name="discard_scramble">Discard the scramble?</string>
     <string name="discard">Discard</string>
+    <string name="edit_scramble_title">Edit scramble · %1$s</string>
+    <string name="discard_changes">Discard the changes?</string>
     <string name="scrambles_title">Scrambles</string>
     <string name="no_scrambles">No saved scrambles</string>
     <string name="add_scramble">Add scramble</string>

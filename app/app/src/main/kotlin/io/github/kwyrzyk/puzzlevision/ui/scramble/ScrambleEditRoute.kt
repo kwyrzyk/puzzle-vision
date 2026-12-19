@@ -25,22 +25,29 @@ fun <M> ScrambleEditRoute(
     puzzle: RegisteredPuzzle<M>,
     repository: ScrambleRepository,
     initialText: String,
+    /** A saved scramble with [initialText], or null for a new one. */
+    editedId: Long?,
     onLeave: () -> Unit
 ) {
     val viewModel = viewModel {
-        ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText)
+        ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText, editedId)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
-    val back = { if (state.tiles.isEmpty()) onLeave() else confirmingDiscard = true }
+    val back = { if (state.leavingDiscards) confirmingDiscard = true else onLeave() }
+    val editing = editedId != null
 
     LaunchedEffect(state.saved) { if (state.saved) onLeave() }
     BackHandler(onBack = back)
 
     ScrambleEditScreen(
         state = state,
-        title = stringResource(R.string.new_scramble_title, stringResource(puzzle.name)),
+        title = stringResource(
+            if (editing) R.string.edit_scramble_title else R.string.new_scramble_title,
+            stringResource(puzzle.name)
+        ),
         keyGrid = puzzle.display.keyGrid,
+        choosesTarget = !editing,
         onBack = back,
         onTapGap = viewModel::tapGap,
         onTapTile = viewModel::tapTile,
@@ -52,7 +59,9 @@ fun <M> ScrambleEditRoute(
     )
     if (confirmingDiscard) {
         AppDialog(
-            title = stringResource(R.string.discard_scramble),
+            title = stringResource(
+                if (editing) R.string.discard_changes else R.string.discard_scramble
+            ),
             actions = listOf(
                 DialogAction(stringResource(R.string.cancel), { confirmingDiscard = false }),
                 // Closed first: the entry stays composed while its exit animation runs.

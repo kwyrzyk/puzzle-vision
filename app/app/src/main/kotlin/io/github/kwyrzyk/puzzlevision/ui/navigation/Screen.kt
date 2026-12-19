@@ -18,5 +18,10 @@ sealed interface Screen : NavKey {
 
     /** [puzzle]: a [io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId] value. */
     @Serializable
-    data class ScrambleEdit(val puzzle: String, val initialText: String = "") : Screen
+    data class ScrambleEdit(
+        val puzzle: String,
+        val initialText: String = "",
+        /** A saved scramble with [initialText], or null for a new one. */
+        val scrambleId: Long? = null
+    ) : Screen
 }

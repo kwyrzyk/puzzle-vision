@@ -44,6 +44,7 @@ fun AppNavigation() {
                     repository = app.repository,
                     onBack = { backStack.removeLastOrNull() },
                     onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
+                    onEdit = { backStack.add(Screen.ScrambleEdit(key.puzzle, it.text, it.id)) },
                     // Until the scan takes a scramble, picking only goes back.
                     onPick = { backStack.removeLastOrNull() }
                 )
@@ -53,6 +54,7 @@ fun AppNavigation() {
                     puzzle = app.registry.byId(PuzzleId(key.puzzle)),
                     repository = app.repository,
                     initialText = key.initialText,
+                    editedId = key.scrambleId,
                     onLeave = { backStack.removeLastOrNull() }
                 )
             }

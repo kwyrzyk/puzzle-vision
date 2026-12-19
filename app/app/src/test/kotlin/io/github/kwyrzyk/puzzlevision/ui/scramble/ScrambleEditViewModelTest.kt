@@ -203,6 +203,37 @@ class ScrambleEditViewModelTest {
     }
 
     @Test
+    fun `edited scramble is updated in its session`() = runTest {
+        val saved = repository.add(cube.id, "R U", SaveTarget.NewSession("Finał"))
+        val editor =
+            ScrambleEditViewModel(cube, repository, SavedStateHandle(), saved.text, saved.id)
+        editor.pressKey(Key.Typed("F"))
+        editor.save(SaveTarget.NewSession(null))
+        assertFalse(editor.state.value.namingSession)
+        assertEquals(listOf(saved.copy(text = "R U F")), repository.scrambles(cube.id).first())
+        assertTrue(editor.state.value.saved)
+    }
+
+    @Test
+    fun `leaving a new scramble discards anything typed`() {
+        val editor = cubeEditor()
+        assertFalse(editor.state.value.leavingDiscards)
+        editor.pressKey(Key.Typed("R"))
+        assertTrue(editor.state.value.leavingDiscards)
+    }
+
+    @Test
+    fun `leaving an edited scramble discards only a change`() = runTest {
+        val saved = repository.add(cube.id, "R U", SaveTarget.NoSession)
+        val editor =
+            ScrambleEditViewModel(cube, repository, SavedStateHandle(), saved.text, saved.id)
+        editor.tapTile(1)
+        assertFalse(editor.state.value.leavingDiscards)
+        editor.tapTile(1)
+        assertTrue(editor.state.value.leavingDiscards)
+    }
+
+    @Test
     fun `length out of the range is shown while typing`() {
         val shortScrambles = RegisteredPuzzle(
             Cube3x3,

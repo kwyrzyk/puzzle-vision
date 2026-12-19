@@ -18,6 +18,7 @@ fun ScrambleListRoute(
     repository: ScrambleRepository,
     onBack: () -> Unit,
     onAdd: () -> Unit,
+    onEdit: (SavedScramble) -> Unit,
     onPick: (SavedScramble) -> Unit
 ) {
     val zone = remember { ZoneId.systemDefault() }
@@ -31,6 +32,7 @@ fun ScrambleListRoute(
         ScrambleListEvents(
             onBack = onBack,
             onAdd = onAdd,
+            onEdit = onEdit,
             onPick = onPick,
             onToggleDay = viewModel::toggleDay,
             onToggleSession = viewModel::toggleSession,

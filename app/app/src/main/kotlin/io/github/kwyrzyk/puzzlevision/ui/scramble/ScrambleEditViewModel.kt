@@ -44,7 +44,9 @@ data class ScrambleEditState(
     /** Checks passed, the new session needs a name: [ScrambleEditViewModel.nameSession]. */
     val namingSession: Boolean,
     /** Stored; the screen can leave. */
-    val saved: Boolean
+    val saved: Boolean,
+    /** New scramble: anything typed; edited one: a change of its text. */
+    val leavingDiscards: Boolean
 )
 
 /** Why a save attempt stopped. */
@@ -63,13 +65,16 @@ class ScrambleEditViewModel<M>(
     private val repository: ScrambleRepository,
     /** Keeps the moves when the system kills the app in the background. */
     private val savedState: SavedStateHandle,
-    initialText: String = ""
+    initialText: String = "",
+    /** A saved scramble with [initialText]: saving updates its text. */
+    private val editedId: Long? = null
 ) : ViewModel() {
     private val notation = puzzle.definition.notation
     private val rules = puzzle.editRules
     private val draft = MutableStateFlow(
         ScrambleDraft.of(notation, parse(savedState[SAVED_MOVES] ?: initialText, notation))
     )
+    private val initialTokens = ScrambleDraft.of(notation, parse(initialText, notation)).tokensText
     private val saveProblem = MutableStateFlow<SaveProblem?>(null)
 
     private var pendingTarget: SaveTarget? = null
@@ -162,9 +167,9 @@ class ScrambleEditViewModel<M>(
         clearProblem()
     }
 
-    /** A new session without a name is named first. */
+    /** A new session without a name is named first; an edited scramble keeps its session. */
     private fun proceed(target: SaveTarget) {
-        if (target is SaveTarget.NewSession && target.name == null) {
+        if (editedId == null && target is SaveTarget.NewSession && target.name == null) {
             pendingTarget = target
             step.value = Step.Naming
         } else {
@@ -181,7 +186,11 @@ class ScrambleEditViewModel<M>(
         saving = true
         val text = ScrambleText.format(draft.value.moves(), notation)
         viewModelScope.launch {
-            repository.add(puzzle.id, text, target)
+            if (editedId == null) {
+                repository.add(puzzle.id, text, target)
+            } else {
+                repository.updateText(editedId, text)
+            }
             step.value = Step.Saved
         }
     }
@@ -209,7 +218,12 @@ class ScrambleEditViewModel<M>(
             sessions = sessions,
             saveProblem = problem,
             namingSession = step == Step.Naming,
-            saved = step == Step.Saved
+            saved = step == Step.Saved,
+            leavingDiscards = if (editedId == null) {
+                tiles.isNotEmpty()
+            } else {
+                draft.tokensText != initialTokens
+            }
         )
     }
 }

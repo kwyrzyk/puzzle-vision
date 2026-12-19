@@ -46,6 +46,8 @@ fun ScrambleEditScreen(
     state: ScrambleEditState,
     title: String,
     keyGrid: KeyGrid,
+    /** "Save to"; an edited scramble keeps its session. */
+    choosesTarget: Boolean,
     onBack: () -> Unit,
     onTapGap: (Int) -> Unit,
     onTapTile: (Int) -> Unit,
@@ -86,7 +88,9 @@ fun ScrambleEditScreen(
             color = if (state.lengthOutOfRange) Palette.Warning else Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
-        SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
+        if (choosesTarget) {
+            SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
+        }
         Button(
             onClick = { onSave(target) },
             shape = MaterialTheme.shapes.small,
@@ -179,13 +183,15 @@ private fun ScrambleEditScreenPreview() {
         sessions = listOf(Session(1, PuzzleId("3x3"), "14:32 17-12-2026")),
         saveProblem = null,
         namingSession = false,
-        saved = false
+        saved = false,
+        leavingDiscards = true
     )
     DisMissTheme {
         ScrambleEditScreen(
             state,
             stringResource(R.string.new_scramble_title, "3x3"),
             Cube3x3Display.keyGrid,
+            choosesTarget = true,
             onBack = {},
             onTapGap = {},
             onTapTile = {},

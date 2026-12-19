@@ -27,6 +27,8 @@
     <string name="save_anyway">Zapisz mimo to</string>
     <string name="discard_scramble">Odrzucić scramble?</string>
     <string name="discard">Odrzuć</string>
+    <string name="edit_scramble_title">Edycja scrambla · %1$s</string>
+    <string name="discard_changes">Odrzucić zmiany?</string>
     <plurals name="move_count">
         <item quantity="one">%d ruch</item>
         <item quantity="few">%d ruchy</item>
