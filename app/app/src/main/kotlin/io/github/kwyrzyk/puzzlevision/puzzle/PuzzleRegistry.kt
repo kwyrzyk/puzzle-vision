@@ -5,6 +5,7 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDisplay
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import io.github.kwyrzyk.puzzlevision.core.scan.PuzzleScan
 import io.github.kwyrzyk.puzzlevision.core.scramble.MoveEditRules
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
@@ -12,6 +13,12 @@ import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Scan
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.vision.Cube3x3Vision
+import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
+
+/** What a live scan of a puzzle needs; [R] ties the readings of both. */
+class ScanSetup<R>(val scan: PuzzleScan<*, R>, val vision: PuzzleVision<R>)
 
 /** Parts of one puzzle; [M] ties the notation to the edit rules. */
 class RegisteredPuzzle<M>(
@@ -19,7 +26,9 @@ class RegisteredPuzzle<M>(
     val editRules: MoveEditRules<M>,
     val display: PuzzleDisplay,
     /** Shown to the user, e.g. "Clock"; the id stays internal. */
-    @StringRes val name: Int
+    @StringRes val name: Int,
+    /** Null while the puzzle has no live scan. */
+    val scanSetup: ScanSetup<*>? = null
 ) {
     val id get() = definition.id
 }
@@ -41,7 +50,8 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Cube3x3,
                     Cube3x3EditRules(),
                     Cube3x3Display,
-                    R.string.puzzle_name_3x3
+                    R.string.puzzle_name_3x3,
+                    ScanSetup(Cube3x3Scan(), Cube3x3Vision())
                 ),
                 RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay, R.string.puzzle_name_clock)
             )

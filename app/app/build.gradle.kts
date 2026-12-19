@@ -10,6 +10,8 @@ android {
         applicationId = "io.github.kwyrzyk.puzzlevision"
         versionCode = 1
         versionName = "0.1.0"
+        // OpenCV ships 4 ABIs; phones are arm64, the emulator x86_64.
+        ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }
 
     // Lets the system offer the languages of res/values-* in the app language settings.
@@ -35,6 +37,9 @@ dependencies {
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel)

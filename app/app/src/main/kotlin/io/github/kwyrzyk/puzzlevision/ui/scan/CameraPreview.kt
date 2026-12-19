@@ -1,0 +1,73 @@
+package io.github.kwyrzyk.puzzlevision.ui.scan
+
+import android.util.Size
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.view.CameraController
+import androidx.camera.view.LifecycleCameraController
+import androidx.camera.view.PreviewView
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import java.util.concurrent.Executor
+
+/**
+ * Back camera preview; [analyzer] gets RGBA frames of about 640 x 480, the latest only. The
+ * analysis crop is the part shown in the preview.
+ */
+@Composable
+fun CameraPreview(
+    analyzer: ImageAnalysis.Analyzer,
+    executor: Executor,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val controller = remember {
+        LifecycleCameraController(context).apply {
+            setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
+            previewResolutionSelector = FOUR_THREE
+            imageAnalysisResolutionSelector = ANALYSIS
+            imageAnalysisBackpressureStrategy = ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
+            imageAnalysisOutputImageFormat = ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888
+        }
+    }
+    DisposableEffect(lifecycleOwner, analyzer) {
+        controller.setImageAnalysisAnalyzer(executor, analyzer)
+        controller.bindToLifecycle(lifecycleOwner)
+        onDispose {
+            controller.clearImageAnalysisAnalyzer()
+            controller.unbind()
+        }
+    }
+    AndroidView(
+        factory = {
+            PreviewView(it).apply {
+                scaleType = PreviewView.ScaleType.FILL_CENTER
+                this.controller = controller
+            }
+        },
+        modifier = modifier
+    )
+}
+
+/** Preview and analysis of one aspect ratio, so both see the same field of view. */
+private val FOUR_THREE = ResolutionSelector.Builder()
+    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+    .build()
+
+private val ANALYSIS = ResolutionSelector.Builder()
+    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+    .setResolutionStrategy(
+        ResolutionStrategy(
+            Size(640, 480),
+            ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+        )
+    )
+    .build()

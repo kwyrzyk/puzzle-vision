@@ -9,7 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kwyrzyk.puzzlevision.DisMissApplication
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
-import io.github.kwyrzyk.puzzlevision.ui.scan.ScanScreen
+import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleListRoute
 import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
@@ -36,7 +36,10 @@ fun AppNavigation() {
                 })
             }
             entry<Screen.Scan> {
-                ScanScreen(onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) })
+                ScanRoute(
+                    setup = checkNotNull(app.registry.byId(PuzzleId("3x3")).scanSetup),
+                    onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) }
+                )
             }
             entry<Screen.Scrambles> { key ->
                 ScrambleListRoute(
