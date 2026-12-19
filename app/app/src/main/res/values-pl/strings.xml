@@ -46,6 +46,8 @@
     <string name="delete_all">Usunąć wszystkie scramble?</string>
     <string name="cd_edit">Edytuj</string>
     <string name="cd_delete_all">Usuń wszystko</string>
+    <string name="camera_permission_needed">Skanowanie wymaga aparatu. Zezwól na niego w ustawieniach aplikacji.</string>
+    <string name="open_settings">Otwórz ustawienia</string>
     <plurals name="scramble_count">
         <item quantity="one">%d scramble</item>
         <item quantity="few">%d scramble</item>

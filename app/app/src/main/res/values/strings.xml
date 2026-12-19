@@ -48,6 +48,8 @@
     <string name="delete_all">Delete all scrambles?</string>
     <string name="cd_edit">Edit</string>
     <string name="cd_delete_all">Delete all</string>
+    <string name="camera_permission_needed">Scanning needs the camera. Allow it in the app settings.</string>
+    <string name="open_settings">Open settings</string>
     <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
     <plurals name="move_count">
         <item quantity="one">%d move</item>
