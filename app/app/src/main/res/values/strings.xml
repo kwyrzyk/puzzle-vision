@@ -58,6 +58,26 @@
     <string name="scan_complete">All faces scanned</string>
     <string name="scan_turn">Turn the cube as the arrows show</string>
     <string name="start_over">Start over</string>
+    <string name="other_scramble">Other scramble</string>
+    <string name="compare_scramble">Compare with a scramble</string>
+    <string name="scan_again">Scan again</string>
+    <string name="checking">Checking…</string>
+    <string name="verdict_warning_detail">Wrong scrambling orientation or a non-standard color scheme</string>
+    <string name="verdict_impossible_detail">Avoid changing or warm light, shadows on the puzzle and glare</string>
+    <string name="column_number">no.</string>
+    <string name="column_cell">cell</string>
+    <string name="column_read">read</string>
+    <string name="column_expected">expected</string>
+    <string name="color_white">white</string>
+    <string name="color_red">red</string>
+    <string name="color_green">green</string>
+    <string name="color_yellow">yellow</string>
+    <string name="color_orange">orange</string>
+    <string name="color_blue">blue</string>
+    <plurals name="differing_cells">
+        <item quantity="one">%d cell differs</item>
+        <item quantity="other">%d cells differ</item>
+    </plurals>
     <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
     <plurals name="move_count">
         <item quantity="one">%d move</item>
