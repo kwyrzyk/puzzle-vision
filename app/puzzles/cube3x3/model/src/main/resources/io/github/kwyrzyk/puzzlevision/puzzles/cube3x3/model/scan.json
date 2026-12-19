@@ -1,0 +1,7 @@
+{
+  "hold_ms": 300,
+  "max_gap_ms": 200,
+  "motion": 0.2,
+  "drift": 0.1,
+  "dedup": 0.23
+}
