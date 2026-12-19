@@ -4,17 +4,24 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.github.kwyrzyk.puzzlevision.core.scan.AutoCapture
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameReading
+import io.github.kwyrzyk.puzzlevision.puzzle.CheckedScan
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
+import io.github.kwyrzyk.puzzlevision.ui.result.ResultUiState
 import io.github.kwyrzyk.puzzlevision.vision.SquareCut
 import io.github.kwyrzyk.puzzlevision.vision.ViewScanner
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.opencv.core.CvType
 import org.opencv.core.Mat
 import org.opencv.core.Rect
@@ -44,7 +51,7 @@ object ScanFrame {
     const val CUT_SIZE = 300
 }
 
-class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
+class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     private val scanner = ViewScanner(setup.vision)
     private val autoCapture = AutoCapture(setup.scan)
     private val views = setup.scan.plan.views
@@ -59,16 +66,41 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
 
     val state: StateFlow<ScanUiState> = mutableState.asStateFlow()
 
+    private val mutableResult = MutableStateFlow<ResultUiState?>(null)
+
+    /** Null until all views are captured. */
+    val result: StateFlow<ResultUiState?> = mutableResult.asStateFlow()
+
+    // Main thread only.
+    private var scramble: String? = null
+    private var checked: CheckedScan? = null
+
+    /** Started on the frame thread, cancelled on the main thread. */
+    @Volatile
+    private var checking: Job? = null
+
     /** Frames and resets, one at a time off the main thread. */
     val executor: ExecutorService = Executors.newSingleThreadExecutor()
 
     val analyzer = ImageAnalysis.Analyzer { image -> image.use(::analyze) }
 
-    fun reset() = executor.execute {
-        autoCapture.reset()
-        duplicate = false
-        capturedAt = null
-        mutableState.value = start()
+    /** Compares the scan with [scramble], again if it was decoded already; main thread. */
+    fun pick(scramble: String?) {
+        this.scramble = scramble
+        checked?.let { mutableResult.value = it.against(scramble) }
+    }
+
+    /** Main thread. */
+    fun reset() {
+        checking?.cancel()
+        checked = null
+        mutableResult.value = null
+        executor.execute {
+            autoCapture.reset()
+            duplicate = false
+            capturedAt = null
+            mutableState.value = start()
+        }
     }
 
     override fun onCleared() = executor.shutdown()
@@ -103,6 +135,7 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
             is CaptureState.Captured -> {
                 duplicate = false
                 capturedAt = timeMs
+                if (autoCapture.captures.size == views.size) decode(autoCapture.captures.toList())
             }
 
             else -> {}
@@ -136,6 +169,18 @@ class ScanViewModel<R>(setup: ScanSetup<R>) : ViewModel() {
             captured = captured,
             total = views.size
         )
+    }
+
+    private fun decode(captures: List<List<R>>) {
+        mutableResult.value = ResultUiState.Checking
+        checking = viewModelScope.launch(Dispatchers.Default) {
+            val scan = setup.decode(captures)
+            // On the main thread, as pick and reset: a reset cancels it before or clears it after.
+            withContext(Dispatchers.Main) {
+                checked = scan
+                mutableResult.value = scan.against(scramble)
+            }
+        }
     }
 
     /** Less than [ms] after the last capture. */

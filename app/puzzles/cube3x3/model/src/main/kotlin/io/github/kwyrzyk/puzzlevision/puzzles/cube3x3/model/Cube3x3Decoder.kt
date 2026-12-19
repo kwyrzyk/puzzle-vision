@@ -25,8 +25,9 @@ import io.github.kwyrzyk.puzzlevision.core.verify.StateDecoder
  * in [Cube3x3.withoutScheme]. Impossible if the decoding changes more than [MAX_CHANGES] stickers
  * of the read or 2 of one piece.
  */
-class Cube3x3Decoder(private val lightnessWeight: Double) :
-    StateDecoder<Cube3x3State, Cube3x3Face, HsvConeColor> {
+class Cube3x3Decoder(
+    private val lightnessWeight: Double = Cube3x3ScanParams.default().lightnessWeight
+) : StateDecoder<Cube3x3State, Cube3x3Face, HsvConeColor> {
     override fun decode(readings: Map<Cell<Cube3x3Face>, HsvConeColor>): Decoded<Cube3x3State> {
         val colors = FACELETS.map(readings::getValue)
         val points = colors.map(::weighted)

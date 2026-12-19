@@ -11,14 +11,22 @@ import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Decoder
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Scan
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.vision.Cube3x3Vision
 import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
 
-/** What a live scan of a puzzle needs; [R] ties the readings of both. */
-class ScanSetup<R>(val scan: PuzzleScan<*, R>, val vision: PuzzleVision<R>)
+/** What a live scan of a puzzle needs; [F] and [R] tie the faces and readings of all three. */
+class ScanSetup<F : Enum<F>, R>(
+    val scan: PuzzleScan<F, R>,
+    val vision: PuzzleVision<R>,
+    private val check: ScanCheck<F, R>
+) {
+    /** [captures] of the views of [scan] in order; slow. */
+    fun decode(captures: List<List<R>>) = check.decode(scan.plan, captures)
+}
 
 /** Parts of one puzzle; [M] ties the notation to the edit rules. */
 class RegisteredPuzzle<M>(
@@ -28,7 +36,7 @@ class RegisteredPuzzle<M>(
     /** Shown to the user, e.g. "Clock"; the id stays internal. */
     @StringRes val name: Int,
     /** Null while the puzzle has no live scan. */
-    val scanSetup: ScanSetup<*>? = null
+    val scanSetup: ScanSetup<*, *>? = null
 ) {
     val id get() = definition.id
 }
@@ -51,7 +59,11 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Cube3x3EditRules(),
                     Cube3x3Display,
                     R.string.puzzle_name_3x3,
-                    ScanSetup(Cube3x3Scan(), Cube3x3Vision())
+                    ScanSetup(
+                        Cube3x3Scan(),
+                        Cube3x3Vision(),
+                        PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView)
+                    )
                 ),
                 RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay, R.string.puzzle_name_clock)
             )
