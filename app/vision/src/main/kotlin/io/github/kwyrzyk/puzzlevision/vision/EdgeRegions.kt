@@ -8,6 +8,7 @@ import kotlin.math.sqrt
 import org.opencv.core.Core
 import org.opencv.core.CvType
 import org.opencv.core.Mat
+import org.opencv.core.MatOfInt
 import org.opencv.core.MatOfPoint
 import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Size
@@ -32,9 +33,15 @@ data class ShapeLimits(
     val gamma: Double
 )
 
-/** Regions enclosed by Canny edges, off the border, of a cell's size and shape. */
-class EdgeRegions(private val params: EdgeParams, private val limits: ShapeLimits) :
-    RegionSegmenter {
+/**
+ * Regions enclosed by Canny edges, off the border, of a cell's size and shape. [convex]: each
+ * region is replaced by its convex hull, as the hand of a dial cuts a notch into it.
+ */
+class EdgeRegions(
+    private val params: EdgeParams,
+    private val limits: ShapeLimits,
+    private val convex: Boolean = false
+) : RegionSegmenter {
     override fun segment(image: Mat): List<List<Point>> {
         val regions = Mat()
         Imgproc.cvtColor(image, regions, Imgproc.COLOR_RGB2GRAY)
@@ -58,6 +65,7 @@ class EdgeRegions(private val params: EdgeParams, private val limits: ShapeLimit
             Imgproc.CHAIN_APPROX_SIMPLE
         )
         listOf(regions, kernel, hierarchy).forEach(Mat::release)
+        if (convex) contours.replaceAll { it.hull() }
 
         val side = min(image.width(), image.height()).toDouble()
         val areas = params.minArea * side * side..params.maxArea * side * side
@@ -66,6 +74,16 @@ class EdgeRegions(private val params: EdgeParams, private val limits: ShapeLimit
             .map { contour -> contour.toList().map { Point(it.x, it.y) } }
         contours.forEach(Mat::release)
         return found
+    }
+
+    private fun MatOfPoint.hull(): MatOfPoint {
+        val indices = MatOfInt()
+        Imgproc.convexHull(this, indices)
+        val points = toArray()
+        val hull = MatOfPoint(*indices.toArray().map(points::get).toTypedArray())
+        indices.release()
+        release()
+        return hull
     }
 
     private fun MatOfPoint.offBorder(image: Mat): Boolean {

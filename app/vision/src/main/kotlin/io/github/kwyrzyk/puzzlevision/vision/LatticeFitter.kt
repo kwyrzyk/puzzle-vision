@@ -18,6 +18,15 @@ import org.opencv.core.MatOfPoint2f
 import org.opencv.core.Point as CvPoint
 import org.opencv.imgproc.Imgproc
 
+/** What gives the direction of the grid, modulo 90 degrees. */
+enum class GridDirection {
+    /** Rectangles around the cells. */
+    SIDES,
+
+    /** Steps between neighbouring cells: round cells have no sides. */
+    NEIGHBOURS
+}
+
 /**
  * Strict mode: every cell of an n x n grid template must be a region. Regions of a similar
  * size give the direction and the pitch of the grid; those at its nodes are the cells.
@@ -27,7 +36,8 @@ class LatticeFitter(
     /** Largest area ratio of two cells. */
     private val sizeRatio: Double,
     /** Largest distance of a cell from its node, in pitches. */
-    private val tolerance: Double
+    private val tolerance: Double,
+    private val direction: GridDirection = GridDirection.SIDES
 ) : ViewDetector {
     override fun detect(image: Mat, template: ViewTemplate): ViewDetection {
         val size = sqrt(template.cellCount.toDouble()).roundToInt()
@@ -49,11 +59,12 @@ class LatticeFitter(
         for (anchor in found) {
             val similar = found.filter { abs(ln(it.area / anchor.area)) < ln(sizeRatio) }
             if (similar.size < need) continue
-            // Angles of rectangles repeat every 90 degrees: the mean of 4 x angle.
-            val angle = atan2(
-                similar.sumOf { sin(4 * it.angle) },
-                similar.sumOf { cos(4 * it.angle) }
-            ) / 4
+            val angles = when (direction) {
+                GridDirection.SIDES -> similar.map { it.angle }
+                GridDirection.NEIGHBOURS -> similar.map { it.angleToNearest(similar) }
+            }
+            // The angles repeat every 90 degrees: the mean of 4 x angle.
+            val angle = atan2(angles.sumOf { sin(4 * it) }, angles.sumOf { cos(4 * it) }) / 4
             val local = similar.associateWith { it.rotated(angle) }
             val pitch = similar.map { a ->
                 similar.filter {
@@ -109,6 +120,11 @@ private class Region(val outline: List<Point>) {
         angle = Math.toRadians(rect.angle)
         contour.release()
         curve.release()
+    }
+
+    fun angleToNearest(others: List<Region>): Double {
+        val nearest = others.filter { it !== this }.minBy { it.center distanceTo center }.center
+        return atan2(nearest.y - center.y, nearest.x - center.x)
     }
 
     fun rotated(angle: Double) = Point(
