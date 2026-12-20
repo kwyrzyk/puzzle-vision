@@ -29,9 +29,21 @@ import org.junit.Test
 
 /** Any length is fine, so only the tested warnings show. */
 private val cube =
-    RegisteredPuzzle(Cube3x3, Cube3x3EditRules(1..30), Cube3x3Display, R.string.puzzle_name_3x3)
+    RegisteredPuzzle(
+        Cube3x3,
+        Cube3x3EditRules(1..30),
+        Cube3x3Display,
+        R.string.puzzle_name_3x3,
+        R.drawable.ic_puzzle_3x3
+    )
 private val clock =
-    RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay, R.string.puzzle_name_clock)
+    RegisteredPuzzle(
+        Clock,
+        ClockEditRules(),
+        ClockDisplay,
+        R.string.puzzle_name_clock,
+        R.drawable.ic_puzzle_clock
+    )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScrambleEditViewModelTest {
@@ -239,7 +251,8 @@ class ScrambleEditViewModelTest {
             Cube3x3,
             Cube3x3EditRules(2..3),
             Cube3x3Display,
-            R.string.puzzle_name_3x3
+            R.string.puzzle_name_3x3,
+            R.drawable.ic_puzzle_3x3
         )
         val editor = ScrambleEditViewModel(shortScrambles, repository, SavedStateHandle(), "R")
         assertTrue(editor.state.value.lengthOutOfRange)

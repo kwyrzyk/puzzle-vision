@@ -18,6 +18,11 @@ class PuzzleRegistryTest {
     }
 
     @Test
+    fun `every puzzle can be scanned`() {
+        assertEquals(listOf(6, 2), registry.all.map { it.scanSetup?.scan?.plan?.views?.size })
+    }
+
+    @Test
     fun `puzzle by id`() {
         assertEquals(PuzzleId("clock"), registry.byId(PuzzleId("clock")).id)
         assertThrows(IllegalArgumentException::class.java) { registry.byId(PuzzleId("4x4")) }
@@ -26,7 +31,13 @@ class PuzzleRegistryTest {
     @Test
     fun `ids must be unique`() {
         val cube =
-            RegisteredPuzzle(Cube3x3, Cube3x3EditRules(), Cube3x3Display, R.string.puzzle_name_3x3)
+            RegisteredPuzzle(
+                Cube3x3,
+                Cube3x3EditRules(),
+                Cube3x3Display,
+                R.string.puzzle_name_3x3,
+                R.drawable.ic_puzzle_3x3
+            )
         assertThrows(IllegalArgumentException::class.java) { PuzzleRegistry(listOf(cube, cube)) }
     }
 }

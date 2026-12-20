@@ -17,6 +17,7 @@ class PuzzleCheckTest {
     private val setup = ScanSetup(
         scan,
         Cube3x3Vision(),
+        SquareGuide,
         PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView)
     )
 

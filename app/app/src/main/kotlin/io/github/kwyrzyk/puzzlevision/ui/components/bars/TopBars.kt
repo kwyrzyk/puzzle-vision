@@ -27,7 +27,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,11 +38,10 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 /** Bar of screens with a choice (scan, result): settings | puzzle | info. */
 @Composable
 fun ChoiceTopBar(
-    puzzle: String,
     onSettingsClick: () -> Unit,
-    onPuzzleClick: () -> Unit,
     onInfoClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    puzzle: @Composable () -> Unit
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -51,18 +49,7 @@ fun ChoiceTopBar(
         modifier = modifier.fillMaxWidth()
     ) {
         SettingsButton(onSettingsClick)
-        ChoiceChip(
-            text = puzzle,
-            onClick = onPuzzleClick,
-            background = Palette.Text,
-            contentColor = Palette.Background,
-            icon = R.drawable.ic_grid,
-            iconTint = Palette.Background,
-            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.weight(1f),
-            padding = PaddingValues(horizontal = 12.dp),
-            spread = true
-        )
+        Box(Modifier.weight(1f)) { puzzle() }
         InfoButton(onInfoClick)
     }
 }
@@ -112,7 +99,7 @@ fun HeaderTopBar(
 
 private val TitleGap = 10.dp
 
-private val ChipIconSize = 18.dp
+internal val ChipIconSize = 18.dp
 
 /** A choice, its [text] on one line; [spread]: the icons at the edges, the text in the middle. */
 @Composable
@@ -178,7 +165,7 @@ fun ChoiceChip(
 @Composable
 private fun ChoiceTopBarPreview() {
     DisMissTheme {
-        ChoiceTopBar("3x3", {}, {}, {}, Modifier.padding(16.dp))
+        ChoiceTopBar({}, {}, Modifier.padding(16.dp)) { PuzzleMenu(PREVIEW_PUZZLES) }
     }
 }
 

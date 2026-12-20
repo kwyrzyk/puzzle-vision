@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzle
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
@@ -8,8 +9,11 @@ import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.scan.PuzzleScan
 import io.github.kwyrzyk.puzzlevision.core.scramble.MoveEditRules
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDecoder
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockScan
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.vision.ClockVision
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Decoder
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
@@ -22,6 +26,7 @@ import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
 class ScanSetup<F : Enum<F>, R>(
     val scan: PuzzleScan<F, R>,
     val vision: PuzzleVision<R>,
+    val guide: ScanGuide,
     private val check: ScanCheck<F, R>
 ) {
     /** [captures] of the views of [scan] in order; slow. */
@@ -35,6 +40,7 @@ class RegisteredPuzzle<M>(
     val display: PuzzleDisplay,
     /** Shown to the user, e.g. "Clock"; the id stays internal. */
     @StringRes val name: Int,
+    @DrawableRes val icon: Int,
     /** Null while the puzzle has no live scan. */
     val scanSetup: ScanSetup<*, *>? = null
 ) {
@@ -59,13 +65,27 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Cube3x3EditRules(),
                     Cube3x3Display,
                     R.string.puzzle_name_3x3,
+                    R.drawable.ic_puzzle_3x3,
                     ScanSetup(
                         Cube3x3Scan(),
                         Cube3x3Vision(),
+                        SquareGuide,
                         PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView)
                     )
                 ),
-                RegisteredPuzzle(Clock, ClockEditRules(), ClockDisplay, R.string.puzzle_name_clock)
+                RegisteredPuzzle(
+                    Clock,
+                    ClockEditRules(),
+                    ClockDisplay,
+                    R.string.puzzle_name_clock,
+                    R.drawable.ic_puzzle_clock,
+                    ScanSetup(
+                        ClockScan(),
+                        ClockVision(),
+                        ClockGuide,
+                        PuzzleCheck(Clock, ClockDecoder(), ClockStateView)
+                    )
+                )
             )
         )
     }

@@ -21,6 +21,7 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.store.firstPick
 import io.github.kwyrzyk.puzzlevision.core.store.scrambleChoice
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
@@ -32,16 +33,20 @@ import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 fun AppNavigation() {
     val app = LocalContext.current.applicationContext as DisMissApplication
     val backStack = rememberNavBackStack(Screen.Splash)
-    val cube = PuzzleId("3x3")
+    val puzzles = app.registry.all
+    var puzzle by remember {
+        val last = app.picks.puzzle
+        mutableStateOf((puzzles.find { it.id == last } ?: puzzles.first()).id)
+    }
     // The scramble picked for the scan; outside the entries so picking keeps the scan.
-    var pickedId by remember { mutableStateOf(app.picks.picked(cube)) }
+    var pickedId by remember(puzzle) { mutableStateOf(app.picks.picked(puzzle)) }
     val pick = { id: Long? ->
         pickedId = id
-        app.picks.pick(cube, id)
+        app.picks.pick(puzzle, id)
     }
-    val scrambles by remember { app.repository.scrambles(cube) }
+    val scrambles by remember(puzzle) { app.repository.scrambles(puzzle) }
         .collectAsStateWithLifecycle(emptyList())
-    val sessions by remember { app.repository.sessions(cube) }
+    val sessions by remember(puzzle) { app.repository.sessions(puzzle) }
         .collectAsStateWithLifecycle(emptyList())
     // By id: an edit on the list shows, a deleted scramble is gone.
     val choice = scrambleChoice(
@@ -68,17 +73,26 @@ fun AppNavigation() {
                 // The splash leaves the history, so "back" on the scan screen closes the app.
                 SplashScreen(onFinished = {
                     backStack.clear()
-                    backStack.add(Screen.Scan)
+                    backStack.add(Screen.Scan(puzzle.value))
                 })
             }
-            entry<Screen.Scan> {
+            entry<Screen.Scan> { key ->
+                val scanned = app.registry.byId(PuzzleId(key.puzzle))
                 ScanRoute(
-                    setup = checkNotNull(app.registry.byId(cube).scanSetup),
+                    setup = checkNotNull(scanned.scanSetup),
+                    puzzles = PuzzleChoice(scanned, puzzles.filter { it.scanSetup != null }) {
+                        if (it != puzzle) {
+                            app.picks.puzzle = it
+                            puzzle = it
+                            // Another key: the scan starts anew.
+                            backStack[backStack.lastIndex] = Screen.Scan(it.value)
+                        }
+                    },
                     choice = choice,
                     menus = ScrambleMenuEvents(
                         onPickSession = { pick(firstPick(scrambles, it)?.id) },
                         onPickScramble = pick,
-                        onOpenList = { backStack.add(Screen.Scrambles("3x3", it)) }
+                        onOpenList = { backStack.add(Screen.Scrambles(key.puzzle, it)) }
                     )
                 )
             }

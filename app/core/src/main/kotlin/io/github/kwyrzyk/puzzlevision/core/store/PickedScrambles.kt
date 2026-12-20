@@ -2,8 +2,12 @@ package io.github.kwyrzyk.puzzlevision.core.store
 
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 
-/** The scramble picked for the scan of each puzzle, by [SavedScramble.id]; kept across launches. */
+/** What is picked for the scan; kept across launches. */
 interface PickedScrambles {
+    /** Null before the first pick. */
+    var puzzle: PuzzleId?
+
+    /** [SavedScramble.id], for each puzzle its own. */
     fun picked(puzzle: PuzzleId): Long?
 
     /** Null: none picked. */

@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
 import java.util.concurrent.Executor
 
 /**
@@ -29,7 +29,8 @@ fun CameraPreview(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    // Its end releases this preview only; unbind() would also stop the one that replaces it.
+    val lifecycleOwner = rememberLifecycleOwner()
     val controller = remember {
         LifecycleCameraController(context).apply {
             setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
@@ -42,10 +43,7 @@ fun CameraPreview(
     DisposableEffect(lifecycleOwner, analyzer) {
         controller.setImageAnalysisAnalyzer(executor, analyzer)
         controller.bindToLifecycle(lifecycleOwner)
-        onDispose {
-            controller.clearImageAnalysisAnalyzer()
-            controller.unbind()
-        }
+        onDispose { controller.clearImageAnalysisAnalyzer() }
     }
     AndroidView(
         factory = {

@@ -4,22 +4,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.R
@@ -29,6 +22,10 @@ import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.core.store.Session
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.ChoiceChip
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.ChoiceTopBar
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.MenuChip
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.MenuItem
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 import java.time.Instant
@@ -43,8 +40,8 @@ class ScrambleMenuEvents(
 
 /** Top bar of the scan and the result, then the picked scramble on a place of a fixed height. */
 @Composable
-fun PickedHeader(choice: ScrambleChoice) {
-    ChoiceTopBar(puzzle = "3x3", onSettingsClick = {}, onPuzzleClick = {}, onInfoClick = {})
+fun PickedHeader(puzzles: PuzzleChoice, choice: ScrambleChoice) {
+    ChoiceTopBar(onSettingsClick = {}, onInfoClick = {}) { PuzzleMenu(puzzles) }
     val lineHeight = with(LocalDensity.current) { MonoStyles.Scramble.lineHeight.toDp() }
     Box(
         contentAlignment = Alignment.CenterStart,
@@ -123,37 +120,6 @@ fun ScrambleMenu(
 @Composable
 private fun SavedScramble.number(): String? =
     numberInSession?.let { stringResource(R.string.scramble_number, it) }
-
-/** [chip] opening a menu of [items], which close it as they act. */
-@Composable
-private fun MenuChip(
-    chip: @Composable (open: () -> Unit) -> Unit,
-    modifier: Modifier,
-    items: @Composable (pick: (() -> Unit) -> Unit) -> Unit
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        chip { expanded = true }
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            items { action ->
-                expanded = false
-                action()
-            }
-        }
-    }
-}
-
-@Composable
-private fun MenuItem(
-    text: String,
-    style: TextStyle = MaterialTheme.typography.bodyLarge,
-    onClick: () -> Unit
-) {
-    DropdownMenuItem(
-        text = { Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        onClick = onClick
-    )
-}
 
 internal val NO_MENU_EVENTS = ScrambleMenuEvents({}, {}, {})
 

@@ -53,10 +53,10 @@
     <string name="cd_delete_all">Delete all</string>
     <string name="camera_permission_needed">Scanning needs the camera. Allow it in the app settings.</string>
     <string name="open_settings">Open settings</string>
-    <string name="scan_duplicate">This face is already scanned</string>
-    <string name="scan_duplicate_detail">Show the next face.</string>
-    <string name="scan_complete">All faces scanned</string>
-    <string name="scan_turn">Turn the cube as the arrows show</string>
+    <string name="scan_duplicate">This side is already scanned</string>
+    <string name="scan_duplicate_detail">Show the next side.</string>
+    <string name="scan_complete">All sides scanned</string>
+    <string name="scan_turn">Turn the puzzle as the arrows show</string>
     <string name="start_over">Start over</string>
     <string name="other_scramble">Other scramble</string>
     <string name="compare_scramble">Compare with a scramble</string>

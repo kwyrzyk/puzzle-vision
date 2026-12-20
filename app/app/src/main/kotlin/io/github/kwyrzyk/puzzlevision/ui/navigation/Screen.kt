@@ -9,8 +9,9 @@ sealed interface Screen : NavKey {
     @Serializable
     data object Splash : Screen
 
+    /** [puzzle]: a [io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId] value. */
     @Serializable
-    data object Scan : Screen
+    data class Scan(val puzzle: String) : Screen
 
     /** [puzzle]: a [io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId] value. */
     @Serializable

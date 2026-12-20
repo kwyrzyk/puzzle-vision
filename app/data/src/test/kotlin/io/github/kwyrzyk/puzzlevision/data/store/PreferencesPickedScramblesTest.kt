@@ -27,6 +27,14 @@ class PreferencesPickedScramblesTest {
     }
 
     @Test
+    fun thePuzzleOutlivesTheStoreAndIsNoScramblePick() {
+        assertNull(store().puzzle)
+        store().puzzle = clock
+        assertEquals(clock, store().puzzle)
+        assertNull(store().picked(clock))
+    }
+
+    @Test
     fun noneClearsThePick() {
         store().pick(cube, 7)
         store().pick(cube, null)

@@ -49,10 +49,10 @@
     <string name="cd_delete_all">Usuń wszystko</string>
     <string name="camera_permission_needed">Skanowanie wymaga aparatu. Zezwól na niego w ustawieniach aplikacji.</string>
     <string name="open_settings">Otwórz ustawienia</string>
-    <string name="scan_duplicate">Ta ściana jest już zeskanowana</string>
-    <string name="scan_duplicate_detail">Pokaż następną ścianę.</string>
-    <string name="scan_complete">Wszystkie ściany zeskanowane</string>
-    <string name="scan_turn">Obróć kostkę zgodnie ze strzałkami</string>
+    <string name="scan_duplicate">Ta strona jest już zeskanowana</string>
+    <string name="scan_duplicate_detail">Pokaż następną stronę.</string>
+    <string name="scan_complete">Wszystkie strony zeskanowane</string>
+    <string name="scan_turn">Obróć układankę zgodnie ze strzałkami</string>
     <string name="start_over">Od nowa</string>
     <string name="other_scramble">Inny scramble</string>
     <string name="compare_scramble">Porównaj ze scramblem</string>

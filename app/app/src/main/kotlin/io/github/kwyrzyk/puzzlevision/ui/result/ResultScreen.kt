@@ -33,6 +33,8 @@ import io.github.kwyrzyk.puzzlevision.puzzle.ValueLook
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Notation
 import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
 import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictBanner
 import io.github.kwyrzyk.puzzlevision.ui.scan.NO_MENU_EVENTS
@@ -51,6 +53,7 @@ class ResultEvents(val menus: ScrambleMenuEvents, val onScanAgain: () -> Unit)
 @Composable
 fun ResultScreen(
     state: ResultUiState,
+    puzzles: PuzzleChoice,
     choice: ScrambleChoice,
     events: ResultEvents,
     modifier: Modifier = Modifier
@@ -62,7 +65,7 @@ fun ResultScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(choice)
+        PickedHeader(puzzles, choice)
         when (state) {
             ResultUiState.Checking -> Box(
                 contentAlignment = Alignment.Center,
@@ -206,6 +209,7 @@ private fun ResultScreenMismatchPreview() {
     DisMissTheme {
         ResultScreen(
             state,
+            PREVIEW_PUZZLES,
             PREVIEW_CHOICE,
             ResultEvents(NO_MENU_EVENTS, {})
         )
@@ -216,6 +220,11 @@ private fun ResultScreenMismatchPreview() {
 @Composable
 private fun ResultScreenCheckingPreview() {
     DisMissTheme {
-        ResultScreen(ResultUiState.Checking, ScrambleChoice(), ResultEvents(NO_MENU_EVENTS, {}))
+        ResultScreen(
+            ResultUiState.Checking,
+            PREVIEW_PUZZLES,
+            ScrambleChoice(),
+            ResultEvents(NO_MENU_EVENTS, {})
+        )
     }
 }
