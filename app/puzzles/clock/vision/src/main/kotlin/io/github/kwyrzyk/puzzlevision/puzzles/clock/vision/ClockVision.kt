@@ -1,17 +1,21 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.vision
 
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.DialReading
+import io.github.kwyrzyk.puzzlevision.vision.CellReader
 import io.github.kwyrzyk.puzzlevision.vision.EdgeParams
 import io.github.kwyrzyk.puzzlevision.vision.EdgeRegions
 import io.github.kwyrzyk.puzzlevision.vision.GridDirection
+import io.github.kwyrzyk.puzzlevision.vision.LabSpace
 import io.github.kwyrzyk.puzzlevision.vision.LatticeFitter
+import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
 import io.github.kwyrzyk.puzzlevision.vision.ShapeLimits
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /**
- * Keys as in notebook 3.2. Sizes at 300 px; the medians of its 3 random folds, kernels halved
- * from the 600 px of the search.
+ * Keys as in notebooks 3.2 and 3.7. Sizes at 300 px; the medians of the 3 random folds of 3.2,
+ * kernels halved from the 600 px of the search.
  */
 @Serializable
 data class ClockVisionParams(
@@ -27,7 +31,11 @@ data class ClockVisionParams(
     @SerialName("M7") val m7: Double,
     val gamma: Double,
     @SerialName("size_ratio") val sizeRatio: Double,
-    val tolerance: Double
+    val tolerance: Double,
+    @SerialName("dial_disk") val dialDisk: Double,
+    val disk: Double,
+    @SerialName("band_inner") val bandInner: Double,
+    @SerialName("band_outer") val bandOuter: Double
 ) {
     companion object {
         /** From `vision.json` next to this class. */
@@ -38,9 +46,10 @@ data class ClockVisionParams(
     }
 }
 
-/** Dials: H1.2, hulls of the edge regions, and a strict 3 x 3 lattice. */
-class ClockVision(params: ClockVisionParams = ClockVisionParams.default()) {
-    val detector = with(params) {
+/** Dials: H1.2, hulls of the edge regions, and a strict 3 x 3 lattice; hands by W2 with E2. */
+class ClockVision(params: ClockVisionParams = ClockVisionParams.default()) :
+    PuzzleVision<DialReading> {
+    override val detector = with(params) {
         LatticeFitter(
             EdgeRegions(
                 EdgeParams(blur, cannyLow, cannyRatio, dilation, minArea, maxArea),
@@ -51,5 +60,9 @@ class ClockVision(params: ClockVisionParams = ClockVisionParams.default()) {
             tolerance,
             GridDirection.NEIGHBOURS
         )
+    }
+
+    override val reader: CellReader<DialReading> = with(params) {
+        HandReader(HandProfile(HandParams(disk, bandInner, bandOuter)), dialDisk, LabSpace)
     }
 }
