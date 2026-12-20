@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,9 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogText
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.BarButtonSize
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -63,6 +67,7 @@ import java.time.ZoneId
 @Composable
 fun ScrambleListScreen(
     state: ScrambleListState,
+    puzzles: PuzzleChoice,
     zone: ZoneId,
     events: ScrambleListEvents,
     modifier: Modifier = Modifier
@@ -114,18 +119,26 @@ fun ScrambleListScreen(
                 }
             }
         }
-        Button(
-            onClick = events.onAdd,
-            shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.Match,
-                contentColor = Palette.Background
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text(stringResource(R.string.add_scramble))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PuzzleMenu(puzzles, Modifier.weight(1f))
+            Button(
+                onClick = events.onAdd,
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Palette.Match,
+                    contentColor = Palette.Background
+                ),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(BarButtonSize)
+            ) {
+                Text(
+                    stringResource(R.string.add_scramble),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
     state.deleting?.let { DeleteDialog(it, events) }
@@ -413,6 +426,7 @@ private fun ScrambleListScreenPreview() {
     DisMissTheme {
         ScrambleListScreen(
             ScrambleListState(days, setOf(days[0].date), setOf(final.id), null, null),
+            PREVIEW_PUZZLES,
             ZoneId.of("UTC"),
             ScrambleListEvents(
                 noop, noop, {}, {}, {}, {}, {}, {}, noop, {}, {}, {}, noop, noop, noop

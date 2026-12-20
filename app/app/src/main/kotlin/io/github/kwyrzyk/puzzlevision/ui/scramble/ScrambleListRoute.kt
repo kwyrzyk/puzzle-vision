@@ -8,14 +8,15 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.core.store.SavedScramble
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
-import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
 import io.github.kwyrzyk.puzzlevision.ui.components.LoadingScreen
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import java.time.ZoneId
 
 /** [ScrambleListScreen] with its view model. */
 @Composable
 fun ScrambleListRoute(
-    puzzle: RegisteredPuzzle<*>,
+    /** The list is of the picked one. */
+    puzzles: PuzzleChoice,
     repository: ScrambleRepository,
     /** Expanded at start, with its day. */
     openedSession: Long?,
@@ -26,12 +27,19 @@ fun ScrambleListRoute(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val viewModel = viewModel {
-        ScrambleListViewModel(puzzle.id, repository, createSavedStateHandle(), zone, openedSession)
+        ScrambleListViewModel(
+            puzzles.picked.id,
+            repository,
+            createSavedStateHandle(),
+            zone,
+            openedSession
+        )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return LoadingScreen()
     ScrambleListScreen(
         state,
+        puzzles,
         zone,
         ScrambleListEvents(
             onBack = onBack,

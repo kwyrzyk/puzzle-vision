@@ -33,7 +33,7 @@ import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 fun AppNavigation() {
     val app = LocalContext.current.applicationContext as DisMissApplication
     val backStack = rememberNavBackStack(Screen.Splash)
-    val puzzles = app.registry.all
+    val puzzles = app.registry.all.filter { it.scanSetup != null }
     var puzzle by remember {
         val last = app.picks.puzzle
         mutableStateOf((puzzles.find { it.id == last } ?: puzzles.first()).id)
@@ -43,6 +43,20 @@ fun AppNavigation() {
     val pick = { id: Long? ->
         pickedId = id
         app.picks.pick(puzzle, id)
+    }
+    // The same choice on every screen; other keys, so their view models start anew.
+    val puzzleChoice = PuzzleChoice(app.registry.byId(puzzle), puzzles) { id ->
+        if (id != puzzle) {
+            app.picks.puzzle = id
+            puzzle = id
+            backStack.replaceAll {
+                when (it) {
+                    is Screen.Scan -> Screen.Scan(id.value)
+                    is Screen.Scrambles -> Screen.Scrambles(id.value)
+                    else -> it
+                }
+            }
+        }
     }
     val scrambles by remember(puzzle) { app.repository.scrambles(puzzle) }
         .collectAsStateWithLifecycle(emptyList())
@@ -77,17 +91,9 @@ fun AppNavigation() {
                 })
             }
             entry<Screen.Scan> { key ->
-                val scanned = app.registry.byId(PuzzleId(key.puzzle))
                 ScanRoute(
-                    setup = checkNotNull(scanned.scanSetup),
-                    puzzles = PuzzleChoice(scanned, puzzles.filter { it.scanSetup != null }) {
-                        if (it != puzzle) {
-                            app.picks.puzzle = it
-                            puzzle = it
-                            // Another key: the scan starts anew.
-                            backStack[backStack.lastIndex] = Screen.Scan(it.value)
-                        }
-                    },
+                    setup = checkNotNull(app.registry.byId(PuzzleId(key.puzzle)).scanSetup),
+                    puzzles = puzzleChoice,
                     choice = choice,
                     menus = ScrambleMenuEvents(
                         onPickSession = { pick(firstPick(scrambles, it)?.id) },
@@ -98,7 +104,7 @@ fun AppNavigation() {
             }
             entry<Screen.Scrambles> { key ->
                 ScrambleListRoute(
-                    puzzle = app.registry.byId(PuzzleId(key.puzzle)),
+                    puzzles = puzzleChoice,
                     repository = app.repository,
                     openedSession = key.session,
                     onBack = { backStack.removeLastOrNull() },
