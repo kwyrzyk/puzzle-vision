@@ -16,21 +16,21 @@ import io.github.kwyrzyk.puzzlevision.ui.result.ResultScreen
 @Composable
 fun ScanRoute(
     setup: ScanSetup<*, *>,
-    scramble: String?,
+    picked: PickedScramble?,
     onScrambleClick: () -> Unit,
     onAddScramble: () -> Unit
 ) {
     val viewModel = viewModel { ScanViewModel(setup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
-    LaunchedEffect(scramble) { viewModel.pick(scramble) }
+    LaunchedEffect(picked?.text) { viewModel.pick(picked?.text) }
     result?.let {
         // Back from the result starts a new scan rather than leaving the app.
         BackHandler(onBack = viewModel::reset)
-        ResultScreen(it, scramble, ResultEvents(onScrambleClick, viewModel::reset))
+        ResultScreen(it, picked, ResultEvents(onScrambleClick, viewModel::reset))
         return
     }
-    ScanScreen(state, scramble, ScanEvents(onScrambleClick, onAddScramble, viewModel::reset)) {
+    ScanScreen(state, picked, ScanEvents(onScrambleClick, onAddScramble, viewModel::reset)) {
         CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
     }
 }

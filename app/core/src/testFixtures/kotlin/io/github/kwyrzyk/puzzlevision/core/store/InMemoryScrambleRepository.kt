@@ -30,13 +30,22 @@ class InMemoryScrambleRepository(private val clock: Clock = Clock.systemDefaultZ
             }
         }
         val addedScramble =
-            SavedScramble(++lastScrambleId, puzzle, text, clock.instant(), sessionId)
+            SavedScramble(++lastScrambleId, puzzle, text, clock.instant(), sessionId, null)
         savedScrambles.update { it + addedScramble }
-        return addedScramble
+        return numbered(savedScrambles.value).last()
     }
 
     override fun scrambles(puzzle: PuzzleId): Flow<List<SavedScramble>> =
-        savedScrambles.map { all -> all.filter { it.puzzle == puzzle } }
+        savedScrambles.map { all -> numbered(all).filter { it.puzzle == puzzle } }
+
+    private fun numbered(all: List<SavedScramble>): List<SavedScramble> {
+        val lastNumbers = mutableMapOf<Long, Int>()
+        return all.map { scramble ->
+            scramble.copy(
+                numberInSession = scramble.sessionId?.let { lastNumbers.merge(it, 1, Int::plus) }
+            )
+        }
+    }
 
     override fun sessions(puzzle: PuzzleId): Flow<List<Session>> =
         savedSessions.map { all -> all.filter { it.puzzle == puzzle } }

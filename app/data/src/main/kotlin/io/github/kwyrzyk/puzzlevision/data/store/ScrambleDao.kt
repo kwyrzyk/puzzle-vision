@@ -6,6 +6,11 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
+private const val NUMBERED_SCRAMBLES =
+    "SELECT s.*, CASE WHEN s.sessionId IS NOT NULL THEN " +
+        "(SELECT COUNT(*) FROM scrambles o WHERE o.sessionId = s.sessionId AND o.id <= s.id) " +
+        "END AS numberInSession FROM scrambles s"
+
 @Dao
 internal interface ScrambleDao {
     @Insert
@@ -16,14 +21,14 @@ internal interface ScrambleDao {
 
     /** [scramble] in a new session [session], both inserted or none. */
     @Transaction
-    suspend fun insert(scramble: ScrambleEntity, session: SessionEntity): ScrambleEntity {
-        val addedSessionId = insert(session)
-        val addedScramble = scramble.copy(sessionId = addedSessionId)
-        return addedScramble.copy(id = insert(addedScramble))
-    }
+    suspend fun insert(scramble: ScrambleEntity, session: SessionEntity): Long =
+        insert(scramble.copy(sessionId = insert(session)))
 
-    @Query("SELECT * FROM scrambles WHERE puzzle = :puzzle ORDER BY id")
-    fun scrambles(puzzle: String): Flow<List<ScrambleEntity>>
+    @Query("$NUMBERED_SCRAMBLES WHERE s.puzzle = :puzzle ORDER BY s.id")
+    fun scrambles(puzzle: String): Flow<List<NumberedScramble>>
+
+    @Query("$NUMBERED_SCRAMBLES WHERE s.id = :id")
+    suspend fun scramble(id: Long): NumberedScramble
 
     @Query("SELECT * FROM sessions WHERE puzzle = :puzzle ORDER BY id")
     fun sessions(puzzle: String): Flow<List<SessionEntity>>

@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.data.store
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -31,4 +32,9 @@ internal data class ScrambleEntity(
     /** Epoch milliseconds. */
     val addedAt: Long,
     val sessionId: Long?
+)
+
+internal data class NumberedScramble(
+    @Embedded val scramble: ScrambleEntity,
+    val numberInSession: Int?
 )

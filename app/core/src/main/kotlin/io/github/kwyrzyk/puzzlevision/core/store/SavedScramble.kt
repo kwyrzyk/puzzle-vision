@@ -11,7 +11,9 @@ data class SavedScramble(
     val puzzle: PuzzleId,
     val text: String,
     val addedAt: Instant,
-    val sessionId: Long?
+    val sessionId: Long?,
+    /** From 1 in the order of adding, without gaps after a deletion; null outside a session. */
+    val numberInSession: Int?
 )
 
 data class Session(

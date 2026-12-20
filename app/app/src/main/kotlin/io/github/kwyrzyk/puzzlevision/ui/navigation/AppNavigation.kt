@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kwyrzyk.puzzlevision.DisMissApplication
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import io.github.kwyrzyk.puzzlevision.ui.scan.PickedScramble
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleListRoute
@@ -36,8 +37,16 @@ fun AppNavigation() {
     }
     val scrambles by remember { app.repository.scrambles(cube) }
         .collectAsStateWithLifecycle(emptyList())
+    val sessions by remember { app.repository.sessions(cube) }
+        .collectAsStateWithLifecycle(emptyList())
     // By id: an edit on the list shows, a deleted scramble is gone.
-    val scramble = scrambles.find { it.id == pickedId }?.text
+    val picked = scrambles.find { it.id == pickedId }?.let { scramble ->
+        PickedScramble(
+            scramble.text,
+            sessions.find { it.id == scramble.sessionId }?.name,
+            scramble.numberInSession
+        )
+    }
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -61,7 +70,7 @@ fun AppNavigation() {
             entry<Screen.Scan> {
                 ScanRoute(
                     setup = checkNotNull(app.registry.byId(cube).scanSetup),
-                    scramble = scramble,
+                    picked = picked,
                     onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) },
                     onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3", pick = true)) }
                 )

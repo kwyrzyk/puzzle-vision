@@ -388,7 +388,7 @@ private fun DeleteDialog(deletion: Deletion, events: ScrambleListEvents) {
 private fun ScrambleListScreenPreview() {
     val cube = PuzzleId("3x3")
     fun scramble(id: Long, at: String, text: String, sessionId: Long? = null) =
-        SavedScramble(id, cube, text, Instant.parse(at), sessionId)
+        SavedScramble(id, cube, text, Instant.parse(at), sessionId, null)
     val final = Session(1, cube, "Finał")
     val days = listOf(
         HistoryDay(

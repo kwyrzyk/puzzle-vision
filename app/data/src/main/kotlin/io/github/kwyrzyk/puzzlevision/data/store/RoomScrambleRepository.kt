@@ -27,15 +27,15 @@ class RoomScrambleRepository internal constructor(
             addedAt = clock.millis(),
             sessionId = (target as? SaveTarget.ExistingSession)?.id
         )
-        val addedScramble = when (target) {
+        val addedId = when (target) {
             is SaveTarget.NewSession -> {
                 val name = target.name ?: Session.defaultName(LocalDateTime.now(clock))
                 dao.insert(scramble, SessionEntity(puzzle = puzzle.value, name = name))
             }
 
-            else -> scramble.copy(id = dao.insert(scramble))
+            else -> dao.insert(scramble)
         }
-        return addedScramble.toModel()
+        return dao.scramble(addedId).toModel()
     }
 
     override fun scrambles(puzzle: PuzzleId): Flow<List<SavedScramble>> =
@@ -55,7 +55,13 @@ class RoomScrambleRepository internal constructor(
     override suspend fun deleteAll(puzzle: PuzzleId) = dao.deleteAll(puzzle.value)
 }
 
-private fun ScrambleEntity.toModel() =
-    SavedScramble(id, PuzzleId(puzzle), text, Instant.ofEpochMilli(addedAt), sessionId)
+private fun NumberedScramble.toModel() = SavedScramble(
+    scramble.id,
+    PuzzleId(scramble.puzzle),
+    scramble.text,
+    Instant.ofEpochMilli(scramble.addedAt),
+    scramble.sessionId,
+    numberInSession
+)
 
 private fun SessionEntity.toModel() = Session(id, PuzzleId(puzzle), name)

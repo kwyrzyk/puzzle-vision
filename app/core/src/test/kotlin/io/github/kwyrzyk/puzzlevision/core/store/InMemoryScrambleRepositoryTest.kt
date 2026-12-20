@@ -56,6 +56,20 @@ class InMemoryScrambleRepositoryTest {
     }
 
     @Test
+    fun `numbers run from 1 in each session, without gaps after a deletion`() = runTest {
+        suspend fun numbers() = repository.scrambles(CUBE).first().map { it.numberInSession }
+        val a = repository.add(CUBE, "R", NewSession("A"))
+        val b = repository.add(CUBE, "U", NewSession("B"))
+        repository.add(CUBE, "F", NoSession)
+        val a2 = repository.add(CUBE, "L", ExistingSession(a.sessionId!!))
+        repository.add(CUBE, "D", ExistingSession(a.sessionId!!))
+        assertEquals(listOf(1, 1, 2), listOf(a, b, a2).map { it.numberInSession })
+        assertEquals(listOf(1, 1, null, 2, 3), numbers())
+        repository.deleteScrambles(listOf(a2.id))
+        assertEquals(listOf(1, 1, null, 2), numbers())
+    }
+
+    @Test
     fun `rename session`() = runTest {
         val sessionId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
         repository.renameSession(sessionId, "Eliminacje")

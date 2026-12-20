@@ -14,7 +14,7 @@ private val CUBE = PuzzleId("3x3")
 private val FINAL = Session(1, CUBE, "Finał")
 
 private fun scramble(id: Long, at: String, sessionId: Long? = null) =
-    SavedScramble(id, CUBE, "R", Instant.parse(at), sessionId)
+    SavedScramble(id, CUBE, "R", Instant.parse(at), sessionId, null)
 
 class ScrambleHistoryTest {
     @Test
