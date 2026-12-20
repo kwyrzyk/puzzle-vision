@@ -67,15 +67,19 @@ class GapTracker<R>(private val maxGapMs: Long) : FrameTracker<R, Unit>() {
     override fun result() = Unit
 }
 
-/** Stable while the cells move at most [motionLimit] pitches between complete frames. */
+/**
+ * Stable while the cells stay within [motionLimit] pitches of where the hold started; a limit
+ * between frames would let a slow motion add up.
+ */
 class CellTracker<R>(private val motionLimit: Double) : FrameTracker<R, List<Point>>() {
     override fun isStable(): Boolean {
         if (!frames.last().view.isComplete) return true
         val views = completeViews
         if (views.size < 2) return true
-        val (previous, current) = views.takeLast(2).map { it.centers }
+        val start = views.first().centers
+        val current = views.last().centers
         val pitch = views.last().template.pitch(current)
-        return current.zip(previous) { a, b -> a distanceTo b }.max() / pitch <= motionLimit
+        return current.zip(start) { a, b -> a distanceTo b }.max() / pitch <= motionLimit
     }
 
     /** Centers on the last complete frame. */

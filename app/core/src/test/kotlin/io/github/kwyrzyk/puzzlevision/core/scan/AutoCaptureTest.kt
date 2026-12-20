@@ -109,6 +109,18 @@ class AutoCaptureTest {
     }
 
     @Test
+    fun `slow motion adds up over the hold at any frame rate`() {
+        for (stepMs in listOf(33L, 100L)) {
+            val capture = AutoCapture(PentagonScan)
+            // 1 pitch per second.
+            val states = (0L..1000L step stepMs).map {
+                capture.onFrame(frame(it, FACE_A, shift = it / 1000.0))
+            }
+            assertEquals(emptyList<CaptureState>(), states.filterIsInstance<Captured>())
+        }
+    }
+
+    @Test
     fun `drift of a reading starts the hold again`() {
         capture.onFrame(frame(0, FACE_A))
         val drifted = listOf(1.5) + FACE_A.drop(1)

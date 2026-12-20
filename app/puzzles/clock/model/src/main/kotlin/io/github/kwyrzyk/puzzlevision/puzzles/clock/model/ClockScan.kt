@@ -21,7 +21,7 @@ import kotlinx.serialization.json.Json
 data class ClockScanParams(
     @SerialName("hold_ms") val holdMs: Long,
     @SerialName("max_gap_ms") val maxGapMs: Long,
-    /** Shift of the cells between frames, in pitches. */
+    /** Shift of the cells within a hold, in pitches. */
     val motion: Double,
     /** Degrees. */
     val drift: Double

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.kwyrzyk.puzzlevision.core.scan.AutoCapture
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
+import io.github.kwyrzyk.puzzlevision.core.scan.FrameLimit
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameReading
 import io.github.kwyrzyk.puzzlevision.puzzle.CheckedScan
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
@@ -55,6 +56,7 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     private val scanner = ViewScanner(setup.vision)
     private val autoCapture = AutoCapture(setup.scan)
     private val views = setup.scan.plan.views
+    private val frameLimit = FrameLimit(FRAME_MS)
     private val cut = SquareCut(ScanFrame.CUT, ScanFrame.CUT_SIZE)
     private val mutableState = MutableStateFlow(start())
 
@@ -114,6 +116,8 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     )
 
     private fun analyze(image: ImageProxy) {
+        val timeMs = image.imageInfo.timestamp / 1_000_000
+        if (!frameLimit.accepts(timeMs)) return
         val plane = image.planes.first()
         val rgba =
             Mat(image.height, image.width, CvType.CV_8UC4, plane.buffer, plane.rowStride.toLong())
@@ -125,7 +129,6 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         val template = views[next].patterns.first().template
         val view = scanner.read(upright, template)
         upright.release()
-        val timeMs = image.imageInfo.timestamp / 1_000_000
         val capture = autoCapture.onFrame(FrameReading(timeMs, view))
         when (capture) {
             is CaptureState.Duplicate -> {
@@ -187,6 +190,9 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     private fun since(timeMs: Long, ms: Int) = capturedAt?.let { timeMs - it < ms } ?: false
 
     companion object {
+        /** 10 frames per second, as in notebook 3.5, where the scan parameters come from. */
+        private const val FRAME_MS = 100L
+
         /** The frame is green this long after a capture; the chevrons sweep once in it. */
         const val TURN_MS = 900
 

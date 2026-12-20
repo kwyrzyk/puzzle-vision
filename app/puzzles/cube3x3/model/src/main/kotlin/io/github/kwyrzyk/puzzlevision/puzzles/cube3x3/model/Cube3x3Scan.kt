@@ -22,7 +22,7 @@ import kotlinx.serialization.json.Json
 data class Cube3x3ScanParams(
     @SerialName("hold_ms") val holdMs: Long,
     @SerialName("max_gap_ms") val maxGapMs: Long,
-    /** Shift of the cells between frames, in pitches. */
+    /** Shift of the cells within a hold, in pitches. */
     val motion: Double,
     val drift: Double,
     /** A view closer than this to a captured one in every cell is a duplicate. */
