@@ -8,6 +8,8 @@ import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewDetection
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewTemplate
 import io.github.kwyrzyk.puzzlevision.vision.PixelSpace
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -68,6 +70,33 @@ class ClockVisionTest {
                 assertEquals("$name: dial $dial", 0.0, center distanceTo Point(dial.x, dial.y), 5.0)
             }
         }
+    }
+
+    @Test
+    fun gridWithADialOffItsPlaceIsRejected() {
+        // px; 0.15 of the radius with hour marks is about 5.
+        for ((shift, accepted) in listOf(3.0 to true, 8.0 to false)) {
+            val detector = RegularGrid(
+                { _, template ->
+                    val cells = template.centers.mapIndexed { idx, at ->
+                        val x = 60.0 + 70 * at.x + if (idx == 0) shift else 0.0
+                        dial(Point(x, 60.0 + 70 * at.y))
+                    }
+                    ViewDetection(template, cells)
+                },
+                maxShift = 0.15,
+                diskShare = 0.693
+            )
+            val cells = detector.detect(Mat(), grid).cells
+            assertEquals("$shift px", accepted, cells.all { it != null })
+        }
+    }
+
+    /** Round, with a radius of 23 px. */
+    private fun dial(center: Point): DetectedCell {
+        val outline = (0 until 360 step 10).map { Math.toRadians(it.toDouble()) }
+            .map { Point(center.x + 23 * cos(it), center.y + 23 * sin(it)) }
+        return DetectedCell(outline, center)
     }
 
     private fun hours(image: Mat, detection: ViewDetection): List<Int?> =

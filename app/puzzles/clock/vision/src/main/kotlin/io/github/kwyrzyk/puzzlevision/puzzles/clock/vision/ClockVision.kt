@@ -9,6 +9,7 @@ import io.github.kwyrzyk.puzzlevision.vision.LabSpace
 import io.github.kwyrzyk.puzzlevision.vision.LatticeFitter
 import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
 import io.github.kwyrzyk.puzzlevision.vision.ShapeLimits
+import io.github.kwyrzyk.puzzlevision.vision.ViewDetector
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -32,6 +33,8 @@ data class ClockVisionParams(
     val gamma: Double,
     @SerialName("size_ratio") val sizeRatio: Double,
     val tolerance: Double,
+    /** Not from the notebooks, see [RegularGrid]; by their measure W2 reads 0.96 at 0.15. */
+    @SerialName("max_shift") val maxShift: Double,
     @SerialName("dial_disk") val dialDisk: Double,
     val disk: Double,
     @SerialName("band_inner") val bandInner: Double,
@@ -49,8 +52,8 @@ data class ClockVisionParams(
 /** Dials: H1.2, hulls of the edge regions, and a strict 3 x 3 lattice; hands by W2 with E2. */
 class ClockVision(params: ClockVisionParams = ClockVisionParams.default()) :
     PuzzleVision<DialReading> {
-    override val detector = with(params) {
-        LatticeFitter(
+    override val detector: ViewDetector = with(params) {
+        val lattice = LatticeFitter(
             EdgeRegions(
                 EdgeParams(blur, cannyLow, cannyRatio, dilation, minArea, maxArea),
                 ShapeLimits(m1, m2, m3, m7, gamma),
@@ -60,6 +63,7 @@ class ClockVision(params: ClockVisionParams = ClockVisionParams.default()) :
             tolerance,
             GridDirection.NEIGHBOURS
         )
+        RegularGrid(lattice, maxShift, dialDisk)
     }
 
     override val reader: CellReader<DialReading> = with(params) {
