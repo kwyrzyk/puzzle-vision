@@ -17,6 +17,8 @@ import java.time.ZoneId
 fun ScrambleListRoute(
     puzzle: RegisteredPuzzle<*>,
     repository: ScrambleRepository,
+    /** Expanded at start, with its day. */
+    openedSession: Long?,
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onEdit: (SavedScramble) -> Unit,
@@ -24,7 +26,7 @@ fun ScrambleListRoute(
 ) {
     val zone = remember { ZoneId.systemDefault() }
     val viewModel = viewModel {
-        ScrambleListViewModel(puzzle.id, repository, createSavedStateHandle(), zone)
+        ScrambleListViewModel(puzzle.id, repository, createSavedStateHandle(), zone, openedSession)
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return LoadingScreen()

@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 
 data class ScrambleListState(
     val days: List<HistoryDay>,
-    /** At start the first day. */
+    /** At start the first day, or the day of the opened session. */
     val expandedDays: Set<LocalDate>,
-    /** Collapsed at start. */
+    /** At start the opened session, if any. */
     val expandedSessions: Set<Long>,
     /** What the open delete confirmation removes. */
     val deleting: Deletion?,
@@ -48,11 +48,15 @@ class ScrambleListViewModel(
     private val puzzle: PuzzleId,
     private val repository: ScrambleRepository,
     private val savedState: SavedStateHandle,
-    zone: ZoneId
+    zone: ZoneId,
+    private val openedSession: Long? = null
 ) : ViewModel() {
     /** Epoch days; null until the first toggle. */
     private val expandedDays = savedState.getStateFlow<LongArray?>(SAVED_DAYS, null)
-    private val expandedSessions = savedState.getStateFlow(SAVED_SESSIONS, LongArray(0))
+    private val expandedSessions = savedState.getStateFlow(
+        SAVED_SESSIONS,
+        listOfNotNull(openedSession).toLongArray()
+    )
     private val deleting = MutableStateFlow<Deletion?>(null)
     private val renaming = MutableStateFlow<Session?>(null)
 
@@ -74,7 +78,7 @@ class ScrambleListViewModel(
             ScrambleListState(
                 days,
                 dayIds?.map(LocalDate::ofEpochDay)?.toSet()
-                    ?: setOfNotNull(days.firstOrNull()?.date),
+                    ?: setOfNotNull(startDay(days)?.date),
                 sessionIds.toSet(),
                 deletion,
                 renamed
@@ -84,6 +88,10 @@ class ScrambleListViewModel(
             SharingStarted.Eagerly,
             ScrambleListState(emptyList(), emptySet(), emptySet(), null, null, loaded = false)
         )
+
+    private fun startDay(days: List<HistoryDay>) = days.find { day ->
+        day.entries.any { it is HistoryEntry.InSession && it.session.id == openedSession }
+    } ?: days.firstOrNull()
 
     fun toggleDay(date: LocalDate) {
         val dates = state.value.expandedDays

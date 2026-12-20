@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultEvents
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultScreen
@@ -16,21 +17,21 @@ import io.github.kwyrzyk.puzzlevision.ui.result.ResultScreen
 @Composable
 fun ScanRoute(
     setup: ScanSetup<*, *>,
-    picked: PickedScramble?,
-    onScrambleClick: () -> Unit,
+    choice: ScrambleChoice,
+    menus: ScrambleMenuEvents,
     onAddScramble: () -> Unit
 ) {
     val viewModel = viewModel { ScanViewModel(setup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
-    LaunchedEffect(picked?.text) { viewModel.pick(picked?.text) }
+    LaunchedEffect(choice.picked?.text) { viewModel.pick(choice.picked?.text) }
     result?.let {
         // Back from the result starts a new scan rather than leaving the app.
         BackHandler(onBack = viewModel::reset)
-        ResultScreen(it, picked, ResultEvents(onScrambleClick, viewModel::reset))
+        ResultScreen(it, choice, ResultEvents(menus, viewModel::reset))
         return
     }
-    ScanScreen(state, picked, ScanEvents(onScrambleClick, onAddScramble, viewModel::reset)) {
+    ScanScreen(state, choice, ScanEvents(menus, onAddScramble, viewModel::reset)) {
         CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
     }
 }

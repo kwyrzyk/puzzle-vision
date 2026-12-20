@@ -9,6 +9,7 @@
     <string name="verdict_impossible">Stan niemożliwy</string>
     <string name="verdict_unreadable">Nie udało się odczytać</string>
     <string name="no_session">Bez sesji</string>
+    <string name="more">Więcej</string>
     <string name="new_scramble_title">Nowy scramble · %1$s</string>
     <string name="save_to">Zapisz do</string>
     <string name="new_session">Nowa sesja</string>

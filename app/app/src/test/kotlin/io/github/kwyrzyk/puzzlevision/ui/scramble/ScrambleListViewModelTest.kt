@@ -98,6 +98,19 @@ class ScrambleListViewModelTest {
     }
 
     @Test
+    fun `opened session is expanded with its day`() = runTest {
+        clock.now = Instant.parse("2026-12-17T10:00:00Z")
+        val sessionId = repository.add(CUBE, "R", NewSession(null)).sessionId!!
+        clock.now = NOW
+        repository.add(CUBE, "U", NoSession)
+        val state =
+            ScrambleListViewModel(CUBE, repository, SavedStateHandle(), ZoneOffset.UTC, sessionId)
+                .state.value
+        assertEquals(setOf(LocalDate.of(2026, 12, 17)), state.expandedDays)
+        assertEquals(setOf(sessionId), state.expandedSessions)
+    }
+
+    @Test
     fun `second confirmation is ignored`() = runTest {
         val scramble = repository.add(CUBE, "R", NoSession)
         repository.add(CUBE, "U", NoSession)

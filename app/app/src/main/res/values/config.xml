@@ -1,0 +1,5 @@
+<resources>
+    <!-- Most entries in the session and scramble menus; the rest is on the scramble list. -->
+    <integer name="menu_sessions">10</integer>
+    <integer name="menu_scrambles">10</integer>
+</resources>

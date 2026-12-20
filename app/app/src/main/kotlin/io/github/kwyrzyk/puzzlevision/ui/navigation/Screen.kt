@@ -14,7 +14,11 @@ sealed interface Screen : NavKey {
 
     /** [puzzle]: a [io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId] value. */
     @Serializable
-    data class Scrambles(val puzzle: String) : Screen
+    data class Scrambles(
+        val puzzle: String,
+        /** Expanded at start. */
+        val session: Long? = null
+    ) : Screen
 
     /** [puzzle]: a [io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId] value. */
     @Serializable

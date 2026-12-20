@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.integerResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -16,9 +17,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.kwyrzyk.puzzlevision.DisMissApplication
+import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
-import io.github.kwyrzyk.puzzlevision.ui.scan.PickedScramble
+import io.github.kwyrzyk.puzzlevision.core.store.firstPick
+import io.github.kwyrzyk.puzzlevision.core.store.scrambleChoice
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
+import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleListRoute
 import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
@@ -31,7 +35,7 @@ fun AppNavigation() {
     val cube = PuzzleId("3x3")
     // The scramble picked for the scan; outside the entries so picking keeps the scan.
     var pickedId by remember { mutableStateOf(app.picks.picked(cube)) }
-    val pick = { id: Long ->
+    val pick = { id: Long? ->
         pickedId = id
         app.picks.pick(cube, id)
     }
@@ -40,13 +44,13 @@ fun AppNavigation() {
     val sessions by remember { app.repository.sessions(cube) }
         .collectAsStateWithLifecycle(emptyList())
     // By id: an edit on the list shows, a deleted scramble is gone.
-    val picked = scrambles.find { it.id == pickedId }?.let { scramble ->
-        PickedScramble(
-            scramble.text,
-            sessions.find { it.id == scramble.sessionId }?.name,
-            scramble.numberInSession
-        )
-    }
+    val choice = scrambleChoice(
+        scrambles,
+        sessions,
+        pickedId,
+        maxSessions = integerResource(R.integer.menu_sessions),
+        maxScrambles = integerResource(R.integer.menu_scrambles)
+    )
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -70,8 +74,12 @@ fun AppNavigation() {
             entry<Screen.Scan> {
                 ScanRoute(
                     setup = checkNotNull(app.registry.byId(cube).scanSetup),
-                    picked = picked,
-                    onScrambleClick = { backStack.add(Screen.Scrambles("3x3")) },
+                    choice = choice,
+                    menus = ScrambleMenuEvents(
+                        onPickSession = { pick(firstPick(scrambles, it)?.id) },
+                        onPickScramble = pick,
+                        onOpenList = { backStack.add(Screen.Scrambles("3x3", it)) }
+                    ),
                     onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3", pick = true)) }
                 )
             }
@@ -79,6 +87,7 @@ fun AppNavigation() {
                 ScrambleListRoute(
                     puzzle = app.registry.byId(PuzzleId(key.puzzle)),
                     repository = app.repository,
+                    openedSession = key.session,
                     onBack = { backStack.removeLastOrNull() },
                     onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
                     onEdit = { backStack.add(Screen.ScrambleEdit(key.puzzle, it.text, it.id)) },

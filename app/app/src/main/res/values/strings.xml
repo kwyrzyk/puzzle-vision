@@ -20,6 +20,7 @@
     <string name="verdict_impossible">Impossible state</string>
     <string name="verdict_unreadable">Could not read</string>
     <string name="no_session">No session</string>
+    <string name="more">More</string>
     <string name="new_scramble_title">New scramble · %1$s</string>
     <string name="save_to">Save to</string>
     <string name="new_session">New session</string>

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.R
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.core.verify.Decoded
 import io.github.kwyrzyk.puzzlevision.puzzle.Cube3x3StateView
 import io.github.kwyrzyk.puzzlevision.puzzle.ValueLook
@@ -35,19 +36,21 @@ import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
 import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
 import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictBanner
 import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictKind
+import io.github.kwyrzyk.puzzlevision.ui.scan.NO_MENU_EVENTS
+import io.github.kwyrzyk.puzzlevision.ui.scan.PREVIEW_CHOICE
 import io.github.kwyrzyk.puzzlevision.ui.scan.PickedHeader
-import io.github.kwyrzyk.puzzlevision.ui.scan.PickedScramble
+import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
-class ResultEvents(val onScrambleClick: () -> Unit, val onScanAgain: () -> Unit)
+class ResultEvents(val menus: ScrambleMenuEvents, val onScanAgain: () -> Unit)
 
-/** E6; [picked] is null for a scan without a scramble. */
+/** E6. */
 @Composable
 fun ResultScreen(
     state: ResultUiState,
-    picked: PickedScramble?,
+    choice: ScrambleChoice,
     events: ResultEvents,
     modifier: Modifier = Modifier
 ) {
@@ -58,7 +61,7 @@ fun ResultScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(picked, events.onScrambleClick)
+        PickedHeader(choice, events.menus)
         when (state) {
             ResultUiState.Checking -> Box(
                 contentAlignment = Alignment.Center,
@@ -73,11 +76,11 @@ fun ResultScreen(
             ) { Done(state) }
         }
         val scrambleAction =
-            if (picked == null) R.string.compare_scramble else R.string.other_scramble
+            if (choice.picked == null) R.string.compare_scramble else R.string.other_scramble
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlineButton(
                 stringResource(scrambleAction),
-                events.onScrambleClick,
+                { events.menus.onOpenList(choice.session?.id) },
                 Modifier.weight(1f),
                 emphasized = false
             )
@@ -202,9 +205,8 @@ private fun ResultScreenMismatchPreview() {
     DisMissTheme {
         ResultScreen(
             state,
-            PickedScramble("R2 U' F B2 L D2", "Session 12.12", 4),
-            ResultEvents({
-            }, {})
+            PREVIEW_CHOICE,
+            ResultEvents(NO_MENU_EVENTS, {})
         )
     }
 }
@@ -212,5 +214,7 @@ private fun ResultScreenMismatchPreview() {
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360, heightDp = 760)
 @Composable
 private fun ResultScreenCheckingPreview() {
-    DisMissTheme { ResultScreen(ResultUiState.Checking, null, ResultEvents({}, {})) }
+    DisMissTheme {
+        ResultScreen(ResultUiState.Checking, ScrambleChoice(), ResultEvents(NO_MENU_EVENTS, {}))
+    }
 }

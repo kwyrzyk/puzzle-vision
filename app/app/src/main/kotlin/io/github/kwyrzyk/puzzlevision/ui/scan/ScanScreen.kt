@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.CameraPermissionGate
 import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
 import io.github.kwyrzyk.puzzlevision.ui.components.cornerMarks
@@ -50,16 +51,16 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
 class ScanEvents(
-    val onScrambleClick: () -> Unit,
+    val menus: ScrambleMenuEvents,
     val onAddScramble: () -> Unit,
     val onStartOver: () -> Unit
 )
 
-/** E1; [picked] is null for a scan without a scramble. [preview] is the camera. */
+/** E1; [preview] is the camera. */
 @Composable
 fun ScanScreen(
     state: ScanUiState,
-    picked: PickedScramble?,
+    choice: ScrambleChoice,
     events: ScanEvents,
     modifier: Modifier = Modifier,
     preview: @Composable () -> Unit
@@ -71,7 +72,7 @@ fun ScanScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(picked, events.onScrambleClick)
+        PickedHeader(choice, events.menus)
         CameraPermissionGate(
             Modifier
                 .fillMaxWidth()
@@ -122,7 +123,7 @@ fun ScanScreen(
             )
             OutlineButton(
                 stringResource(R.string.scramble_list),
-                events.onScrambleClick,
+                { events.menus.onOpenList(choice.session?.id) },
                 Modifier.weight(1f),
                 emphasized = false
             )
@@ -273,12 +274,8 @@ private fun ScanScreenPreview() {
                 captured = 3,
                 total = 6
             ),
-            PickedScramble(
-                "R2 U' F B2 L D2 R' U2 F' D L2 B U2 R2 F2 D' B2 L' U F2",
-                "Session 12.12",
-                4
-            ),
-            ScanEvents({}, {}, {})
+            PREVIEW_CHOICE,
+            ScanEvents(NO_MENU_EVENTS, {}, {})
         ) {}
     }
 }
@@ -295,8 +292,8 @@ private fun ScanScreenDuplicatePreview() {
                 captured = 3,
                 total = 6
             ),
-            null,
-            ScanEvents({}, {}, {})
+            ScrambleChoice(),
+            ScanEvents(NO_MENU_EVENTS, {}, {})
         ) {}
     }
 }

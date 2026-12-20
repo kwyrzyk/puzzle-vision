@@ -33,21 +33,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
-import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
-/** Bar of screens with a choice (scan, result): settings | puzzle | info, then session and scramble. */
+/** Bar of screens with a choice (scan, result): settings | puzzle | info, then [choices]. */
 @Composable
 fun ChoiceTopBar(
     puzzle: String,
-    session: String,
-    scramble: String,
     onSettingsClick: () -> Unit,
     onPuzzleClick: () -> Unit,
     onInfoClick: () -> Unit,
-    onSessionClick: () -> Unit,
-    onScrambleClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    choices: @Composable RowScope.() -> Unit
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -69,24 +65,7 @@ fun ChoiceTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             modifier = Modifier.fillMaxWidth()
         ) {
-            ChoiceChip(
-                text = session,
-                onClick = onSessionClick,
-                background = Palette.SurfaceRaised,
-                contentColor = Palette.Text,
-                icon = R.drawable.ic_list,
-                iconTint = Palette.TextSecondary,
-                style = MaterialTheme.typography.bodyLarge
-            )
-            ChoiceChip(
-                text = scramble,
-                onClick = onScrambleClick,
-                background = Color.Transparent,
-                contentColor = Palette.Text,
-                border = Palette.LineStrong,
-                style = MonoStyles.Value,
-                padding = PaddingValues(horizontal = 12.dp)
-            )
+            choices()
         }
     }
 }
@@ -136,8 +115,9 @@ fun HeaderTopBar(
 
 private val TitleGap = 10.dp
 
+/** A choice, its [text] on one line. */
 @Composable
-private fun ChoiceChip(
+fun ChoiceChip(
     text: String,
     onClick: () -> Unit,
     background: Color,
@@ -169,7 +149,14 @@ private fun ChoiceChip(
                 modifier = Modifier.size(18.dp)
             )
         }
-        Text(text, color = contentColor, style = style)
+        Text(
+            text,
+            color = contentColor,
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
         Icon(
             painterResource(R.drawable.ic_dropdown),
             contentDescription = null,
@@ -183,7 +170,7 @@ private fun ChoiceChip(
 @Composable
 private fun ChoiceTopBarPreview() {
     DisMissTheme {
-        ChoiceTopBar("3x3", "Session 12.12", "#4", {}, {}, {}, {}, {}, Modifier.padding(16.dp))
+        ChoiceTopBar("3x3", {}, {}, {}, Modifier.padding(16.dp)) {}
     }
 }
 
