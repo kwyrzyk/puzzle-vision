@@ -97,14 +97,14 @@ class ScrambleDraft<M> private constructor(
     }
 
     /**
-     * Removes the last character of the token, or else the move before the cursor. A token left
-     * empty is removed with the move it replaced.
+     * Removes the last [count] characters of the token, or else the move before the cursor. A
+     * token left empty is removed with the move it replaced.
      */
-    fun delete(): ScrambleDraft<M> = when {
+    fun delete(count: Int = 1): ScrambleDraft<M> = when {
         typing == null && gap == 0 -> this
         typing == null -> copy(moves = moves.withoutAt(gap - 1), gap = gap - 1, overMove = false)
-        typing.token.length <= 1 -> copy(typing = null)
-        else -> copy(typing = typing.copy(token = typing.token.dropLast(1)))
+        typing.token.length <= count -> copy(typing = null)
+        else -> copy(typing = typing.copy(token = typing.token.dropLast(count)))
     }
 
     /**

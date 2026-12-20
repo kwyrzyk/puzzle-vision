@@ -82,6 +82,26 @@ class ClockEditRulesTest {
         assertEquals("UR1+ L3+ ALL y2", overwritten.type("ALL").text())
     }
 
+    @ParameterizedTest
+    @CsvSource(
+        "UR 4 +, UR4",
+        "UR 4, UR",
+        "UR, ''",
+        "ALL, ''",
+        "U, ''",
+        "y2, ''",
+        "U 1 + UR, U1+"
+    )
+    fun `delete takes back one key`(keys: String, left: String) {
+        assertEquals(left, RULES.delete(draft().type(keys)).text())
+    }
+
+    @Test
+    fun `delete with no token removes the move before the cursor`() {
+        assertEquals("UR1+", RULES.delete(draft("UR1+ DR2-")).text())
+        assertEquals("", RULES.delete(draft()).text())
+    }
+
     @Test
     fun `next variant swaps the sign, but not of 0, 6 and y2`() {
         val draft = draft("UR3+ D0+ L6+ y2")

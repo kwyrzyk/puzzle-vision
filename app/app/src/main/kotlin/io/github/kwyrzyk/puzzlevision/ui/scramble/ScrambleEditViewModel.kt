@@ -120,7 +120,7 @@ class ScrambleEditViewModel<M>(
             is Key.Typed ->
                 if (rules.enabled(key.text, current)) rules.typeKey(key.text, current) else current
 
-            Key.Delete -> current.delete()
+            Key.Delete -> rules.delete(current)
         }
     }
 

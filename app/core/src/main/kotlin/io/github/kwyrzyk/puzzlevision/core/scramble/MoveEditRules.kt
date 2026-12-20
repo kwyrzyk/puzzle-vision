@@ -14,6 +14,14 @@ interface MoveEditRules<M> {
     /** [draft] after typing [key], an enabled key. */
     fun typeKey(key: String, draft: ScrambleDraft<M>): ScrambleDraft<M>
 
+    /** [draft] without the last key of the token, e.g. UR as a whole, or the move before the cursor. */
+    fun delete(draft: ScrambleDraft<M>): ScrambleDraft<M> {
+        val key = draft.token?.let { token ->
+            keys.filter(token::endsWith).maxByOrNull { it.length }
+        }
+        return draft.delete(key?.length ?: 1)
+    }
+
     /** [draft] with the next variant of the move at the cursor, e.g. R, R', R2, R again. */
     fun nextVariant(draft: ScrambleDraft<M>): ScrambleDraft<M>
 

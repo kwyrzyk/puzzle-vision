@@ -81,6 +81,13 @@ class Cube3x3EditRulesTest {
         assertTrue(warnings(scramble, Cube3x3EditRules(20..25)).lengthOutOfRange)
     }
 
+    @Test
+    fun `delete takes back one key`() {
+        val typed = draft().type("R '")
+        assertEquals(listOf("R"), RULES.delete(typed).tokensText)
+        assertEquals(emptyList<String>(), RULES.delete(RULES.delete(typed)).tokensText)
+    }
+
     @ParameterizedTest
     @CsvFileSource(resources = ["/scrambles_cube3x3.csv"], numLinesToSkip = 1)
     fun `scrambles of the dataset are typed by keys and have no warnings`(scramble: String) {
