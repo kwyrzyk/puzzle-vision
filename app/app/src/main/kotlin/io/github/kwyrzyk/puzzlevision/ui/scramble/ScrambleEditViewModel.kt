@@ -10,7 +10,6 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleDraft
 import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleText
 import io.github.kwyrzyk.puzzlevision.core.scramble.warnings
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
-import io.github.kwyrzyk.puzzlevision.core.store.SavedScramble
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.core.store.Session
 import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
@@ -46,8 +45,6 @@ data class ScrambleEditState(
     val namingSession: Boolean,
     /** Stored; the screen can leave. */
     val saved: Boolean,
-    /** With [saved]: the scramble added, null after an edit. */
-    val added: SavedScramble? = null,
     /** New scramble: anything typed; edited one: a change of its text. */
     val leavingDiscards: Boolean,
     /** False until the sessions are read; the screen waits for it. */
@@ -94,7 +91,6 @@ class ScrambleEditViewModel<M>(
     /** From the first store on: further saves are ignored, e.g. a double tap. */
     private var saving = false
     private val step = MutableStateFlow(Step.Editing)
-    private val added = MutableStateFlow<SavedScramble?>(null)
 
     private enum class Step { Editing, Naming, Saved }
 
@@ -104,12 +100,11 @@ class ScrambleEditViewModel<M>(
             saveProblem,
             step,
             repository.sessions(puzzle.id),
-            added,
             ::stateOf
         ).stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            stateOf(draft.value, null, Step.Editing, emptyList(), null).copy(loaded = false)
+            stateOf(draft.value, null, Step.Editing, emptyList()).copy(loaded = false)
         )
 
     fun tapGap(gap: Int) = draft.update { it.toGap(gap) }
@@ -194,7 +189,7 @@ class ScrambleEditViewModel<M>(
         val text = ScrambleText.format(draft.value.moves(), notation)
         viewModelScope.launch {
             if (editedId == null) {
-                added.value = repository.add(puzzle.id, text, target)
+                repository.add(puzzle.id, text, target)
             } else {
                 repository.updateText(editedId, text)
             }
@@ -206,8 +201,7 @@ class ScrambleEditViewModel<M>(
         draft: ScrambleDraft<M>,
         problem: SaveProblem?,
         step: Step,
-        sessions: List<Session>,
-        added: SavedScramble?
+        sessions: List<Session>
     ): ScrambleEditState {
         val warnings = warnings(draft, rules)
         val highlighted = warnings.mergeable.flatMap { listOf(it, it + 1) }.toSet()
@@ -227,7 +221,6 @@ class ScrambleEditViewModel<M>(
             saveProblem = problem,
             namingSession = step == Step.Naming,
             saved = step == Step.Saved,
-            added = added,
             leavingDiscards = if (editedId == null) {
                 tiles.isNotEmpty()
             } else {

@@ -51,7 +51,6 @@
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="scan_duplicate">Ta ściana jest już zeskanowana</string>
     <string name="scan_duplicate_detail">Pokaż następną ścianę.</string>
-    <string name="scramble_list">Lista scrambli</string>
     <string name="scan_complete">Wszystkie ściany zeskanowane</string>
     <string name="scan_turn">Obróć kostkę zgodnie ze strzałkami</string>
     <string name="start_over">Od nowa</string>

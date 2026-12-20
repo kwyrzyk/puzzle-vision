@@ -39,7 +39,9 @@ import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictKind
 import io.github.kwyrzyk.puzzlevision.ui.scan.NO_MENU_EVENTS
 import io.github.kwyrzyk.puzzlevision.ui.scan.PREVIEW_CHOICE
 import io.github.kwyrzyk.puzzlevision.ui.scan.PickedHeader
+import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenu
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
+import io.github.kwyrzyk.puzzlevision.ui.scan.SessionMenu
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -61,7 +63,7 @@ fun ResultScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(choice, events.menus)
+        PickedHeader(choice)
         when (state) {
             ResultUiState.Checking -> Box(
                 contentAlignment = Alignment.Center,
@@ -74,6 +76,10 @@ fun ResultScreen(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
             ) { Done(state) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SessionMenu(choice, events.menus, Modifier.weight(1f))
+            ScrambleMenu(choice, events.menus)
         }
         val scrambleAction =
             if (choice.picked == null) R.string.compare_scramble else R.string.other_scramble

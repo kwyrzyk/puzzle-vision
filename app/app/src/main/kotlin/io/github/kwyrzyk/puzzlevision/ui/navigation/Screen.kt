@@ -26,8 +26,6 @@ sealed interface Screen : NavKey {
         val puzzle: String,
         val initialText: String = "",
         /** A saved scramble with [initialText], or null for a new one. */
-        val scrambleId: Long? = null,
-        /** The scramble added becomes the one picked for the scan. */
-        val pick: Boolean = false
+        val scrambleId: Long? = null
     ) : Screen
 }

@@ -79,8 +79,7 @@ fun AppNavigation() {
                         onPickSession = { pick(firstPick(scrambles, it)?.id) },
                         onPickScramble = pick,
                         onOpenList = { backStack.add(Screen.Scrambles("3x3", it)) }
-                    ),
-                    onAddScramble = { backStack.add(Screen.ScrambleEdit("3x3", pick = true)) }
+                    )
                 )
             }
             entry<Screen.Scrambles> { key ->
@@ -103,10 +102,7 @@ fun AppNavigation() {
                     repository = app.repository,
                     initialText = key.initialText,
                     editedId = key.scrambleId,
-                    onLeave = { added ->
-                        if (key.pick && added != null) pick(added.id)
-                        backStack.removeLastOrNull()
-                    }
+                    onLeave = { backStack.removeLastOrNull() }
                 )
             }
         }

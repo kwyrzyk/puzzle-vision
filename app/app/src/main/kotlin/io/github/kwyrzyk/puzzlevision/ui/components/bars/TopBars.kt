@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,38 +36,34 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
-/** Bar of screens with a choice (scan, result): settings | puzzle | info, then [choices]. */
+/** Bar of screens with a choice (scan, result): settings | puzzle | info. */
 @Composable
 fun ChoiceTopBar(
     puzzle: String,
     onSettingsClick: () -> Unit,
     onPuzzleClick: () -> Unit,
     onInfoClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    choices: @Composable RowScope.() -> Unit
+    modifier: Modifier = Modifier
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SettingsButton(onSettingsClick)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                ChoiceChip(
-                    text = puzzle,
-                    onClick = onPuzzleClick,
-                    background = Palette.Text,
-                    contentColor = Palette.Background,
-                    icon = R.drawable.ic_grid,
-                    iconTint = Palette.Background,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
-                )
-            }
-            InfoButton(onInfoClick)
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            choices()
-        }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        SettingsButton(onSettingsClick)
+        ChoiceChip(
+            text = puzzle,
+            onClick = onPuzzleClick,
+            background = Palette.Text,
+            contentColor = Palette.Background,
+            icon = R.drawable.ic_grid,
+            iconTint = Palette.Background,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.weight(1f),
+            padding = PaddingValues(horizontal = 12.dp),
+            spread = true
+        )
+        InfoButton(onInfoClick)
     }
 }
 
@@ -115,7 +112,9 @@ fun HeaderTopBar(
 
 private val TitleGap = 10.dp
 
-/** A choice, its [text] on one line. */
+private val ChipIconSize = 18.dp
+
+/** A choice, its [text] on one line; [spread]: the icons at the edges, the text in the middle. */
 @Composable
 fun ChoiceChip(
     text: String,
@@ -123,17 +122,19 @@ fun ChoiceChip(
     background: Color,
     contentColor: Color,
     style: TextStyle,
+    modifier: Modifier = Modifier,
     @DrawableRes icon: Int? = null,
     iconTint: Color = contentColor,
     border: Color? = null,
-    padding: PaddingValues = PaddingValues(start = 12.dp, end = 14.dp)
+    padding: PaddingValues = PaddingValues(start = 12.dp, end = 14.dp),
+    spread: Boolean = false
 ) {
     val shape = RoundedCornerShape(2.dp)
     val outlined = if (border != null) Modifier.border(1.dp, border, shape) else Modifier
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        modifier = modifier
             .heightIn(min = BarButtonSize)
             .clip(shape)
             .background(background)
@@ -146,7 +147,7 @@ fun ChoiceChip(
                 painterResource(icon),
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(ChipIconSize)
             )
         }
         Text(
@@ -155,14 +156,21 @@ fun ChoiceChip(
             style = style,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = spread)
         )
-        Icon(
-            painterResource(R.drawable.ic_dropdown),
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(10.dp)
-        )
+        // As wide as the icon when spread, so the text is exactly in the middle.
+        Box(
+            contentAlignment = Alignment.CenterEnd,
+            modifier = if (spread) Modifier.width(ChipIconSize) else Modifier
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_dropdown),
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(10.dp)
+            )
+        }
     }
 }
 
@@ -170,7 +178,7 @@ fun ChoiceChip(
 @Composable
 private fun ChoiceTopBarPreview() {
     DisMissTheme {
-        ChoiceTopBar("3x3", {}, {}, {}, Modifier.padding(16.dp)) {}
+        ChoiceTopBar("3x3", {}, {}, {}, Modifier.padding(16.dp))
     }
 }
 

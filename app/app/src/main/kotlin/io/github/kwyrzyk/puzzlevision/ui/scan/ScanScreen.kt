@@ -7,12 +7,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,16 +46,13 @@ import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.CameraPermissionGate
 import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.BarButtonSize
 import io.github.kwyrzyk.puzzlevision.ui.components.cornerMarks
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
-class ScanEvents(
-    val menus: ScrambleMenuEvents,
-    val onAddScramble: () -> Unit,
-    val onStartOver: () -> Unit
-)
+class ScanEvents(val menus: ScrambleMenuEvents, val onStartOver: () -> Unit)
 
 /** E1; [preview] is the camera. */
 @Composable
@@ -72,7 +70,7 @@ fun ScanScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(choice, events.menus)
+        PickedHeader(choice)
         CameraPermissionGate(
             Modifier
                 .fillMaxWidth()
@@ -85,61 +83,78 @@ fun ScanScreen(
                 state.turn?.let { TurnChevrons(it, Modifier.fillMaxSize()) }
                 // Above the frame shape, so the puzzle in it stays visible.
                 val aboveFrame = (maxHeight - maxWidth * ScanFrame.SHAPE.toFloat()) / 2
-                when (state.notice) {
-                    ScanNotice.Duplicate ->
-                        DuplicateNotice(Modifier.align(Alignment.TopCenter).height(aboveFrame))
-
-                    ScanNotice.Turn ->
-                        PreviewBar(R.string.scan_turn, Modifier.align(Alignment.BottomCenter))
-
-                    ScanNotice.Complete ->
-                        PreviewBar(R.string.scan_complete, Modifier.align(Alignment.BottomCenter))
-
-                    ScanNotice.None -> {}
+                if (state.notice == ScanNotice.Duplicate) {
+                    DuplicateNotice(Modifier.align(Alignment.TopCenter).height(aboveFrame))
+                }
+                Column(Modifier.align(Alignment.BottomCenter)) {
+                    when (state.notice) {
+                        ScanNotice.Turn -> PreviewBar(R.string.scan_turn)
+                        ScanNotice.Complete -> PreviewBar(R.string.scan_complete)
+                        ScanNotice.Duplicate, ScanNotice.None -> {}
+                    }
+                    ScanProgress(state, events.onStartOver)
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlineButton(
+                stringResource(R.string.scrambles_title),
+                { events.menus.onOpenList(choice.session?.id) },
+                emphasized = false
+            )
+            SessionMenu(choice, events.menus, Modifier.weight(1f))
+            ScrambleMenu(choice, events.menus)
+        }
+    }
+}
+
+/** Captured views and the restart over the preview, on a see-through dark ground to stay visible. */
+@Composable
+private fun ScanProgress(state: ScanUiState, onStartOver: () -> Unit) {
+    val ground = Palette.Background.copy(alpha = 0.5f)
+    Row(
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(8.dp)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.height(BarButtonSize).background(ground).padding(horizontal = 12.dp)
+        ) {
             ViewSquares(state.captured, state.total)
             Text(
                 stringResource(R.string.capture_count, state.captured, state.total),
                 color = Palette.Text,
-                style = MonoStyles.Value,
-                modifier = Modifier.padding(start = 14.dp)
-            )
-            Spacer(Modifier.weight(1f))
-            OutlineButton(
-                stringResource(R.string.start_over),
-                events.onStartOver,
-                icon = R.drawable.ic_restart,
-                emphasized = false
+                style = MonoStyles.Value
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlineButton(
-                stringResource(R.string.add_scramble_short),
-                events.onAddScramble,
-                Modifier.weight(1f)
-            )
-            OutlineButton(
-                stringResource(R.string.scramble_list),
-                { events.menus.onOpenList(choice.session?.id) },
-                Modifier.weight(1f),
-                emphasized = false
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(BarButtonSize)
+                .background(ground)
+                .clickable(role = Role.Button, onClick = onStartOver)
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_restart),
+                contentDescription = stringResource(R.string.start_over),
+                tint = Palette.Text,
+                modifier = Modifier.size(28.dp)
             )
         }
     }
 }
 
 @Composable
-private fun PreviewBar(@StringRes text: Int, modifier: Modifier) {
+private fun PreviewBar(@StringRes text: Int) {
     Text(
         stringResource(text),
         color = Palette.Text,
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.titleMedium,
-        modifier = modifier
-            .padding(16.dp)
+        modifier = Modifier
+            .padding(horizontal = 8.dp)
             .fillMaxWidth()
             .background(Palette.Background.copy(alpha = 0.85f))
             .padding(12.dp)
@@ -254,7 +269,7 @@ private fun ViewSquares(captured: Int, total: Int) {
             val look = when {
                 idx < captured -> Modifier.background(Palette.Text)
                 idx == captured -> Modifier.border(2.dp, Palette.Text)
-                else -> Modifier.border(1.dp, Palette.Line)
+                else -> Modifier.border(1.dp, Palette.TextSecondary)
             }
             Box(Modifier.size(20.dp).then(look))
         }
@@ -275,7 +290,7 @@ private fun ScanScreenPreview() {
                 total = 6
             ),
             PREVIEW_CHOICE,
-            ScanEvents(NO_MENU_EVENTS, {}, {})
+            ScanEvents(NO_MENU_EVENTS, {})
         ) {}
     }
 }
@@ -293,7 +308,7 @@ private fun ScanScreenDuplicatePreview() {
                 total = 6
             ),
             ScrambleChoice(),
-            ScanEvents(NO_MENU_EVENTS, {}, {})
+            ScanEvents(NO_MENU_EVENTS, {})
         ) {}
     }
 }

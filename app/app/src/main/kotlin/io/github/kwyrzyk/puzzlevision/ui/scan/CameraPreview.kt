@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,11 +50,13 @@ fun CameraPreview(
     AndroidView(
         factory = {
             PreviewView(it).apply {
+                // A surface view would draw past the bounds where the image is cropped.
+                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                 scaleType = PreviewView.ScaleType.FILL_CENTER
                 this.controller = controller
             }
         },
-        modifier = modifier
+        modifier = modifier.clipToBounds()
     )
 }
 

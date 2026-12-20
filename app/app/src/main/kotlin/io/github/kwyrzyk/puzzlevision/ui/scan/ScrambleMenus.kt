@@ -2,6 +2,8 @@ package io.github.kwyrzyk.puzzlevision.ui.scan
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -12,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,15 +41,26 @@ class ScrambleMenuEvents(
     val onOpenList: (Long?) -> Unit
 )
 
-/** Top bar of the scan and the result, then the text of the picked scramble. */
+/** Top bar of the scan and the result, then the picked scramble on a place of a fixed height. */
 @Composable
-fun PickedHeader(choice: ScrambleChoice, events: ScrambleMenuEvents) {
-    ChoiceTopBar(puzzle = "3x3", onSettingsClick = {}, onPuzzleClick = {}, onInfoClick = {}) {
-        SessionMenu(choice, events, Modifier.weight(1f, fill = false))
-        ScrambleMenu(choice, events)
+fun PickedHeader(choice: ScrambleChoice) {
+    ChoiceTopBar(puzzle = "3x3", onSettingsClick = {}, onPuzzleClick = {}, onInfoClick = {})
+    val lineHeight = with(LocalDensity.current) { MonoStyles.Scramble.lineHeight.toDp() }
+    Box(
+        contentAlignment = Alignment.CenterStart,
+        modifier = Modifier.fillMaxWidth().height(lineHeight * SCRAMBLE_LINES)
+    ) {
+        Text(
+            choice.picked?.text.orEmpty(),
+            color = Palette.TextSecondary,
+            style = MonoStyles.Scramble,
+            maxLines = SCRAMBLE_LINES,
+            overflow = TextOverflow.Ellipsis
+        )
     }
-    choice.picked?.let { Text(it.text, color = Palette.TextSecondary, style = MonoStyles.Scramble) }
 }
+
+private const val SCRAMBLE_LINES = 3
 
 /** The latest sessions, "no session" if it has scrambles, and the scramble list. */
 @Composable
@@ -60,7 +75,8 @@ fun SessionMenu(choice: ScrambleChoice, events: ScrambleMenuEvents, modifier: Mo
                 contentColor = Palette.Text,
                 icon = R.drawable.ic_list,
                 iconTint = Palette.TextSecondary,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.fillMaxWidth()
             )
         },
         modifier

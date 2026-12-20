@@ -15,12 +15,7 @@ import io.github.kwyrzyk.puzzlevision.ui.result.ResultScreen
 
 /** [ScanScreen] with its view model and the camera; E6 once all views are captured. */
 @Composable
-fun ScanRoute(
-    setup: ScanSetup<*, *>,
-    choice: ScrambleChoice,
-    menus: ScrambleMenuEvents,
-    onAddScramble: () -> Unit
-) {
+fun ScanRoute(setup: ScanSetup<*, *>, choice: ScrambleChoice, menus: ScrambleMenuEvents) {
     val viewModel = viewModel { ScanViewModel(setup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val result by viewModel.result.collectAsStateWithLifecycle()
@@ -31,7 +26,7 @@ fun ScanRoute(
         ResultScreen(it, choice, ResultEvents(menus, viewModel::reset))
         return
     }
-    ScanScreen(state, choice, ScanEvents(menus, onAddScramble, viewModel::reset)) {
+    ScanScreen(state, choice, ScanEvents(menus, viewModel::reset)) {
         CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
     }
 }

@@ -111,7 +111,6 @@ class ScrambleEditViewModelTest {
         assertNull(editor.state.value.saveProblem)
         assertEquals(listOf("R U' F2"), savedTexts())
         assertTrue(editor.state.value.saved)
-        assertEquals("R U' F2", editor.state.value.added?.text)
     }
 
     @Test
@@ -213,7 +212,6 @@ class ScrambleEditViewModelTest {
         assertFalse(editor.state.value.namingSession)
         assertEquals(listOf(saved.copy(text = "R U F")), repository.scrambles(cube.id).first())
         assertTrue(editor.state.value.saved)
-        assertNull(editor.state.value.added)
     }
 
     @Test
