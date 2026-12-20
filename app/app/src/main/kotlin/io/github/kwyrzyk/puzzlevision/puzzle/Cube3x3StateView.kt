@@ -31,6 +31,8 @@ object Cube3x3StateView : StateView<Cube3x3State, Cube3x3Face, Cube3x3Face> {
         Cube3x3Face.D to (3 to 6)
     )
 
+    override val impossibleDetail = R.string.cube_impossible_detail
+
     override fun net(state: Cube3x3State, marks: Map<Cell<Cube3x3Face>, Int>) =
         Cube3x3Face.entries.map { face ->
             val (x, y) = corners.getValue(face)

@@ -8,6 +8,7 @@ fun interface StateDecoder<S, F : Enum<F>, R> {
 }
 
 sealed interface Decoded<out S> {
+    /** [state] may have defects, if the puzzle corrects nothing. */
     data class Read<S>(val state: S) : Decoded<S>
 
     /** No legal state within the correction limit. */

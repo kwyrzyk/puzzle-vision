@@ -27,26 +27,28 @@ private fun turn(values: IntArray, move: ClockMove.PinTurn): IntArray {
 }
 
 /**
- * Hours seen with the whole clock rotated by 90 degrees clockwise in its plane, as seen on the
- * front; not a move, only another way of holding it. Hours are read against the top of the
- * image, so the hands turn with the clock: +3 on the front, -3 on the back, where the same
- * rotation is counterclockwise.
+ * Hours seen with the clock held turned by [front] and [back] quarter turns, clockwise as seen
+ * from each side; not a move. Hours are read against the top of the image, so a quarter turn
+ * also turns the hands, by [hours].
  */
-internal fun rotateInPlane(values: IntArray): IntArray {
+internal fun held(values: IntArray, front: Int, back: Int, hours: Int): IntArray {
     val after = IntArray(values.size)
-    for (row in 0 until SIZE) {
-        for (column in 0 until SIZE) {
-            val front = dial(row, column)
-            val back = DIALS_PER_FACE + front
-            after[dial(column, SIZE - 1 - row)] = (values[front] + QUARTER).mod(HOURS)
-            after[DIALS_PER_FACE + dial(SIZE - 1 - column, row)] =
-                (values[back] - QUARTER).mod(HOURS)
+    for ((face, turns) in listOf(front, back).withIndex()) {
+        for (row in 0 until SIZE) {
+            for (column in 0 until SIZE) {
+                var at = row to column
+                repeat(turns) { at = at.second to SIZE - 1 - at.first }
+                val first = face * DIALS_PER_FACE
+                after[first + dial(at.first, at.second)] =
+                    (values[first + dial(row, column)] + turns * hours).mod(HOURS)
+            }
         }
     }
     return after
 }
 
-private const val QUARTER = HOURS / 4
+/** Hours of a turn by 90 degrees. */
+internal const val QUARTER = HOURS / 4
 
 /** Everything that makes the state of [values] unreachable; empty for a reachable state. */
 internal fun defects(values: IntArray): List<ClockDefect> = buildList {

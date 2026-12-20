@@ -32,14 +32,14 @@ class PuzzleCheckTest {
     @Test
     fun `captures of the plan decode to the scrambled cube`() {
         val checked = setup.decode(captures(SCRAMBLE))
-        assertEquals(VerdictKind.Match, checked.against(SCRAMBLE).verdict)
+        assertEquals(VerdictKind.Match, checked.against(SCRAMBLE).verdict?.kind)
     }
 
     @Test
     fun `another scramble is compared without scanning again`() {
         val checked = setup.decode(captures(SCRAMBLE))
-        assertEquals(VerdictKind.Mismatch, checked.against("$SCRAMBLE R").verdict)
-        assertEquals(VerdictKind.Match, checked.against(SCRAMBLE).verdict)
+        assertEquals(VerdictKind.Mismatch, checked.against("$SCRAMBLE R").verdict?.kind)
+        assertEquals(VerdictKind.Match, checked.against(SCRAMBLE).verdict?.kind)
     }
 
     @Test

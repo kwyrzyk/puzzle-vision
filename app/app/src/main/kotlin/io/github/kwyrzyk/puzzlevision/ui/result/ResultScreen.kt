@@ -35,7 +35,6 @@ import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Notation
 import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
 import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
 import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictBanner
-import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictKind
 import io.github.kwyrzyk.puzzlevision.ui.scan.NO_MENU_EVENTS
 import io.github.kwyrzyk.puzzlevision.ui.scan.PREVIEW_CHOICE
 import io.github.kwyrzyk.puzzlevision.ui.scan.PickedHeader
@@ -116,21 +115,17 @@ private fun Checking() {
 
 @Composable
 private fun Done(state: ResultUiState.Done) {
-    state.verdict?.let { kind ->
-        val details = when (kind) {
-            VerdictKind.Mismatch -> pluralStringResource(
-                R.plurals.differing_cells,
-                state.differences.size,
-                state.differences.size
-            )
-
-            VerdictKind.Warning -> stringResource(R.string.verdict_warning_detail)
-
-            VerdictKind.Impossible -> stringResource(R.string.verdict_impossible_detail)
-
-            else -> null
+    state.verdict?.let { (kind, observation) ->
+        val details = observation.details.map { stringResource(it) }.ifEmpty {
+            val count = state.differences.size
+            if (count == 0) {
+                emptyList()
+            } else {
+                listOf(pluralStringResource(R.plurals.differing_cells, count, count))
+            }
         }
-        VerdictBanner(kind, details)
+        val text = details.joinToString("\n").ifEmpty { null }
+        VerdictBanner(kind, stringResource(observation.title), text)
     }
     if (state.faces.isNotEmpty()) PuzzleNet(state.faces)
     if (state.differences.isNotEmpty()) DifferenceTable(state.differences)

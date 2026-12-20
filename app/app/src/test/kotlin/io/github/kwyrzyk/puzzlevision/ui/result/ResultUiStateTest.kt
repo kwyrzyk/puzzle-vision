@@ -23,7 +23,7 @@ class ResultUiStateTest {
     @Test
     fun `a mismatch numbers its differences on the net and in the table`() {
         val done = result(Decoded.Read(cube("R2 U' F B2 L D2 U")))
-        assertEquals(VerdictKind.Mismatch, done.verdict)
+        assertEquals(VerdictKind.Mismatch, done.verdict?.kind)
         val marks = done.faces.flatMap { it.cells }.mapNotNull { it.mark }
         assertEquals(done.differences.map { it.number }, marks.sorted())
         assertEquals((1..done.differences.size).toList(), done.differences.map { it.number })
@@ -33,7 +33,7 @@ class ResultUiStateTest {
     @Test
     fun `a match has no differences`() {
         val done = result(Decoded.Read(expected))
-        assertEquals(VerdictKind.Match, done.verdict)
+        assertEquals(VerdictKind.Match, done.verdict?.kind)
         assertTrue(done.differences.isEmpty())
         assertEquals(54, done.faces.sumOf { it.cells.size })
     }
@@ -48,7 +48,7 @@ class ResultUiStateTest {
     @Test
     fun `an impossible read shows no net`() {
         val done = result(Decoded.Impossible)
-        assertEquals(VerdictKind.Impossible, done.verdict)
+        assertEquals(VerdictKind.Impossible, done.verdict?.kind)
         assertTrue(done.faces.isEmpty())
     }
 }

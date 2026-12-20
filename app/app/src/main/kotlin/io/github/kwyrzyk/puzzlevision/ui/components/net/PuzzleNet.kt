@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.components.net
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,11 +21,16 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.zIndex
+import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
+import io.github.kwyrzyk.puzzlevision.puzzle.ClockStateView
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockFace
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
@@ -43,7 +48,7 @@ data class NetCell(
  */
 data class NetFace(
     val cells: List<NetCell>,
-    val label: String? = null,
+    @StringRes val label: Int? = null,
     val framePadding: Float? = null
 )
 
@@ -95,7 +100,11 @@ fun PuzzleNet(faces: List<NetFace>, modifier: Modifier = Modifier, maxNetWidth: 
                             .offset(unit * (frame.left - left), unit * (frame.top - top))
                             .size(unit * frame.width, labelSpace)
                     ) {
-                        Text(face.label, color = Palette.TextSecondary, style = labelStyle)
+                        Text(
+                            stringResource(face.label),
+                            color = Palette.TextSecondary,
+                            style = labelStyle
+                        )
                     }
                 }
                 for (cell in face.cells) NetCellView(cell, unit, modifier = place(cell.bounds))
@@ -127,7 +136,7 @@ private fun PuzzleNetPreview() {
     DisMissTheme {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             PuzzleNet(sampleCube())
-            PuzzleNet(sampleClock())
+            PuzzleNet(ClockStateView.net(Clock.solved(), mapOf(Cell(ClockFace.FRONT, 4) to 1)))
         }
     }
 }
@@ -164,23 +173,5 @@ private fun sampleCube(): List<NetFace> {
             )
         }
         NetFace(cells)
-    }
-}
-
-private fun sampleClock(): List<NetFace> {
-    val hours = listOf(listOf(3, 0, 9, 6, 3, 11, 0, 6, 2), listOf(3, 5, 9, 1, 7, 4, 10, 8, 0))
-    val labels = listOf("front", "back")
-    val padding = 0.25f
-    val pitch = 1.2f
-    val faceWidth = 2 * pitch + 1f + 2 * padding
-    return hours.mapIndexed { side, sideHours ->
-        val left = side * (faceWidth + 0.33f)
-        val cells = sideHours.mapIndexed { i, hour ->
-            val x = left + i % 3 * pitch
-            val y = i / 3 * pitch
-            val mark = if (side == 0 && i == 4) 1 else null
-            NetCell(Rect(x, y, x + 1f, y + 1f), CircleShape, NetDial(hour), mark)
-        }
-        NetFace(cells, labels[side], framePadding = padding)
     }
 }

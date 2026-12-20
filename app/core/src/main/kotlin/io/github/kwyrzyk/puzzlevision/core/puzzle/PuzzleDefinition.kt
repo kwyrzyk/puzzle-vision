@@ -21,15 +21,14 @@ interface PuzzleDefinition<S : PuzzleState<F, M, V>, F : Enum<F>, M, V> {
     fun fromScramble(moves: List<M>): S = solved().also { it.apply(moves) }
 
     /**
-     * The same physical state as [state], as read with the puzzle held in each orientation the
-     * puzzle allows; [state] itself first.
+     * [state] as read with the puzzle held in each orientation that does not matter, so that any
+     * of them may match; [state] itself first.
      */
     fun symmetries(state: S): List<S>
 
-    /**
-     * [state] with its values renamed as the puzzle would read in the standard scheme, so that
-     * another scheme or the puzzle scrambled held otherwise compares equal; [state] itself for
-     * puzzles without a scheme.
-     */
-    fun withoutScheme(state: S): S = state
+    /** What a scan that does not match may be shown as, the closest to the expected state. */
+    fun views(state: S): List<S> = symmetries(state)
+
+    /** Why [scanned], not one of the [symmetries] of [expected], is like it; empty if it is not. */
+    fun issues(scanned: S, expected: S): Set<ScanIssue> = emptySet()
 }

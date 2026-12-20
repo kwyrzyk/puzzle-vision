@@ -1,6 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model
 
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
+import io.github.kwyrzyk.puzzlevision.core.puzzle.ScanIssue
 import io.github.kwyrzyk.puzzlevision.core.scramble.ParseResult
 import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleText
 import io.github.kwyrzyk.puzzlevision.core.verify.Decoded
@@ -47,7 +48,10 @@ class Cube3x3VerdictTest {
     @Test
     fun `another color scheme is a warning`() {
         val japanese = swapped(Cube3x3.symmetries(expected)[7], Cube3x3Face.D, Cube3x3Face.B)
-        assertEquals(Verdict.Warning(expected), verdictOf(japanese))
+        assertEquals(
+            Verdict.Warning(expected, setOf(ScanIssue.COLOR_SCHEME_OR_ORIENTATION)),
+            verdictOf(japanese)
+        )
     }
 
     @Test

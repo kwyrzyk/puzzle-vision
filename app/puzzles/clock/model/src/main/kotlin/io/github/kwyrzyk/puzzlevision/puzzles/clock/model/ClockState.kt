@@ -19,6 +19,19 @@ class ClockState private constructor(values: IntArray) :
 
     override fun decode(code: Int) = Hour(code)
 
-    /** The clock rotated by 90 degrees clockwise in its plane, as seen on the front. */
-    internal fun rotated() = ClockState(rotateInPlane(values))
+    /** As scanned with each side turned by quarter turns, clockwise as seen from it. */
+    internal fun scannedTurned(front: Int, back: Int) =
+        ClockState(held(values, front, back, QUARTER))
+
+    /**
+     * After the same scramble with the whole clock held turned by [quarters], clockwise as seen
+     * from the front: other dials turn, each from 12 of the clock.
+     */
+    internal fun scrambledTurned(quarters: Int) =
+        ClockState(held(values, quarters, (-quarters).mod(QUARTERS), hours = 0))
+
+    internal fun flipped() = copy().also { it.apply(listOf(ClockMove.Flip)) }
 }
+
+/** Quarter turns of a full turn. */
+internal const val QUARTERS = 4

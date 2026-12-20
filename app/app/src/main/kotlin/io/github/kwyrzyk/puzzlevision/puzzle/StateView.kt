@@ -15,6 +15,10 @@ class ValueLook(
 
 /** How the states of one puzzle are shown on the result screen. */
 interface StateView<S : PuzzleState<F, *, V>, F : Enum<F>, V> {
+    /** What to do about an impossible state. */
+    @get:StringRes
+    val impossibleDetail: Int
+
     /** The net of [state]; [marks] number the differing cells. */
     fun net(state: S, marks: Map<Cell<F>, Int> = emptyMap()): List<NetFace>
 

@@ -15,9 +15,9 @@
     <string name="cd_delete">Delete</string>
     <string name="verdict_match">Matches the scramble</string>
     <string name="verdict_warning">Matches, but check</string>
+    <string name="verdict_probable_match">Probably matches, check</string>
     <string name="verdict_mismatch">Does not match the scramble</string>
     <string name="verdict_impossible">Impossible state</string>
-    <string name="verdict_unreadable">Could not read</string>
     <string name="no_session">No session</string>
     <string name="more">More</string>
     <string name="new_scramble_title">New scramble · %1$s</string>
@@ -62,12 +62,19 @@
     <string name="compare_scramble">Compare with a scramble</string>
     <string name="scan_again">Scan again</string>
     <string name="checking">Checking…</string>
-    <string name="verdict_warning_detail">Wrong scrambling orientation or a non-standard color scheme</string>
-    <string name="verdict_impossible_detail">Avoid changing or warm light, shadows on the puzzle and glare</string>
+    <string name="issue_color_scheme_or_orientation">Wrong scrambling orientation or a non-standard color scheme</string>
+    <string name="issue_scan_turned">A side was scanned in a wrong orientation, or a scrambling error. Scan with 12 at the top</string>
+    <string name="issue_scan_from_back">Scanned starting from the back</string>
+    <string name="issue_wrong_orientation">Wrong scrambling orientation: the puzzle was held turned</string>
+    <string name="cube_impossible_detail">Avoid changing or warm light, shadows on the puzzle and glare</string>
+    <string name="clock_impossible_detail">The corners of the two sides do not match. Scan again</string>
     <string name="column_number">no.</string>
     <string name="column_cell">cell</string>
     <string name="column_read">read</string>
     <string name="column_expected">expected</string>
+    <string name="hour_value" translatable="false">%1$d</string>
+    <string name="face_front">front</string>
+    <string name="face_back">back</string>
     <string name="color_white">white</string>
     <string name="color_red">red</string>
     <string name="color_green">green</string>

@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.ui.result
 
+import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleState
 import io.github.kwyrzyk.puzzlevision.core.verify.Decoded
@@ -15,11 +16,13 @@ sealed interface ResultUiState {
 
     /** [verdict] is null for a scan without a scramble; [faces] empty if nothing was read. */
     data class Done(
-        val verdict: VerdictKind?,
+        val verdict: ShownVerdict?,
         val faces: List<NetFace>,
         val differences: List<DifferenceRow> = emptyList()
     ) : ResultUiState
 }
+
+data class ShownVerdict(val kind: VerdictKind, val observation: Observation)
 
 data class DifferenceRow(
     val number: Int,
@@ -36,14 +39,22 @@ fun <S : PuzzleState<F, M, V>, F : Enum<F>, M, V> StateView<S, F, V>.result(
 ): ResultUiState.Done {
     if (expected == null) {
         return when (decoded) {
-            is Decoded.Read -> ResultUiState.Done(null, net(decoded.state))
-            Decoded.Impossible -> ResultUiState.Done(VerdictKind.Impossible, emptyList())
+            is Decoded.Read if decoded.state.defects().isEmpty() ->
+                ResultUiState.Done(null, net(decoded.state))
+
+            else -> impossible()
         }
     }
     return when (val verdict = verdict(puzzle, decoded, expected)) {
-        is Verdict.Match -> ResultUiState.Done(VerdictKind.Match, net(verdict.scanned))
+        is Verdict.Match -> ResultUiState.Done(
+            ShownVerdict(VerdictKind.Match, Observation(R.string.verdict_match)),
+            net(verdict.scanned)
+        )
 
-        is Verdict.Warning -> ResultUiState.Done(VerdictKind.Warning, net(verdict.scanned))
+        is Verdict.Warning -> ResultUiState.Done(
+            ShownVerdict(VerdictKind.Warning, verdict.issues.observation()),
+            net(verdict.scanned)
+        )
 
         is Verdict.Mismatch -> {
             val marks = verdict.differences.withIndex().associate { (idx, cell) -> cell to idx + 1 }
@@ -55,9 +66,23 @@ fun <S : PuzzleState<F, M, V>, F : Enum<F>, M, V> StateView<S, F, V>.result(
                     look(expected[cell])
                 )
             }
-            ResultUiState.Done(VerdictKind.Mismatch, net(verdict.scanned, marks), rows)
+            val observation = if (verdict.issues.isEmpty()) {
+                Observation(R.string.verdict_mismatch)
+            } else {
+                verdict.issues.observation()
+            }
+            ResultUiState.Done(
+                ShownVerdict(VerdictKind.Mismatch, observation),
+                net(verdict.scanned, marks),
+                rows
+            )
         }
 
-        Verdict.Impossible -> ResultUiState.Done(VerdictKind.Impossible, emptyList())
+        Verdict.Impossible -> impossible()
     }
+}
+
+private fun StateView<*, *, *>.impossible(): ResultUiState.Done {
+    val observation = Observation(R.string.verdict_impossible, listOf(impossibleDetail))
+    return ResultUiState.Done(ShownVerdict(VerdictKind.Impossible, observation), emptyList())
 }
