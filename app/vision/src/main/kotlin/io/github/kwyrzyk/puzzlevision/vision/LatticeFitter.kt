@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.vision
 
+import io.github.kwyrzyk.puzzlevision.core.math.median
 import io.github.kwyrzyk.puzzlevision.core.scan.DetectedCell
 import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewDetection
@@ -136,9 +137,3 @@ private class Region(val outline: List<Point>) {
 private fun Point.offNode() = hypot(x - x.roundToInt(), y - y.roundToInt())
 
 private fun Point.node(dx: Int, dy: Int) = x.roundToInt() - dx to y.roundToInt() - dy
-
-private fun List<Double>.median(): Double {
-    val sorted = sorted()
-    val mid = size / 2
-    return if (size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
-}

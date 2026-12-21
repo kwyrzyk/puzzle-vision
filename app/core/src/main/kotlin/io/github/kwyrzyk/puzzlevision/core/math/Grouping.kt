@@ -69,9 +69,5 @@ fun distance(a: DoubleArray, b: DoubleArray) = sqrt(squared(a, b))
 private fun squared(a: DoubleArray, b: DoubleArray) =
     a.indices.sumOf { (a[it] - b[it]).let { d -> d * d } }
 
-/** As numpy: the mean of the two middle values for an even count. */
-private fun medians(points: List<DoubleArray>) = DoubleArray(points.first().size) { c ->
-    val sorted = points.map { it[c] }.sorted()
-    val mid = sorted.size / 2
-    if (sorted.size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
-}
+private fun medians(points: List<DoubleArray>) =
+    DoubleArray(points.first().size) { c -> points.map { it[c] }.median() }

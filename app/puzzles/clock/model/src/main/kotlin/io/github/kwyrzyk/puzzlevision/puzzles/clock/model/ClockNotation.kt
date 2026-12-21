@@ -17,7 +17,7 @@ object ClockNotation : Notation<ClockMove> {
         "L" to setOf(UL, DL),
         "ALL" to ClockPin.entries.toSet()
     )
-    private val LETTERS = PINS.entries.associate { (letters, pins) -> pins to letters }
+    internal val LETTERS = PINS.entries.associate { (letters, pins) -> pins to letters }
 
     override fun parseMove(token: String): ClockMove? {
         if (token == FLIP) return ClockMove.Flip

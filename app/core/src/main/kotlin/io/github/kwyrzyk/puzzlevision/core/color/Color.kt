@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.core.color
 
+import io.github.kwyrzyk.puzzlevision.core.math.median
 import io.github.kwyrzyk.puzzlevision.core.scan.ReadingMetric
 import io.github.kwyrzyk.puzzlevision.core.scan.ReadingTracker
 import kotlin.math.cos
@@ -76,13 +77,6 @@ fun <C : Color> List<C>.channelMedian(create: (List<Double>) -> C): C =
     create(first().channels.indices.map { idx -> map { it.channels[idx] }.median() })
 
 private fun square(x: Double) = x * x
-
-/** As numpy: the mean of the two middle values for an even count. */
-private fun List<Double>.median(): Double {
-    val sorted = sorted()
-    val mid = size / 2
-    return if (size % 2 == 1) sorted[mid] else (sorted[mid - 1] + sorted[mid]) / 2
-}
 
 class LightnessDistance<C : LightnessColor>(private val lightnessWeight: Double) :
     ReadingMetric<C> {

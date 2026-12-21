@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzles.clock.model
 
+import io.github.kwyrzyk.puzzlevision.core.math.median
 import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
 import io.github.kwyrzyk.puzzlevision.core.scan.CellTracker
 import io.github.kwyrzyk.puzzlevision.core.scan.DuplicateRule
@@ -88,5 +89,3 @@ internal class DialTracker(driftLimit: Double) :
 
 /** From [b] to [a], degrees in -180 until 180. */
 private fun difference(a: Double, b: Double) = (a - b + 180).mod(360.0) - 180
-
-private fun List<Double>.median(): Double = sorted().let { (it[(size - 1) / 2] + it[size / 2]) / 2 }
