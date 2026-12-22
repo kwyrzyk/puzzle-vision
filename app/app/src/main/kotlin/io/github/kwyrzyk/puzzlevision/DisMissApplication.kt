@@ -1,10 +1,15 @@
 package io.github.kwyrzyk.puzzlevision
 
 import android.app.Application
+import android.graphics.Bitmap
+import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
 import io.github.kwyrzyk.puzzlevision.core.store.PickedScrambles
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleBandPlaces
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
 import io.github.kwyrzyk.puzzlevision.data.store.PreferencesPickedScrambles
+import io.github.kwyrzyk.puzzlevision.data.store.PreferencesScrambleBandPlaces
 import io.github.kwyrzyk.puzzlevision.data.store.RoomScrambleRepository
+import io.github.kwyrzyk.puzzlevision.ocr.OnnxScrambleReader
 import io.github.kwyrzyk.puzzlevision.puzzle.PuzzleRegistry
 import org.opencv.android.OpenCVLoader
 
@@ -16,6 +21,11 @@ class DisMissApplication : Application() {
     val repository: ScrambleRepository by lazy { RoomScrambleRepository(this) }
 
     val picks: PickedScrambles by lazy { PreferencesPickedScrambles(this) }
+
+    val bandPlaces: ScrambleBandPlaces by lazy { PreferencesScrambleBandPlaces(this) }
+
+    /** Loads its networks on first use. */
+    val scrambleReader: ScrambleTextReader<Bitmap> by lazy { OnnxScrambleReader(this) }
 
     override fun onCreate() {
         super.onCreate()

@@ -45,7 +45,7 @@ data class ScrambleEditState(
     val namingSession: Boolean,
     /** Stored; the screen can leave. */
     val saved: Boolean,
-    /** New scramble: anything typed; edited one: a change of its text. */
+    /** The text is not the one the screen started with. */
     val leavingDiscards: Boolean,
     /** False until the sessions are read; the screen waits for it. */
     val loaded: Boolean = true
@@ -221,11 +221,7 @@ class ScrambleEditViewModel<M>(
             saveProblem = problem,
             namingSession = step == Step.Naming,
             saved = step == Step.Saved,
-            leavingDiscards = if (editedId == null) {
-                tiles.isNotEmpty()
-            } else {
-                draft.tokensText != initialTokens
-            }
+            leavingDiscards = draft.tokensText != initialTokens
         )
     }
 }

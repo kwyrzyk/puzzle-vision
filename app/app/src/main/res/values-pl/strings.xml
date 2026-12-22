@@ -10,6 +10,7 @@
     <string name="verdict_impossible">Stan niemożliwy</string>
     <string name="no_session">Bez sesji</string>
     <string name="more">Więcej</string>
+    <string name="new_scramble">Nowy scramble</string>
     <string name="new_scramble_title">Nowy scramble · %1$s</string>
     <string name="save_to">Zapisz do</string>
     <string name="new_session">Nowa sesja</string>
@@ -39,6 +40,14 @@
     <string name="scrambles_title">Scramble</string>
     <string name="no_scrambles">Brak zapisanych scrambli</string>
     <string name="add_scramble">Dodaj scramble</string>
+    <string name="source_camera">Aparat</string>
+    <string name="source_keyboard">Klawiatura</string>
+    <string name="band_hint">Ustaw scramble w pasie, przeciągnij dolną krawędź</string>
+    <string name="cd_take_photo">Zrób zdjęcie</string>
+    <string name="no_scramble_found">Nie znaleziono scrambla</string>
+    <string name="no_scramble_found_detail">Obejmij pasem cały scramble i zrób zdjęcie jeszcze raz.</string>
+    <string name="no_photo">Nie udało się zrobić zdjęcia</string>
+    <string name="no_photo_detail">Zrób zdjęcie jeszcze raz.</string>
     <string name="rename_session">Zmień nazwę sesji</string>
     <string name="delete">Usuń</string>
     <string name="delete_scramble">Usunąć scramble?</string>

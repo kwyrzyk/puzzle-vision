@@ -21,6 +21,7 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.store.firstPick
 import io.github.kwyrzyk.puzzlevision.core.store.scrambleChoice
+import io.github.kwyrzyk.puzzlevision.ui.capture.ScrambleCaptureRoute
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
@@ -53,6 +54,7 @@ fun AppNavigation() {
                 when (it) {
                     is Screen.Scan -> Screen.Scan(id.value)
                     is Screen.Scrambles -> Screen.Scrambles(id.value)
+                    is Screen.ScrambleCapture -> Screen.ScrambleCapture(id.value)
                     else -> it
                 }
             }
@@ -108,12 +110,22 @@ fun AppNavigation() {
                     repository = app.repository,
                     openedSession = key.session,
                     onBack = { backStack.removeLastOrNull() },
-                    onAdd = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
+                    onAdd = { backStack.add(Screen.ScrambleCapture(key.puzzle)) },
                     onEdit = { backStack.add(Screen.ScrambleEdit(key.puzzle, it.text, it.id)) },
                     onPick = {
                         pick(it.id)
                         backStack.removeLastOrNull()
                     }
+                )
+            }
+            entry<Screen.ScrambleCapture> { key ->
+                ScrambleCaptureRoute(
+                    puzzles = puzzleChoice,
+                    reader = app.scrambleReader,
+                    places = app.bandPlaces,
+                    onBack = { backStack.removeLastOrNull() },
+                    onKeyboard = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
+                    onRead = { backStack.add(Screen.ScrambleEdit(key.puzzle, it)) }
                 )
             }
             entry<Screen.ScrambleEdit> { key ->
@@ -122,7 +134,13 @@ fun AppNavigation() {
                     repository = app.repository,
                     initialText = key.initialText,
                     editedId = key.scrambleId,
-                    onLeave = { backStack.removeLastOrNull() }
+                    // Without saving: back to the camera for another photo.
+                    onLeave = { backStack.removeLastOrNull() },
+                    onSaved = {
+                        backStack.removeAll {
+                            it is Screen.ScrambleEdit || it is Screen.ScrambleCapture
+                        }
+                    }
                 )
             }
         }

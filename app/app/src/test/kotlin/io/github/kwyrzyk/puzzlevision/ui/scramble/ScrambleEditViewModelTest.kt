@@ -9,9 +9,11 @@ import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockOcrHints
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3OcrHints
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -33,6 +35,7 @@ private val cube =
         Cube3x3,
         Cube3x3EditRules(1..30),
         Cube3x3Display,
+        Cube3x3OcrHints,
         R.string.puzzle_name_3x3,
         R.drawable.ic_puzzle_3x3
     )
@@ -41,6 +44,7 @@ private val clock =
         Clock,
         ClockEditRules(),
         ClockDisplay,
+        ClockOcrHints,
         R.string.puzzle_name_clock,
         R.drawable.ic_puzzle_clock
     )
@@ -235,6 +239,14 @@ class ScrambleEditViewModelTest {
     }
 
     @Test
+    fun `leaving a scramble read from a photo discards only a change`() {
+        val editor = cubeEditor("R U")
+        assertFalse(editor.state.value.leavingDiscards)
+        editor.pressKey(Key.Typed("F"))
+        assertTrue(editor.state.value.leavingDiscards)
+    }
+
+    @Test
     fun `leaving an edited scramble discards only a change`() = runTest {
         val saved = repository.add(cube.id, "R U", SaveTarget.NoSession)
         val editor =
@@ -251,6 +263,7 @@ class ScrambleEditViewModelTest {
             Cube3x3,
             Cube3x3EditRules(2..3),
             Cube3x3Display,
+            Cube3x3OcrHints,
             R.string.puzzle_name_3x3,
             R.drawable.ic_puzzle_3x3
         )

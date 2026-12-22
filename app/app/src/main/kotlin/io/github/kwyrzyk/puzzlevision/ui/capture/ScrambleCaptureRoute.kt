@@ -1,0 +1,79 @@
+package io.github.kwyrzyk.puzzlevision.ui.capture
+
+import android.graphics.Bitmap
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextDetector
+import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
+import io.github.kwyrzyk.puzzlevision.core.store.ScrambleBandPlaces
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
+import java.util.concurrent.Executors
+
+/** [ScrambleCaptureScreen] with its view model and the camera; [onRead] with the scramble. */
+@Composable
+fun ScrambleCaptureRoute(
+    puzzles: PuzzleChoice,
+    reader: ScrambleTextReader<Bitmap>,
+    places: ScrambleBandPlaces,
+    onBack: () -> Unit,
+    onKeyboard: () -> Unit,
+    onRead: (String) -> Unit
+) {
+    val puzzle = puzzles.picked
+    val viewModel = viewModel {
+        ScrambleCaptureViewModel(puzzle.id, ScrambleTextDetector(reader, puzzle.ocrHints), places)
+    }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val camera = remember { PhotoCamera(context) }
+    val executor = remember { Executors.newSingleThreadExecutor() }
+    DisposableEffect(Unit) { onDispose(executor::shutdown) }
+
+    val step = state.step
+    LaunchedEffect(step) {
+        if (step is CaptureStep.Read) {
+            viewModel.restart()
+            onRead(step.scramble)
+        }
+    }
+    val back = { if (step is CaptureStep.Reading) viewModel.restart() else onBack() }
+    BackHandler(onBack = back)
+
+    val takePhoto = {
+        if (viewModel.startPhoto()) {
+            val band = state.band
+            camera.takePhoto(
+                executor,
+                onPhoto = {
+                    val photo = it.cut(band)
+                    context.mainExecutor.execute { viewModel.read(photo) }
+                },
+                onFailure = viewModel::failPhoto
+            )
+        }
+    }
+    ScrambleCaptureScreen(
+        state = state,
+        puzzles = puzzles,
+        events = ScrambleCaptureEvents(
+            onBack = back,
+            onKeyboard = onKeyboard,
+            onMoveBand = viewModel::moveBand,
+            onResizeBand = viewModel::resizeBand,
+            onFocus = camera::focus,
+            onShutter = takePhoto,
+            onDismissProblem = viewModel::restart
+        )
+    ) {
+        PhotoPreview(camera, Modifier.fillMaxSize())
+    }
+}

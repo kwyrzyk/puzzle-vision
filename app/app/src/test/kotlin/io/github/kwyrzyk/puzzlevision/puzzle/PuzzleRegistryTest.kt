@@ -5,6 +5,7 @@ import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3OcrHints
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -35,6 +36,7 @@ class PuzzleRegistryTest {
                 Cube3x3,
                 Cube3x3EditRules(),
                 Cube3x3Display,
+                Cube3x3OcrHints,
                 R.string.puzzle_name_3x3,
                 R.drawable.ic_puzzle_3x3
             )

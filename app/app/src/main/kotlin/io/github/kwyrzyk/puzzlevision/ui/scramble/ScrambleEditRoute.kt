@@ -20,7 +20,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.LoadingScreen
 
-/** [ScrambleEditScreen] with its view model; [onLeave] after saving or discarding. */
+/** [ScrambleEditScreen] with its view model; [onLeave] without saving. */
 @Composable
 fun <M> ScrambleEditRoute(
     puzzle: RegisteredPuzzle<M>,
@@ -28,7 +28,8 @@ fun <M> ScrambleEditRoute(
     initialText: String,
     /** A saved scramble with [initialText], or null for a new one. */
     editedId: Long?,
-    onLeave: () -> Unit
+    onLeave: () -> Unit,
+    onSaved: () -> Unit
 ) {
     val viewModel = viewModel {
         ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText, editedId)
@@ -39,7 +40,7 @@ fun <M> ScrambleEditRoute(
     val back = { if (state.leavingDiscards) confirmingDiscard = true else onLeave() }
     val editing = editedId != null
 
-    LaunchedEffect(state.saved) { if (state.saved) onLeave() }
+    LaunchedEffect(state.saved) { if (state.saved) onSaved() }
     BackHandler(onBack = back)
 
     ScrambleEditScreen(

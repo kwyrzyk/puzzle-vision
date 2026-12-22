@@ -3,6 +3,7 @@ package io.github.kwyrzyk.puzzlevision.puzzle
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import io.github.kwyrzyk.puzzlevision.R
+import io.github.kwyrzyk.puzzlevision.core.ocr.OcrHints
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDefinition
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleDisplay
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
@@ -12,12 +13,14 @@ import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDecoder
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockOcrHints
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockScan
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.vision.ClockVision
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Decoder
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3EditRules
+import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3OcrHints
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Scan
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.vision.Cube3x3Vision
 import io.github.kwyrzyk.puzzlevision.vision.PuzzleVision
@@ -38,6 +41,7 @@ class RegisteredPuzzle<M>(
     val definition: PuzzleDefinition<*, *, M, *>,
     val editRules: MoveEditRules<M>,
     val display: PuzzleDisplay,
+    val ocrHints: OcrHints,
     /** Shown to the user, e.g. "Clock"; the id stays internal. */
     @StringRes val name: Int,
     @DrawableRes val icon: Int,
@@ -64,6 +68,7 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Cube3x3,
                     Cube3x3EditRules(),
                     Cube3x3Display,
+                    Cube3x3OcrHints,
                     R.string.puzzle_name_3x3,
                     R.drawable.ic_puzzle_3x3,
                     ScanSetup(
@@ -77,6 +82,7 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Clock,
                     ClockEditRules(),
                     ClockDisplay,
+                    ClockOcrHints,
                     R.string.puzzle_name_clock,
                     R.drawable.ic_puzzle_clock,
                     ScanSetup(

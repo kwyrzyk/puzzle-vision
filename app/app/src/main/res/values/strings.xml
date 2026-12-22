@@ -20,6 +20,7 @@
     <string name="verdict_impossible">Impossible state</string>
     <string name="no_session">No session</string>
     <string name="more">More</string>
+    <string name="new_scramble">New scramble</string>
     <string name="new_scramble_title">New scramble · %1$s</string>
     <string name="save_to">Save to</string>
     <string name="new_session">New session</string>
@@ -43,6 +44,14 @@
     <string name="scrambles_title">Scrambles</string>
     <string name="no_scrambles">No saved scrambles</string>
     <string name="add_scramble">Add scramble</string>
+    <string name="source_camera">Camera</string>
+    <string name="source_keyboard">Keyboard</string>
+    <string name="band_hint">Place the scramble in the band, drag its bottom edge to fit</string>
+    <string name="cd_take_photo">Take a photo</string>
+    <string name="no_scramble_found">No scramble found</string>
+    <string name="no_scramble_found_detail">Fit the whole scramble in the band and take the photo again.</string>
+    <string name="no_photo">The photo failed</string>
+    <string name="no_photo_detail">Take the photo again.</string>
     <string name="rename_session">Rename session</string>
     <string name="delete">Delete</string>
     <string name="delete_scramble">Delete the scramble?</string>
