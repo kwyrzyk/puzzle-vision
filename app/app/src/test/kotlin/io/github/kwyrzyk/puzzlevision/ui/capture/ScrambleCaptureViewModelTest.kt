@@ -122,6 +122,16 @@ class ScrambleCaptureViewModelTest {
     }
 
     @Test
+    fun aPictureOfTheGalleryIsSearchedWhole() = runTest {
+        val viewModel = viewModel()
+        viewModel.startPhoto(picked = true)
+        viewModel.read("A|A")
+        val step = viewModel.state.first { it.step !is CaptureStep.Reading }.step
+        assertEquals(2, (step as CaptureStep.Found).scrambles.size)
+        assertTrue(places.saved.isEmpty())
+    }
+
+    @Test
     fun aViewWithoutScramblesIsAProblem() = runTest {
         val viewModel = viewModel().apply { pickMode(many = true) }
         assertEquals(CaptureStep.NoScramble(whole = true), stepAfter("   ", viewModel))

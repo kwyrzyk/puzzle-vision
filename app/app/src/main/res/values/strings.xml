@@ -45,6 +45,7 @@
     <string name="no_scrambles">No saved scrambles</string>
     <string name="add_scramble">Add scramble</string>
     <string name="source_camera">Camera</string>
+    <string name="source_gallery">Gallery</string>
     <string name="source_keyboard">Keyboard</string>
     <string name="band_hint">Place the scramble in the band, drag its bottom edge to fit</string>
     <string name="mode_one">One</string>

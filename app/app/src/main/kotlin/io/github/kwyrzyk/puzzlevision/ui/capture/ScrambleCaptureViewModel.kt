@@ -50,6 +50,9 @@ class ScrambleCaptureViewModel<P>(
 
     private var reading: Job? = null
 
+    /** The photo being taken is searched whole. */
+    private var whole = false
+
     init {
         // While the user aims.
         viewModelScope.launch { detector.prepare() }
@@ -63,24 +66,25 @@ class ScrambleCaptureViewModel<P>(
     /** [many]: scrambles on the whole view, else one in the band. */
     fun pickMode(many: Boolean) = mutableState.update { it.copy(many = many) }
 
-    /** False if a photo is being taken or read already. */
-    fun startPhoto(): Boolean {
+    /** False if a photo is being taken or read already; [picked]: from the gallery, read whole. */
+    fun startPhoto(picked: Boolean = false): Boolean {
         if (state.value.step != CaptureStep.Aiming) return false
-        if (!state.value.many) places[puzzle] = state.value.band.place
+        whole = picked || state.value.many
+        if (!whole) places[puzzle] = state.value.band.place
         show(CaptureStep.Taking)
         return true
     }
 
     fun failPhoto() = show(CaptureStep.NoPhoto)
 
-    /** [photo] of the band or, when [ScrambleCaptureState.many], of the view; ignored after [restart]. */
+    /** [photo] of the band or of the whole view or picture; ignored after [restart]. */
     fun read(photo: P) {
         if (state.value.step != CaptureStep.Taking) return
-        val many = state.value.many
+        val whole = whole
         show(CaptureStep.Reading(photo))
         reading = viewModelScope.launch {
             show(
-                if (many) choice(photo, detector.detect(photo)) else one(detector.detectOne(photo))
+                if (whole) choice(photo, detector.detect(photo)) else one(detector.detectOne(photo))
             )
         }
     }

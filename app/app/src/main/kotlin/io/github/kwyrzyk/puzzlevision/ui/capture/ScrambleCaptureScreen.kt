@@ -61,6 +61,7 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 class ScrambleCaptureEvents(
     val onBack: () -> Unit,
     val onKeyboard: () -> Unit,
+    val onGallery: () -> Unit,
     /** By a share of the preview height. */
     val onMoveBand: (Float) -> Unit,
     val onResizeBand: (Float) -> Unit,
@@ -90,7 +91,7 @@ fun ScrambleCaptureScreen(
     ) {
         HeaderTopBar(stringResource(R.string.new_scramble), events.onBack, onInfoClick = {})
         PuzzleMenu(puzzles, Modifier.fillMaxWidth())
-        SourceTabs(events.onKeyboard)
+        SourceTabs(events)
         val area = Modifier
             .fillMaxWidth()
             .weight(1f)
@@ -137,10 +138,11 @@ private fun Problem(@StringRes title: Int, @StringRes detail: Int, onDismiss: ()
 
 /** Ways to add a scramble; this screen is the camera. */
 @Composable
-private fun SourceTabs(onKeyboard: () -> Unit) {
+private fun SourceTabs(events: ScrambleCaptureEvents) {
     Row(Modifier.fillMaxWidth().border(1.dp, Palette.Line)) {
         SourceTab(R.string.source_camera, picked = true, Modifier.weight(1f)) {}
-        SourceTab(R.string.source_keyboard, picked = false, Modifier.weight(1f), onKeyboard)
+        SourceTab(R.string.source_gallery, picked = false, Modifier.weight(1f), events.onGallery)
+        SourceTab(R.string.source_keyboard, picked = false, Modifier.weight(1f), events.onKeyboard)
     }
 }
 
@@ -330,7 +332,7 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
 private val Dimmed = Palette.Background.copy(alpha = 0.62f)
 private val HintRoom = 28.dp
 
-private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {})
+private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360, heightDp = 760)
 @Composable

@@ -2,12 +2,16 @@ package io.github.kwyrzyk.puzzlevision.ui.capture
 
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +22,9 @@ import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleBandPlaces
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import java.util.concurrent.Executors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** [ScrambleCaptureScreen] with its view model and the camera; [onRead] with the scramble. */
 @Composable
@@ -75,12 +82,29 @@ fun ScrambleCaptureRoute(
             )
         }
     }
+    val scope = rememberCoroutineScope()
+    val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+        if (uri == null) {
+            viewModel.restart()
+        } else {
+            scope.launch {
+                val photo = runCatching { withContext(Dispatchers.IO) { context.loadPhoto(uri) } }
+                photo.fold(viewModel::read) { viewModel.failPhoto() }
+            }
+        }
+    }
+    val pickPhoto = {
+        if (viewModel.startPhoto(picked = true)) {
+            gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+        }
+    }
     ScrambleCaptureScreen(
         state = state,
         puzzles = puzzles,
         events = ScrambleCaptureEvents(
             onBack = back,
             onKeyboard = onKeyboard,
+            onGallery = pickPhoto,
             onMoveBand = viewModel::moveBand,
             onResizeBand = viewModel::resizeBand,
             onFocus = camera::focus,

@@ -41,6 +41,7 @@
     <string name="no_scrambles">Brak zapisanych scrambli</string>
     <string name="add_scramble">Dodaj scramble</string>
     <string name="source_camera">Aparat</string>
+    <string name="source_gallery">Galeria</string>
     <string name="source_keyboard">Klawiatura</string>
     <string name="band_hint">Ustaw scramble w pasie, przeciągnij dolną krawędź</string>
     <string name="mode_one">Jeden</string>
