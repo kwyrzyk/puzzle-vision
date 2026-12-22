@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("puzzlevision.android-app")
     id("puzzlevision.serialization")
+}
+
+// Release signing, kept out of git: storeFile, storePassword, keyAlias, keyPassword.
+val keystoreFile = rootProject.file("keystore.properties")
+val keystore = Properties().apply {
+    if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
 }
 
 android {
@@ -10,8 +18,17 @@ android {
         applicationId = "io.github.kwyrzyk.puzzlevision"
         versionCode = 1
         versionName = "0.1.0"
-        // OpenCV ships 4 ABIs; phones are arm64, the emulator x86_64. To decide before release.
-        ndk.abiFilters += listOf("arm64-v8a", "x86_64")
+    }
+
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            create("release") {
+                storeFile = file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
     }
 
     // BuildConfig.DEBUG keeps the time log out of release.
@@ -27,8 +44,17 @@ android {
         generateLocaleConfig = true
     }
 
+    // OpenCV and ONNX Runtime ship 4 ABIs; the phones are arm64, the emulator x86_64.
     buildTypes {
+        debug {
+            ndk.abiFilters += listOf("arm64-v8a", "x86_64")
+        }
         release {
+            // Phones only, no ChromeOS.
+            //noinspection ChromeOsAbiSupport
+            ndk.abiFilters += "arm64-v8a"
+            signingConfig = signingConfigs.findByName("release")
+            proguardFiles("proguard-rules.pro")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

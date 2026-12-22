@@ -29,4 +29,28 @@ jobs:
           distribution: temurin
           java-version: 25 # gradle-daemon-jvm.properties
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew ktlintCheck lint test assembleDebug
+      # Release only: the debug build differs by its x86_64 libraries for the emulator.
+      - name: Release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No release key: the APK is unsigned."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+      - run: ./gradlew ktlintCheck lintRelease test assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dismiss-release
+          path: app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

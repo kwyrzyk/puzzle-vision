@@ -17,3 +17,7 @@ local.properties
 
 # IDE
 .idea/
+
+# Release signing
+keystore.properties
+*.jks
