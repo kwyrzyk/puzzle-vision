@@ -2,6 +2,7 @@ package io.github.kwyrzyk.puzzlevision.vision
 
 import io.github.kwyrzyk.puzzlevision.core.math.median
 import io.github.kwyrzyk.puzzlevision.core.scan.DetectedCell
+import io.github.kwyrzyk.puzzlevision.core.scan.Measure
 import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewDetection
 import io.github.kwyrzyk.puzzlevision.core.scan.ViewTemplate
@@ -43,19 +44,50 @@ class LatticeFitter(
     override fun detect(image: Mat, template: ViewTemplate): ViewDetection {
         val size = sqrt(template.cellCount.toDouble()).roundToInt()
         require(template.centers == ViewTemplate.grid(size).centers) { "not a grid template" }
-        val found = regions.segment(image).map(::Region)
-        val nodes = lattice(found, size)
+        val segmented = regions.segmentMeasured(image)
+        val found = segmented.regions.map(::Region)
+        val best = lattice(found, size)
+        val nodes = best?.nodes?.takeIf { it.size == size * size }
         val cells = (0 until template.cellCount).map { idx ->
             nodes?.get(idx % size to idx / size)?.let { DetectedCell(it.outline, it.boxCenter) }
         }
-        return ViewDetection(template, cells, found.map { it.boxCenter })
+        return ViewDetection(template, cells, found.map { it.boxCenter }) {
+            segmented.measures + Measure("cells", (best?.nodes?.size ?: 0).toDouble()) +
+                best?.measures().orEmpty()
+        }
     }
 
-    /** Regions at the nodes (column, row) of the best lattice, or null if a node is empty. */
-    private fun lattice(found: List<Region>, size: Int): Map<Pair<Int, Int>, Region>? {
+    private inner class Lattice(
+        /** Regions at the nodes (column, row). */
+        val nodes: Map<Pair<Int, Int>, Region>,
+        val anchor: Region,
+        /** In pitches from the anchor. */
+        val coords: Map<Region, Point>,
+        val pitch: Double,
+        val angle: Double
+    ) {
+        fun measures(): List<Measure> {
+            val areas = nodes.values.map { it.area / anchor.area }
+            return listOf(
+                Measure("size_ratio", areas.maxOf { maxOf(it, 1 / it) }, sizeRatio),
+                Measure(
+                    "tolerance",
+                    nodes.values.maxOf {
+                        coords.getValue(it).offNode()
+                    },
+                    tolerance
+                ),
+                Measure("pitch_px", pitch),
+                Measure("angle_deg", Math.toDegrees(angle))
+            )
+        }
+    }
+
+    /** The lattice with the most regions at its nodes, then the largest; null if none. */
+    private fun lattice(found: List<Region>, size: Int): Lattice? {
         val need = size * size
         if (found.size < need) return null
-        var best: Map<Pair<Int, Int>, Region>? = null
+        var best: Lattice? = null
         var bestScore = 0 to 0.0
         for (anchor in found) {
             val similar = found.filter { abs(ln(it.area / anchor.area)) < ln(sizeRatio) }
@@ -89,12 +121,12 @@ class LatticeFitter(
                     val score = nodes.size to nodes.values.sumOf { it.area }
                     if (compareValuesBy(score, bestScore, { it.first }, { it.second }) > 0) {
                         bestScore = score
-                        best = nodes
+                        best = Lattice(nodes, anchor, coords, pitch, angle)
                     }
                 }
             }
         }
-        return best?.takeIf { it.size == need }
+        return best
     }
 }
 

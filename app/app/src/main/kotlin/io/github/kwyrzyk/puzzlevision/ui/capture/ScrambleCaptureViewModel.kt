@@ -2,6 +2,7 @@ package io.github.kwyrzyk.puzzlevision.ui.capture
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.core.ocr.FoundScramble
 import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextDetector
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
@@ -83,9 +84,20 @@ class ScrambleCaptureViewModel<P>(
         val whole = whole
         show(CaptureStep.Reading(photo))
         reading = viewModelScope.launch {
-            show(
-                if (whole) choice(photo, detector.detect(photo)) else one(detector.detectOne(photo))
-            )
+            val start = System.nanoTime() / 1_000_000
+            val found = if (whole) {
+                detector.detect(
+                    photo
+                )
+            } else {
+                listOfNotNull(detector.detectOne(photo))
+            }
+            DebugLog.d("ocr") {
+                "${System.nanoTime() / 1_000_000 - start} ms, whole: $whole, found: ${found.map {
+                    it.moves.joinToString(" ")
+                }}"
+            }
+            show(if (whole) choice(photo, found) else one(found.firstOrNull()))
         }
     }
 

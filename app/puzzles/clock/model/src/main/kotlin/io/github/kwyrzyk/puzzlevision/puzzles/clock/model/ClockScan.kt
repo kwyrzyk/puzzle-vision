@@ -5,6 +5,7 @@ import io.github.kwyrzyk.puzzlevision.core.puzzle.Cell
 import io.github.kwyrzyk.puzzlevision.core.scan.CellTracker
 import io.github.kwyrzyk.puzzlevision.core.scan.DuplicateRule
 import io.github.kwyrzyk.puzzlevision.core.scan.GapTracker
+import io.github.kwyrzyk.puzzlevision.core.scan.Measure
 import io.github.kwyrzyk.puzzlevision.core.scan.PuzzleScan
 import io.github.kwyrzyk.puzzlevision.core.scan.ReadingMetric
 import io.github.kwyrzyk.puzzlevision.core.scan.ReadingTracker
@@ -66,9 +67,23 @@ internal object SameHours : DuplicateRule<DialReading> {
         view: List<DialReading>,
         earlier: List<DialReading>,
         template: ViewTemplate
-    ) = template.turns.withIndex().any { (quarters, turn) ->
-        view.indices.all {
-            view[it].hour.value == (earlier[turn[it]].hour.value + quarters * QUARTER).mod(HOURS)
+    ) = differing(view, earlier, template) == 0
+
+    override fun measure(
+        view: List<DialReading>,
+        earlier: List<DialReading>,
+        template: ViewTemplate
+    ) = Measure("same_hours", differing(view, earlier, template).toDouble())
+
+    /** Of the closest turn: the dials with another hour. */
+    private fun differing(
+        view: List<DialReading>,
+        earlier: List<DialReading>,
+        template: ViewTemplate
+    ) = template.turns.withIndex().minOf { (quarters, turn) ->
+        view.indices.count {
+            view[it].hour.value !=
+                (earlier[turn[it]].hour.value + quarters * QUARTER).mod(HOURS)
         }
     }
 }

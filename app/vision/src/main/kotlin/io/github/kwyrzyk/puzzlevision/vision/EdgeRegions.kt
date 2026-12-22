@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.vision
 
+import io.github.kwyrzyk.puzzlevision.core.scan.Measure
 import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import kotlin.math.PI
 import kotlin.math.min
@@ -42,7 +43,10 @@ class EdgeRegions(
     private val limits: ShapeLimits,
     private val convex: Boolean = false
 ) : RegionSegmenter {
-    override fun segment(image: Mat): List<List<Point>> {
+    override fun segment(image: Mat) = segmentMeasured(image).regions
+
+    /** Counts of the outlines left after each filter and of those each feature of K rejects. */
+    override fun segmentMeasured(image: Mat): Segmented {
         val regions = Mat()
         Imgproc.cvtColor(image, regions, Imgproc.COLOR_RGB2GRAY)
         Imgproc.GaussianBlur(
@@ -69,11 +73,24 @@ class EdgeRegions(
 
         val side = min(image.width(), image.height()).toDouble()
         val areas = params.minArea * side * side..params.maxArea * side * side
-        val found = contours
-            .filter { it.offBorder(image) && Imgproc.contourArea(it) in areas && it.hasCellShape() }
+        val inside = contours.filter { it.offBorder(image) }
+        val sized = inside.filter { Imgproc.contourArea(it) in areas }
+        val failures = sized.map { it.shapeFailures() }
+        val found = sized.filterIndexed { idx, _ -> failures[idx].isEmpty() }
             .map { contour -> contour.toList().map { Point(it.x, it.y) } }
         contours.forEach(Mat::release)
-        return found
+        val outlines = contours.size
+        return Segmented(found) {
+            val counts = listOf(
+                Measure("outlines", outlines.toDouble()),
+                Measure("off_border", inside.size.toDouble()),
+                Measure("area", sized.size.toDouble())
+            )
+            val rejected = SHAPE_FEATURES.map { feature ->
+                Measure("rejected_$feature", failures.count { feature in it }.toDouble())
+            }
+            counts + rejected + Measure("shape", found.size.toDouble())
+        }
     }
 
     private fun MatOfPoint.hull(): MatOfPoint {
@@ -93,8 +110,8 @@ class EdgeRegions(
             box.y + box.height <= image.height() - BORDER
     }
 
-    /** Moments M1, M2, M3, M7 and compactness of Kasprzak 2006. */
-    private fun MatOfPoint.hasCellShape(): Boolean {
+    /** Features of K out of their limits: moments M1, M2, M3, M7 and compactness, Kasprzak 2006. */
+    private fun MatOfPoint.shapeFailures(): List<String> {
         val m = Imgproc.moments(this)
         val m00 = m.m00.takeIf { it != 0.0 } ?: 1e-9
         // Pixel steps of a slanted edge lengthen the outline; the simplified one has none.
@@ -109,11 +126,18 @@ class EdgeRegions(
         val m3 = ((m.mu30 - 3 * m.mu12).pow(2) + (3 * m.mu21 - m.mu03).pow(2)) / m00.pow(5)
         val m7 = (m.mu20 * m.mu02 - m.mu11.pow(2)) / m00.pow(4)
         val gamma = perimeter / (2 * sqrt(PI * m00)) - 1
-        return m1 <= limits.m1 && m2 <= limits.m2 && m3 <= limits.m3 && m7 >= limits.m7 &&
-            gamma <= limits.gamma
+        return listOfNotNull(
+            "M1".takeIf { m1 > limits.m1 },
+            "M2".takeIf { m2 > limits.m2 },
+            "M3".takeIf { m3 > limits.m3 },
+            "M7".takeIf { m7 < limits.m7 },
+            "gamma".takeIf { gamma > limits.gamma }
+        )
     }
 
     private companion object {
+        val SHAPE_FEATURES = listOf("M1", "M2", "M3", "M7", "gamma")
+
         /** px; regions closer to the border may be cut. */
         const val BORDER = 3
 

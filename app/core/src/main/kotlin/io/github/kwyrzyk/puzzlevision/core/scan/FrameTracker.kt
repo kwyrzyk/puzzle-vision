@@ -8,8 +8,12 @@ class ViewDetection(
     /** By template cell; null if not found. */
     val cells: List<DetectedCell?>,
     /** Centers of all regions that may be cells, also those off the template; for feedback. */
-    val regions: List<Point> = emptyList()
+    val regions: List<Point> = emptyList(),
+    /** What the detection was judged by; computed only if read, as by the time log. */
+    measure: () -> List<Measure> = { emptyList() }
 ) {
+    val measures by lazy(measure)
+
     init {
         require(cells.size == template.cellCount) { "an entry for each template cell" }
     }
@@ -51,7 +55,14 @@ abstract class FrameTracker<R, T> {
 
     fun clear() = window.clear()
 
-    abstract fun isStable(): Boolean
+    /** What the hold is judged by on the last frame, null while there is nothing to judge. */
+    abstract fun measure(): Measure?
+
+    /** Whether [measure], of the last frame, keeps the hold: within its limit. */
+    fun isStable(measure: Measure?) =
+        measure == null || measure.value <= checkNotNull(measure.limit)
+
+    fun isStable() = isStable(measure())
 
     /** Value of the hold. */
     abstract fun result(): T
@@ -59,9 +70,10 @@ abstract class FrameTracker<R, T> {
 
 /** Stable while incomplete frames last at most [maxGapMs] after the last complete one. */
 class GapTracker<R>(private val maxGapMs: Long) : FrameTracker<R, Unit>() {
-    override fun isStable(): Boolean {
-        val lastComplete = frames.lastOrNull { it.view.isComplete } ?: return true
-        return frames.last().timeMs - lastComplete.timeMs <= maxGapMs
+    override fun measure(): Measure? {
+        val lastComplete = frames.lastOrNull { it.view.isComplete } ?: return null
+        val gap = (frames.last().timeMs - lastComplete.timeMs).toDouble()
+        return Measure("max_gap_ms", gap, maxGapMs.toDouble())
     }
 
     override fun result() = Unit
@@ -72,14 +84,15 @@ class GapTracker<R>(private val maxGapMs: Long) : FrameTracker<R, Unit>() {
  * between frames would let a slow motion add up.
  */
 class CellTracker<R>(private val motionLimit: Double) : FrameTracker<R, List<Point>>() {
-    override fun isStable(): Boolean {
-        if (!frames.last().view.isComplete) return true
+    override fun measure(): Measure? {
+        if (!frames.last().view.isComplete) return null
         val views = completeViews
-        if (views.size < 2) return true
+        if (views.size < 2) return null
         val start = views.first().centers
         val current = views.last().centers
         val pitch = views.last().template.pitch(current)
-        return current.zip(start) { a, b -> a distanceTo b }.max() / pitch <= motionLimit
+        val shift = current.zip(start) { a, b -> a distanceTo b }.max() / pitch
+        return Measure("motion", shift, motionLimit)
     }
 
     /** Centers on the last complete frame. */
@@ -94,12 +107,12 @@ abstract class ReadingTracker<R>(
     /** One value from the readings of a cell in the window, e.g. their median. */
     protected abstract fun combine(values: List<R>): R
 
-    override fun isStable(): Boolean {
-        if (!frames.last().view.isComplete) return true
+    override fun measure(): Measure? {
+        if (!frames.last().view.isComplete) return null
         val views = completeViews.map { it.readings.requireNoNulls() }
-        if (views.size < 2) return true
+        if (views.size < 2) return null
         val reference = combined(views.dropLast(1))
-        return views.last().zip(reference, metric::distance).max() <= driftLimit
+        return Measure("drift", views.last().zip(reference, metric::distance).max(), driftLimit)
     }
 
     override fun result() = combined(completeViews.map { it.readings.requireNoNulls() })

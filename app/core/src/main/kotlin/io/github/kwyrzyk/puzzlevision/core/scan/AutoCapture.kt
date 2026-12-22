@@ -39,10 +39,15 @@ class AutoCapture<R>(private val scan: PuzzleScan<*, R>) {
     private var first: FrameReading<R>? = null
     private var last: FrameReading<R>? = null
 
+    /** What the last frame was judged by, besides its detection; for the time log. */
+    var measures: List<Measure> = emptyList()
+        private set
+
     /** Readings of the captured views, in the order of the plan. */
     val captures: List<List<R>> get() = captured
 
     fun onFrame(frame: FrameReading<R>): CaptureState {
+        measures = emptyList()
         if (captured.size == scan.plan.views.size) return CaptureState.Complete
         val previous = last
         if (previous == null) {
@@ -55,7 +60,10 @@ class AutoCapture<R>(private val scan: PuzzleScan<*, R>) {
                 add(frame)
             } else {
                 add(aligned)
-                if (trackers.any { !it.isStable() }) {
+                // Once per frame: the drift takes medians over the window.
+                val measured = trackers.map { it.measure() }
+                measures = measured.filterNotNull()
+                if (trackers.zip(measured, FrameTracker<R, *>::isStable).any { !it }) {
                     clear()
                     if (!frame.view.isComplete) return CaptureState.Searching
                     add(frame)
@@ -63,6 +71,7 @@ class AutoCapture<R>(private val scan: PuzzleScan<*, R>) {
             }
         }
         val held = checkNotNull(last).timeMs - checkNotNull(first).timeMs
+        measures += Measure("hold_ms", held.toDouble(), scan.holdMs.toDouble())
         val done = frame.view.isComplete && held >= scan.holdMs
         return if (done) capture(frame.view.template) else holding()
     }
@@ -76,6 +85,9 @@ class AutoCapture<R>(private val scan: PuzzleScan<*, R>) {
     private fun capture(template: ViewTemplate): CaptureState {
         val view = readings.result()
         clear()
+        captured.mapNotNull { scan.duplicateRule.measure(view, it, template) }
+            .minByOrNull { it.value }
+            ?.let { measures += it }
         val earlier = captured.indexOfFirst { scan.duplicateRule.isDuplicate(view, it, template) }
         if (earlier >= 0) return CaptureState.Duplicate(earlier)
         captured += view
@@ -116,6 +128,10 @@ private fun <R> FrameReading<R>.alignedTo(previous: FrameReading<R>): FrameReadi
     }
     if (order.toSet().size != order.size) return null
     val detection =
-        ViewDetection(view.template, order.map(view.detection.cells::get), view.detection.regions)
+        ViewDetection(
+            view.template,
+            order.map(view.detection.cells::get),
+            view.detection.regions
+        ) { view.detection.measures }
     return FrameReading(timeMs, ViewReading(detection, order.map(view.readings::get)))
 }

@@ -5,12 +5,14 @@ import androidx.camera.core.ImageProxy
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.core.scan.AutoCapture
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameLimit
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameReading
 import io.github.kwyrzyk.puzzlevision.puzzle.CheckedScan
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
+import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictKind
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultUiState
 import io.github.kwyrzyk.puzzlevision.vision.SquareCut
 import io.github.kwyrzyk.puzzlevision.vision.ViewScanner
@@ -63,6 +65,9 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     /** Held until the next capture: the duplicate is held again right after. */
     private var duplicate = false
 
+    /** ms of the first frame of the scan, for the time log. */
+    private var scanStart: Long? = null
+
     /** ms; the face just captured is still in view while the puzzle turns. */
     private var capturedAt: Long? = null
 
@@ -99,6 +104,7 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         mutableResult.value = null
         executor.execute {
             autoCapture.reset()
+            scanStart = null
             duplicate = false
             capturedAt = null
             mutableState.value = start()
@@ -118,6 +124,8 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     private fun analyze(image: ImageProxy) {
         val timeMs = image.imageInfo.timestamp / 1_000_000
         if (!frameLimit.accepts(timeMs)) return
+        val frameStart = System.nanoTime() / 1_000_000
+        if (scanStart == null) scanStart = frameStart
         val plane = image.planes.first()
         val rgba =
             Mat(image.height, image.width, CvType.CV_8UC4, plane.buffer, plane.rowStride.toLong())
@@ -138,10 +146,18 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
             is CaptureState.Captured -> {
                 duplicate = false
                 capturedAt = timeMs
+                DebugLog.d("scan") {
+                    "capture ${autoCapture.captures.size}/${views.size} at ${frameStart - (scanStart ?: frameStart)} ms"
+                }
                 if (autoCapture.captures.size == views.size) decode(autoCapture.captures.toList())
             }
 
             else -> {}
+        }
+        DebugLog.d("frame") {
+            val measures = view.detection.measures + autoCapture.measures
+            val ms = System.nanoTime() / 1_000_000 - frameStart
+            "$ms ms, ${capture::class.simpleName}, ${measures.joinToString(" ")}"
         }
         val captured = autoCapture.captures.size
         val confirming = since(timeMs, TURN_MS)
@@ -176,14 +192,28 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
 
     private fun decode(captures: List<List<R>>) {
         mutableResult.value = ResultUiState.Checking
+        val start = scanStart
         checking = viewModelScope.launch(Dispatchers.Default) {
+            val decodeStart = System.nanoTime() / 1_000_000
             val scan = setup.decode(captures)
+            val end = System.nanoTime() / 1_000_000
+            DebugLog.d("scan") {
+                "decoded in ${end - decodeStart} ms, scan ${start?.let { end - it }} ms"
+            }
             // On the main thread, as pick and reset: a reset cancels it before or clears it after.
             withContext(Dispatchers.Main) {
                 checked = scan
-                mutableResult.value = scan.against(scramble)
+                val result = scan.against(scramble)
+                if (result.verdict?.kind == VerdictKind.Impossible) logImpossible(captures)
+                mutableResult.value = result
             }
         }
+    }
+
+    /** Readings of an impossible state, to find out why on the final tests. */
+    private fun logImpossible(captures: List<List<R>>) = DebugLog.d("impossible") {
+        val views = captures.withIndex().joinToString("\n") { (i, values) -> "view $i: $values" }
+        "scramble: $scramble\n$views"
     }
 
     /** Less than [ms] after the last capture. */

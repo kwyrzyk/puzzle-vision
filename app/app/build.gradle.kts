@@ -14,6 +14,14 @@ android {
         ndk.abiFilters += listOf("arm64-v8a", "x86_64")
     }
 
+    // BuildConfig.DEBUG keeps the time log out of release.
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // Calls of android.util.Log by the time log do nothing in unit tests.
+    testOptions.unitTests.isReturnDefaultValues = true
+
     // Lets the system offer the languages of res/values-* in the app language settings.
     androidResources {
         generateLocaleConfig = true

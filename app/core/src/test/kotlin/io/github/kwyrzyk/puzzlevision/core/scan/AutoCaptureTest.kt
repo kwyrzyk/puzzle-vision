@@ -148,6 +148,20 @@ class AutoCaptureTest {
     }
 
     @Test
+    fun `each frame tells the values it is judged by, with their limits`() {
+        capture.onFrame(frame(0, FACE_A))
+        capture.onFrame(frame(100, FACE_A, shift = 0.3))
+        val measures = capture.measures.associateBy { it.name }
+        assertEquals(setOf("drift", "motion", "max_gap_ms", "hold_ms"), measures.keys)
+        assertEquals(0.3, measures.getValue("motion").value, 1e-9)
+        assertEquals(0.2, measures.getValue("motion").limit)
+        assertEquals("motion=0.300/0.200", measures.getValue("motion").toString())
+        hold(1000, FACE_A)
+        hold(2000, FACE_A)
+        assertEquals(0.0, capture.measures.single { it.name == "dedup" }.value)
+    }
+
+    @Test
     fun `turned view captured before is a duplicate`() {
         hold(0, FACE_A)
         val turned = PENTAGON.turns[2].map { FACE_A[it] }
