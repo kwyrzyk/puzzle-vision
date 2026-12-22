@@ -7,6 +7,7 @@ import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
 import io.github.kwyrzyk.puzzlevision.core.ocr.TextLine
 import io.github.kwyrzyk.puzzlevision.core.ocr.TextProbabilities
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.store.BandPlace
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleBandPlaces
 import kotlinx.coroutines.CompletableDeferred
@@ -48,7 +49,16 @@ class ScrambleCaptureViewModelTest {
             val frames = photo.map { character ->
                 FloatArray(3).also { it[" A".indexOf(character) + 1] = 1f }
             }
-            return listOf(TextLine(TextProbabilities(" A", frames), 0.0, 1.0))
+            return listOf(
+                TextLine(
+                    TextProbabilities(" A", frames),
+                    0.0,
+                    1.0,
+                    List(4) {
+                        Point(0.0, 0.0)
+                    }
+                )
+            )
         }
     }
 

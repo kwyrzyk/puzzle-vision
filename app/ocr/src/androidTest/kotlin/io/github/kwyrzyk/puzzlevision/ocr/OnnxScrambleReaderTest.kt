@@ -22,7 +22,7 @@ class OnnxScrambleReaderTest {
     private fun find(file: String, hints: OcrHints) = runBlocking {
         val photo = instrumentation.context.assets.open(file).use(BitmapFactory::decodeStream)
         val reader = OnnxScrambleReader(instrumentation.targetContext)
-        ScrambleTextDetector(reader, hints).detect(photo).map { it.joinToString(" ") }
+        ScrambleTextDetector(reader, hints).detect(photo).map { it.moves.joinToString(" ") }
     }
 
     @Test

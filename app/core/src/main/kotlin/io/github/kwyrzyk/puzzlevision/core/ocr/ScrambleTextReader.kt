@@ -1,13 +1,23 @@
 package io.github.kwyrzyk.puzzlevision.core.ocr
 
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
+
 /**
  * Output of a text recognizer for one line of text: for each frame, left to right, the
  * probabilities of "no new character" and then of each of [labels] (CTC).
  */
 class TextProbabilities(val labels: String, val frames: List<FloatArray>)
 
-/** A line of text on a photo; [y] of its middle and [height] in units common to the photo. */
-class TextLine(val text: TextProbabilities, val y: Double, val height: Double)
+/**
+ * A line of text on a photo; [y] of its middle and [height] in units common to the photo,
+ * [outline] in px of the photo, from the top left corner of the text, clockwise.
+ */
+class TextLine(
+    val text: TextProbabilities,
+    val y: Double,
+    val height: Double,
+    val outline: List<Point>
+)
 
 /** How a reader misreads characters, learned on training photos. */
 class ReaderHabits(

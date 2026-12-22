@@ -19,6 +19,6 @@ class ClockOcrHintsTest {
         val recording = javaClass.getResource("/recorded_lines.txt")!!.readText()
         val reader = RecordedReader(recording)
         val found = ScrambleTextDetector(reader, ClockOcrHints).detect(Unit)
-        assertEquals(listOf(reader.scramble), found.map { it.joinToString(" ") })
+        assertEquals(listOf(reader.scramble), found.map { it.moves.joinToString(" ") })
     }
 }

@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.core.ocr
 
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
@@ -28,7 +29,13 @@ private fun frame(vararg characters: Pair<Char, Float>) = FloatArray(LABELS.leng
     it[0] = 1 - it.sum()
 }
 
-private fun line(text: String, y: Double) = TextLine(sure(text), y, height = 10.0)
+/** Level, 100 px wide. */
+private fun line(text: String, y: Double) = TextLine(
+    sure(text),
+    y,
+    height = 10.0,
+    listOf(Point(0.0, y - 5), Point(100.0, y - 5), Point(100.0, y + 5), Point(0.0, y + 5))
+)
 
 class ScrambleTextDetectorTest {
     private class FakeReader(
@@ -42,7 +49,7 @@ class ScrambleTextDetectorTest {
     private fun detector(lines: List<TextLine>) = ScrambleTextDetector(FakeReader(lines), Letters)
 
     private suspend fun find(vararg lines: TextLine) =
-        detector(lines.toList()).detect(Unit).map { it.joinToString(" ") }
+        detector(lines.toList()).detect(Unit).map { it.moves.joinToString(" ") }
 
     private fun decode(text: TextProbabilities, habits: ReaderHabits = ReaderHabits()) =
         MoveDecoder(MoveGrammar(Letters), habits).decode(text)
@@ -98,6 +105,14 @@ class ScrambleTextDetectorTest {
     }
 
     @Test
+    fun `a scramble is outlined from its first line to its last`() = runTest {
+        val found = detector(listOf(line("A B", 0.0), line("A'", 12.0))).detect(Unit).single()
+        val outline =
+            listOf(Point(0.0, -5.0), Point(100.0, -5.0), Point(100.0, 17.0), Point(0.0, 17.0))
+        assertEquals(outline, found.outline)
+    }
+
+    @Test
     fun `a wide gap starts another scramble`() = runTest {
         val found = find(line("A B", 0.0), line("A'", 12.0), line("B A B", 40.0))
         assertEquals(listOf("A B A'", "B A B"), found)
@@ -118,7 +133,7 @@ class ScrambleTextDetectorTest {
     @Test
     fun `of several scrambles the one of the usual length is picked`() = runTest {
         val lines = listOf(line("A", 0.0), line("A B A'", 40.0), line("B A B A' B A", 80.0))
-        assertEquals(listOf("A", "B", "A'"), detector(lines).detectOne(Unit))
+        assertEquals(listOf("A", "B", "A'"), detector(lines).detectOne(Unit)?.moves)
     }
 
     @Test

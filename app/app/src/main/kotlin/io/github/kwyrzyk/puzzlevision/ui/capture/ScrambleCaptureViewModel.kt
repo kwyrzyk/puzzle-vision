@@ -70,7 +70,10 @@ class ScrambleCaptureViewModel<P>(
         show(CaptureStep.Reading(photo))
         reading = viewModelScope.launch {
             val scramble = detector.detectOne(photo)
-            show(scramble?.let { CaptureStep.Read(it.joinToString(" ")) } ?: CaptureStep.NoScramble)
+            show(
+                scramble?.let { CaptureStep.Read(it.moves.joinToString(" ")) }
+                    ?: CaptureStep.NoScramble
+            )
         }
     }
 

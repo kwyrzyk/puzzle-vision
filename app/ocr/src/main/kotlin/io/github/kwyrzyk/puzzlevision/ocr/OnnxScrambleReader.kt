@@ -92,7 +92,8 @@ class OnnxScrambleReader(private val context: Context) : ScrambleTextReader<Bitm
         ) ?: return emptyList()
         return lineGroups(lines.lines.map { it.y }, lines.height, BLOCK_GAP).flatMap { group ->
             block(group.map(lines.lines::get), lines.height).map { (y, strip) ->
-                TextLine(readStrip(image, strip.map(toImage::invoke), trim = true), y, lines.height)
+                val onImage = strip.map(toImage::invoke)
+                TextLine(readStrip(image, onImage, trim = true), y, lines.height, onImage.corners)
             }
         }
     }

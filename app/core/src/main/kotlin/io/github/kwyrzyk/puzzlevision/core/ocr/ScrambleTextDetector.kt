@@ -1,9 +1,13 @@
 package io.github.kwyrzyk.puzzlevision.core.ocr
 
 import io.github.kwyrzyk.puzzlevision.core.math.median
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** A scramble on a photo; [outline] as of [TextLine]. */
+class FoundScramble(val moves: List<String>, val outline: List<Point>)
 
 /** Detects the scrambles of a puzzle in the lines of text of a photo of type [P]. */
 class ScrambleTextDetector<in P>(
@@ -25,18 +29,19 @@ class ScrambleTextDetector<in P>(
     }
 
     /** Scrambles on [photo] from the top, each as a list of moves. Slow. */
-    suspend fun detect(photo: P): List<List<String>> = withContext(dispatcher) {
-        scrambles(photo).map { it.moves }
+    suspend fun detect(photo: P): List<FoundScramble> = withContext(dispatcher) {
+        scrambles(photo).map { it.found }
     }
 
     /**
      * Of the scrambles on [photo] the one closest to [OcrHints.lengths], then the surest;
      * null if none. Slow.
      */
-    suspend fun detectOne(photo: P): List<String>? = withContext(dispatcher) {
+    suspend fun detectOne(photo: P): FoundScramble? = withContext(dispatcher) {
         scrambles(photo).minWithOrNull(
-            compareBy<Scramble> { offLengths(it.moves.size) }.thenByDescending { it.lossPerFrame }
-        )?.moves
+            compareBy<Scramble> { offLengths(it.found.moves.size) }
+                .thenByDescending { it.lossPerFrame }
+        )?.found
     }
 
     private fun offLengths(count: Int) =
@@ -53,7 +58,7 @@ class ScrambleTextDetector<in P>(
         if (ofMoves.isEmpty()) return emptyList()
         val height = ofMoves.map { it.height }.median()
         return lineGroups(ofMoves.map { it.y }, height, SCRAMBLE_GAP).flatMap { group ->
-            split(group.map { ofMoves[it].text })
+            split(group.map(ofMoves::get))
         }
     }
 
@@ -66,8 +71,8 @@ class ScrambleTextDetector<in P>(
      * The scrambles that consecutive [lines] consist of: of the divisions into scrambles of
      * [OcrHints.lengths] the one with the smallest loss; without such a division, one scramble.
      */
-    private fun split(lines: List<TextProbabilities>): List<Scramble> {
-        val counts = lines.map { moves.decode(it)?.moves?.size ?: 0 }
+    private fun split(lines: List<TextLine>): List<Scramble> {
+        val counts = lines.map { moves.decode(it.text)?.moves?.size ?: 0 }
         // Of the lines up to each one, null if they cannot be divided into scrambles.
         val best = arrayOfNulls<Division>(lines.size + 1)
         best[0] = Division(0.0, emptyList())
@@ -76,7 +81,7 @@ class ScrambleTextDetector<in P>(
                 if (counts.subList(start, end).sum() > MOST_MOVES * hints.lengths.last) break
                 val before = best[start] ?: continue
                 val whole = scramble(lines.subList(start, end)) ?: continue
-                if (whole.moves.size !in hints.lengths) continue
+                if (whole.found.moves.size !in hints.lengths) continue
                 val loss = before.loss + whole.loss
                 if (loss > (best[end]?.loss ?: Double.NEGATIVE_INFINITY)) {
                     best[end] = Division(loss, before.scrambles + whole)
@@ -86,13 +91,20 @@ class ScrambleTextDetector<in P>(
         return best.last()?.scrambles ?: listOfNotNull(scramble(lines))
     }
 
-    private fun scramble(lines: List<TextProbabilities>): Scramble? {
-        val text = join(lines)
+    private fun scramble(lines: List<TextLine>): Scramble? {
+        val text = join(lines.map { it.text })
         val decoded = moves.decode(text) ?: return null
-        return Scramble(decoded.moves, decoded.loss, decoded.loss / text.frames.size)
+        // From the top edge of the first line to the bottom one of the last.
+        val (first, last) = lines.first().outline to lines.last().outline
+        val outline = listOf(first[0], first[1], last[2], last[3])
+        return Scramble(
+            FoundScramble(decoded.moves, outline),
+            decoded.loss,
+            decoded.loss / text.frames.size
+        )
     }
 
-    private class Scramble(val moves: List<String>, val loss: Double, val lossPerFrame: Double)
+    private class Scramble(val found: FoundScramble, val loss: Double, val lossPerFrame: Double)
 
     private class Division(val loss: Double, val scrambles: List<Scramble>)
 

@@ -19,6 +19,6 @@ class Cube3x3OcrHintsTest {
         val recording = javaClass.getResource("/recorded_lines.txt")!!.readText()
         val reader = RecordedReader(recording)
         val found = ScrambleTextDetector(reader, Cube3x3OcrHints).detect(Unit)
-        assertEquals(listOf(reader.scramble), found.map { it.joinToString(" ") })
+        assertEquals(listOf(reader.scramble), found.map { it.moves.joinToString(" ") })
     }
 }

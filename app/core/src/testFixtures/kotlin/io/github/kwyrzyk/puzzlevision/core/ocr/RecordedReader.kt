@@ -1,5 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.core.ocr
 
+import io.github.kwyrzyk.puzzlevision.core.scan.Point
+
 /**
  * Plays back the text lines of a photo of the dataset as read by the pipeline of notebook 3.4: the
  * [scramble] on it, the labels, then a `line <y> <height>` before the frames of each line, a frame
@@ -23,11 +25,24 @@ class RecordedReader(recording: String) : ScrambleTextReader<Unit> {
         lines = starts.zipWithNext { start, end ->
             val (_, y, height) = rows[start].split(" ")
             val frames = rows.subList(start + 1, end).map { frame(it, labels.length + 1) }
-            TextLine(TextProbabilities(labels, frames), y.toDouble(), height.toDouble())
+            TextLine(
+                TextProbabilities(labels, frames),
+                y.toDouble(),
+                height.toDouble(),
+                level(y.toDouble(), height.toDouble())
+            )
         }
     }
 
     override suspend fun read(photo: Unit, isMoves: (TextProbabilities) -> Boolean) = lines
+
+    /** The recording has no outlines. */
+    private fun level(y: Double, height: Double) = listOf(
+        Point(0.0, y - height / 2),
+        Point(1.0, y - height / 2),
+        Point(1.0, y + height / 2),
+        Point(0.0, y + height / 2)
+    )
 
     private fun frame(row: String, size: Int) = FloatArray(size).also { frame ->
         for (entry in row.split(" ")) {
