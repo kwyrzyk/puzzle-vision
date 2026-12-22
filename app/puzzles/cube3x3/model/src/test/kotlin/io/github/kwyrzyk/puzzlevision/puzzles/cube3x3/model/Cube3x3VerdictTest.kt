@@ -74,6 +74,13 @@ class Cube3x3VerdictTest {
     }
 
     @Test
+    fun `a wrong scramble held in another rotation is a mismatch`() {
+        val scanned = Cube3x3.symmetries(scrambled("$SCRAMBLE U"))[7]
+        assertTrue(scanned.defects().isNotEmpty())
+        assertTrue(verdictOf(scanned) is Verdict.Mismatch)
+    }
+
+    @Test
     fun `an impossible decoding stays impossible`() {
         assertEquals(Verdict.Impossible, verdict(Cube3x3, Decoded.Impossible, expected))
     }

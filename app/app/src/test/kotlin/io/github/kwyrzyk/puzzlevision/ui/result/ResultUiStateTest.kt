@@ -46,6 +46,13 @@ class ResultUiStateTest {
     }
 
     @Test
+    fun `without a scramble a cube held in another rotation is shown`() {
+        val done = result(Decoded.Read(Cube3x3.symmetries(expected)[7]), withScramble = false)
+        assertNull(done.verdict)
+        assertEquals(6, done.faces.size)
+    }
+
+    @Test
     fun `an impossible read shows no net`() {
         val done = result(Decoded.Impossible)
         assertEquals(VerdictKind.Impossible, done.verdict?.kind)

@@ -39,7 +39,7 @@ fun <S : PuzzleState<F, M, V>, F : Enum<F>, M, V> StateView<S, F, V>.result(
 ): ResultUiState.Done {
     if (expected == null) {
         return when (decoded) {
-            is Decoded.Read if decoded.state.defects().isEmpty() ->
+            is Decoded.Read if puzzle.reachable(decoded.state) ->
                 ResultUiState.Done(null, net(decoded.state))
 
             else -> impossible()

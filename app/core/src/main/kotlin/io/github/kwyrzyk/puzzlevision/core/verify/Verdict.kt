@@ -43,7 +43,7 @@ fun <S : PuzzleState<F, M, V>, F : Enum<F>, M, V> verdict(
         issues.isNotEmpty() && issues.all { it.sameScramble } ->
             Verdict.Warning(shown.scanned, issues)
 
-        scanned.defects().isNotEmpty() -> Verdict.Impossible
+        !puzzle.reachable(scanned) -> Verdict.Impossible
 
         else -> Verdict.Mismatch(shown.scanned, shown.differences, issues)
     }

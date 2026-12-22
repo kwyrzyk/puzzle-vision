@@ -29,6 +29,9 @@ interface PuzzleDefinition<S : PuzzleState<F, M, V>, F : Enum<F>, M, V> {
     /** What a scan that does not match may be shown as, the closest to the expected state. */
     fun views(state: S): List<S> = symmetries(state)
 
+    /** Whether [state] can be reached, held as scanned: one of its [views] has no defects. */
+    fun reachable(state: S): Boolean = views(state).any { it.defects().isEmpty() }
+
     /** Why [scanned], not one of the [symmetries] of [expected], is like it; empty if it is not. */
     fun issues(scanned: S, expected: S): Set<ScanIssue> = emptySet()
 }
