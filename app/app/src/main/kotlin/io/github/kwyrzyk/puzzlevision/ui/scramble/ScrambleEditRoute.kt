@@ -29,18 +29,27 @@ fun <M> ScrambleEditRoute(
     /** A saved scramble with [initialText], or null for a new one. */
     editedId: Long?,
     onLeave: () -> Unit,
-    onSaved: () -> Unit
+    onSaved: (String) -> Unit,
+    /** Saving only gives the text back to [onSaved]. */
+    fixesCandidate: Boolean = false
 ) {
     val viewModel = viewModel {
-        ScrambleEditViewModel(puzzle, repository, createSavedStateHandle(), initialText, editedId)
+        ScrambleEditViewModel(
+            puzzle,
+            repository,
+            createSavedStateHandle(),
+            initialText,
+            editedId,
+            stores = !fixesCandidate
+        )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!state.loaded) return LoadingScreen()
     var confirmingDiscard by rememberSaveable { mutableStateOf(false) }
     val back = { if (state.leavingDiscards) confirmingDiscard = true else onLeave() }
-    val editing = editedId != null
+    val editing = editedId != null || fixesCandidate
 
-    LaunchedEffect(state.saved) { if (state.saved) onSaved() }
+    LaunchedEffect(state.savedText) { state.savedText?.let(onSaved) }
     BackHandler(onBack = back)
 
     ScrambleEditScreen(

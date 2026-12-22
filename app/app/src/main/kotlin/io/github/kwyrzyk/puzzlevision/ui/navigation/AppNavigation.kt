@@ -4,6 +4,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,7 +22,9 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.store.firstPick
 import io.github.kwyrzyk.puzzlevision.core.store.scrambleChoice
+import io.github.kwyrzyk.puzzlevision.ui.capture.PhotoChoice
 import io.github.kwyrzyk.puzzlevision.ui.capture.ScrambleCaptureRoute
+import io.github.kwyrzyk.puzzlevision.ui.capture.ScrambleChoiceRoute
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
@@ -125,8 +128,34 @@ fun AppNavigation() {
                     places = app.bandPlaces,
                     onBack = { backStack.removeLastOrNull() },
                     onKeyboard = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
-                    onRead = { backStack.add(Screen.ScrambleEdit(key.puzzle, it)) }
+                    onRead = { backStack.add(Screen.ScrambleEdit(key.puzzle, it)) },
+                    onFound = { photo, found ->
+                        app.photoChoice = PhotoChoice(photo, found)
+                        backStack.add(Screen.ScrambleChoice(key.puzzle))
+                    }
                 )
+            }
+            entry<Screen.ScrambleChoice> { key ->
+                // Gone with the process: back to the camera.
+                val photoChoice = app.photoChoice
+                if (photoChoice == null) {
+                    LaunchedEffect(Unit) { backStack.removeLastOrNull() }
+                } else {
+                    ScrambleChoiceRoute(
+                        puzzle = app.registry.byId(PuzzleId(key.puzzle)),
+                        choice = photoChoice,
+                        repository = app.repository,
+                        onBack = { backStack.removeLastOrNull() },
+                        onFix = { index, text ->
+                            backStack.add(Screen.ScrambleEdit(key.puzzle, text, candidate = index))
+                        },
+                        onAdded = {
+                            backStack.removeAll {
+                                it is Screen.ScrambleChoice || it is Screen.ScrambleCapture
+                            }
+                        }
+                    )
+                }
             }
             entry<Screen.ScrambleEdit> { key ->
                 ScrambleEditRoute(
@@ -134,13 +163,20 @@ fun AppNavigation() {
                     repository = app.repository,
                     initialText = key.initialText,
                     editedId = key.scrambleId,
-                    // Without saving: back to the camera for another photo.
+                    // Without saving: back to the camera for another photo, or to the choice.
                     onLeave = { backStack.removeLastOrNull() },
-                    onSaved = {
-                        backStack.removeAll {
-                            it is Screen.ScrambleEdit || it is Screen.ScrambleCapture
+                    onSaved = { text ->
+                        val candidate = key.candidate
+                        if (candidate == null) {
+                            backStack.removeAll {
+                                it is Screen.ScrambleEdit || it is Screen.ScrambleCapture
+                            }
+                        } else {
+                            app.photoChoice?.fix(candidate, text)
+                            backStack.removeLastOrNull()
                         }
-                    }
+                    },
+                    fixesCandidate = key.candidate != null
                 )
             }
         }

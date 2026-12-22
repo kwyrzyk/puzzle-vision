@@ -43,6 +43,11 @@
     <string name="source_camera">Aparat</string>
     <string name="source_keyboard">Klawiatura</string>
     <string name="band_hint">Ustaw scramble w pasie, przeciągnij dolną krawędź</string>
+    <string name="mode_one">Jeden</string>
+    <string name="mode_many">Wiele</string>
+    <string name="add_picked">Dodaj (%1$d)</string>
+    <string name="choose_scramble">Wybierz scramble do dodania</string>
+    <string name="no_scramble_found_view_detail">Zmieść scramble w kadrze i zrób ostrzejsze zdjęcie.</string>
     <string name="cd_take_photo">Zrób zdjęcie</string>
     <string name="no_scramble_found">Nie znaleziono scrambla</string>
     <string name="no_scramble_found_detail">Obejmij pasem cały scramble i zrób zdjęcie jeszcze raz.</string>

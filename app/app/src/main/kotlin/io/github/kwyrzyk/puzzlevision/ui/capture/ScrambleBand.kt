@@ -18,6 +18,9 @@ data class ScrambleBand(val top: Float, val height: Float) {
     companion object {
         const val MIN_HEIGHT = 0.06f
 
+        /** The whole preview. */
+        val WHOLE = ScrambleBand(0f, 1f)
+
         /** Holds 2 or 3 lines of a printed scramble. */
         private const val DEFAULT_HEIGHT = 0.16f
         private const val DEFAULT_TOP = 0.22f

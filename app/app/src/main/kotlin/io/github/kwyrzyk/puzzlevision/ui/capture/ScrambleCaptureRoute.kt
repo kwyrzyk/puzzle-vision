@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.core.ocr.FoundScramble
 import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextDetector
 import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleBandPlaces
@@ -26,7 +27,9 @@ fun ScrambleCaptureRoute(
     places: ScrambleBandPlaces,
     onBack: () -> Unit,
     onKeyboard: () -> Unit,
-    onRead: (String) -> Unit
+    onRead: (String) -> Unit,
+    /** Several scrambles on a photo. */
+    onFound: (Bitmap, List<FoundScramble>) -> Unit
 ) {
     val puzzle = puzzles.picked
     val viewModel = viewModel {
@@ -40,17 +43,28 @@ fun ScrambleCaptureRoute(
 
     val step = state.step
     LaunchedEffect(step) {
-        if (step is CaptureStep.Read) {
-            viewModel.restart()
-            onRead(step.scramble)
+        when (step) {
+            is CaptureStep.Read -> {
+                viewModel.restart()
+                onRead(step.scramble)
+            }
+
+            is CaptureStep.Found -> {
+                viewModel.restart()
+                onFound(step.photo, step.scrambles)
+            }
+
+            else -> {}
         }
     }
-    val back = { if (step is CaptureStep.Reading) viewModel.restart() else onBack() }
+    val back = {
+        if (step is CaptureStep.Reading) viewModel.restart() else onBack()
+    }
     BackHandler(onBack = back)
 
     val takePhoto = {
         if (viewModel.startPhoto()) {
-            val band = state.band
+            val band = if (state.many) ScrambleBand.WHOLE else state.band
             camera.takePhoto(
                 executor,
                 onPhoto = {
@@ -71,6 +85,7 @@ fun ScrambleCaptureRoute(
             onResizeBand = viewModel::resizeBand,
             onFocus = camera::focus,
             onShutter = takePhoto,
+            onPickMode = viewModel::pickMode,
             onDismissProblem = viewModel::restart
         )
     ) {

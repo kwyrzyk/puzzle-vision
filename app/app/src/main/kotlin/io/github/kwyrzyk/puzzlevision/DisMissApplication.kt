@@ -11,6 +11,7 @@ import io.github.kwyrzyk.puzzlevision.data.store.PreferencesScrambleBandPlaces
 import io.github.kwyrzyk.puzzlevision.data.store.RoomScrambleRepository
 import io.github.kwyrzyk.puzzlevision.ocr.OnnxScrambleReader
 import io.github.kwyrzyk.puzzlevision.puzzle.PuzzleRegistry
+import io.github.kwyrzyk.puzzlevision.ui.capture.PhotoChoice
 import org.opencv.android.OpenCVLoader
 
 /** Dependencies shared by all screens, one per process. */
@@ -23,6 +24,9 @@ class DisMissApplication : Application() {
     val picks: PickedScrambles by lazy { PreferencesPickedScrambles(this) }
 
     val bandPlaces: ScrambleBandPlaces by lazy { PreferencesScrambleBandPlaces(this) }
+
+    /** Scrambles of the last photo with several, for the choice; in memory only. */
+    var photoChoice: PhotoChoice<Bitmap>? = null
 
     /** Loads its networks on first use. */
     val scrambleReader: ScrambleTextReader<Bitmap> by lazy { OnnxScrambleReader(this) }

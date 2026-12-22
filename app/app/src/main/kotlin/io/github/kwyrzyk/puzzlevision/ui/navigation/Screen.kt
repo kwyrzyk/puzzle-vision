@@ -31,6 +31,12 @@ sealed interface Screen : NavKey {
         val puzzle: String,
         val initialText: String = "",
         /** A saved scramble with [initialText], or null for a new one. */
-        val scrambleId: Long? = null
+        val scrambleId: Long? = null,
+        /** Index of a scramble read on a photo, fixed for [ScrambleChoice]; not stored. */
+        val candidate: Int? = null
     ) : Screen
+
+    /** Several scrambles read on a photo; the photo is in the app, not in the key. */
+    @Serializable
+    data class ScrambleChoice(val puzzle: String) : Screen
 }

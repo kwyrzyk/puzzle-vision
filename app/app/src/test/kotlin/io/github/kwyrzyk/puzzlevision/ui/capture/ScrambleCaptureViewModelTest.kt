@@ -36,7 +36,7 @@ private object OneMove : OcrHints {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScrambleCaptureViewModelTest {
-    /** A photo is the text on it, read once [gate] opens. */
+    /** A photo is the text on it, lines far apart split by |, read once [gate] opens. */
     private class FakeReader(private val gate: CompletableDeferred<Unit>) :
         ScrambleTextReader<String> {
         override val habits = ReaderHabits()
@@ -46,19 +46,22 @@ class ScrambleCaptureViewModelTest {
             isMoves: (TextProbabilities) -> Boolean
         ): List<TextLine> {
             gate.await()
-            val frames = photo.map { character ->
-                FloatArray(3).also { it[" A".indexOf(character) + 1] = 1f }
-            }
-            return listOf(
-                TextLine(
-                    TextProbabilities(" A", frames),
-                    0.0,
-                    1.0,
-                    List(4) {
-                        Point(0.0, 0.0)
-                    }
+            return photo.split("|").mapIndexed { index, text ->
+                val frames = text.map { character ->
+                    FloatArray(3).also { it[" A".indexOf(character) + 1] = 1f }
+                }
+                val y = 10.0 * index
+                val outline = listOf(
+                    Point(0.0, y),
+                    Point(1.0, y),
+                    Point(1.0, y + 1),
+                    Point(
+                        0.0,
+                        y + 1
+                    )
                 )
-            )
+                TextLine(TextProbabilities(" A", frames), y, 1.0, outline)
+            }
         }
     }
 
@@ -85,8 +88,10 @@ class ScrambleCaptureViewModelTest {
             places
         )
 
-    private suspend fun stepAfter(photo: String): CaptureStep<String> {
-        val viewModel = viewModel()
+    private suspend fun stepAfter(
+        photo: String,
+        viewModel: ScrambleCaptureViewModel<String> = viewModel()
+    ): CaptureStep<String> {
         viewModel.startPhoto()
         viewModel.read(photo)
         return viewModel.state.first { it.step !is CaptureStep.Reading }.step
@@ -99,7 +104,27 @@ class ScrambleCaptureViewModelTest {
 
     @Test
     fun aPhotoWithoutAScrambleIsAProblem() = runTest {
-        assertEquals(CaptureStep.NoScramble, stepAfter("   "))
+        assertEquals(CaptureStep.NoScramble(whole = false), stepAfter("   "))
+    }
+
+    @Test
+    fun manyScramblesAreFoundForAChoice() = runTest {
+        val viewModel = viewModel().apply { pickMode(many = true) }
+        val found = stepAfter("A|A", viewModel)
+        assertEquals(2, (found as CaptureStep.Found).scrambles.size)
+    }
+
+    @Test
+    fun aSingleScrambleOfManyIsTakenAtOnce() = runTest {
+        val viewModel = viewModel().apply { pickMode(many = true) }
+        assertEquals(CaptureStep.Read("A"), stepAfter("A", viewModel))
+        assertTrue(places.saved.isEmpty())
+    }
+
+    @Test
+    fun aViewWithoutScramblesIsAProblem() = runTest {
+        val viewModel = viewModel().apply { pickMode(many = true) }
+        assertEquals(CaptureStep.NoScramble(whole = true), stepAfter("   ", viewModel))
     }
 
     @Test

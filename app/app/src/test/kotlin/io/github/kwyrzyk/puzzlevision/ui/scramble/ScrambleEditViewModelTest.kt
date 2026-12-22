@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -126,7 +127,7 @@ class ScrambleEditViewModelTest {
         editor.save(SaveTarget.NoSession)
         assertNull(editor.state.value.saveProblem)
         assertEquals(listOf("R U' F2"), savedTexts())
-        assertTrue(editor.state.value.saved)
+        assertNotNull(editor.state.value.savedText)
     }
 
     @Test
@@ -184,7 +185,7 @@ class ScrambleEditViewModelTest {
         editor.save(SaveTarget.NoSession)
         assertEquals(SaveProblem.Empty, editor.state.value.saveProblem)
         assertEquals(emptyList<String>(), savedTexts())
-        assertFalse(editor.state.value.saved)
+        assertNull(editor.state.value.savedText)
     }
 
     @Test
@@ -227,7 +228,22 @@ class ScrambleEditViewModelTest {
         editor.save(SaveTarget.NewSession(null))
         assertFalse(editor.state.value.namingSession)
         assertEquals(listOf(saved.copy(text = "R U F")), repository.scrambles(cube.id).first())
-        assertTrue(editor.state.value.saved)
+        assertNotNull(editor.state.value.savedText)
+    }
+
+    @Test
+    fun `a fixed scramble of a photo is only given back`() = runTest {
+        val editor = ScrambleEditViewModel(
+            cube,
+            repository,
+            SavedStateHandle(),
+            "R U",
+            stores = false
+        )
+        editor.pressKey(Key.Typed("F"))
+        editor.save(SaveTarget.NoSession)
+        assertEquals("R U F", editor.state.value.savedText)
+        assertTrue(repository.scrambles(cube.id).first().isEmpty())
     }
 
     @Test

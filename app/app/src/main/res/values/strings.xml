@@ -47,6 +47,11 @@
     <string name="source_camera">Camera</string>
     <string name="source_keyboard">Keyboard</string>
     <string name="band_hint">Place the scramble in the band, drag its bottom edge to fit</string>
+    <string name="mode_one">One</string>
+    <string name="mode_many">Many</string>
+    <string name="add_picked">Add (%1$d)</string>
+    <string name="choose_scramble">Pick the scrambles to add</string>
+    <string name="no_scramble_found_view_detail">Fit the scrambles in the view and take a sharper photo.</string>
     <string name="cd_take_photo">Take a photo</string>
     <string name="no_scramble_found">No scramble found</string>
     <string name="no_scramble_found_detail">Fit the whole scramble in the band and take the photo again.</string>

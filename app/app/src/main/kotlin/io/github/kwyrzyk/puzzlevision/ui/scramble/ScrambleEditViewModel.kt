@@ -43,8 +43,8 @@ data class ScrambleEditState(
     val saveProblem: SaveProblem?,
     /** Checks passed, the new session needs a name: [ScrambleEditViewModel.nameSession]. */
     val namingSession: Boolean,
-    /** Stored; the screen can leave. */
-    val saved: Boolean,
+    /** Stored, or only given back: the screen can leave with it. */
+    val savedText: String?,
     /** The text is not the one the screen started with. */
     val leavingDiscards: Boolean,
     /** False until the sessions are read; the screen waits for it. */
@@ -69,7 +69,9 @@ class ScrambleEditViewModel<M>(
     private val savedState: SavedStateHandle,
     initialText: String = "",
     /** A saved scramble with [initialText]: saving updates its text. */
-    private val editedId: Long? = null
+    private val editedId: Long? = null,
+    /** False: saving only gives the text back, e.g. a fix of a scramble read on a photo. */
+    private val stores: Boolean = true
 ) : ViewModel() {
     private val notation = puzzle.definition.notation
     private val rules = puzzle.editRules
@@ -188,10 +190,10 @@ class ScrambleEditViewModel<M>(
         saving = true
         val text = ScrambleText.format(draft.value.moves(), notation)
         viewModelScope.launch {
-            if (editedId == null) {
-                repository.add(puzzle.id, text, target)
-            } else {
-                repository.updateText(editedId, text)
+            when {
+                !stores -> {}
+                editedId == null -> repository.add(puzzle.id, text, target)
+                else -> repository.updateText(editedId, text)
             }
             step.value = Step.Saved
         }
@@ -220,7 +222,13 @@ class ScrambleEditViewModel<M>(
             sessions = sessions,
             saveProblem = problem,
             namingSession = step == Step.Naming,
-            saved = step == Step.Saved,
+            savedText = if (step ==
+                Step.Saved
+            ) {
+                ScrambleText.format(draft.moves(), notation)
+            } else {
+                null
+            },
             leavingDiscards = draft.tokensText != initialTokens
         )
     }

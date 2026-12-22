@@ -183,7 +183,7 @@ private fun ScrambleEditScreenPreview() {
         sessions = listOf(Session(1, PuzzleId("3x3"), "14:32 17-12-2026")),
         saveProblem = null,
         namingSession = false,
-        saved = false,
+        savedText = null,
         leavingDiscards = true
     )
     DisMissTheme {

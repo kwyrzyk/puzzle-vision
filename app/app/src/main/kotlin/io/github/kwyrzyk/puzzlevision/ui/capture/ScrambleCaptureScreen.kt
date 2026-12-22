@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -66,6 +67,8 @@ class ScrambleCaptureEvents(
     /** On a point of the preview, px. */
     val onFocus: (Offset) -> Unit,
     val onShutter: () -> Unit,
+    /** True: many scrambles on the whole view. */
+    val onPickMode: (Boolean) -> Unit,
     val onDismissProblem: () -> Unit
 )
 
@@ -98,19 +101,19 @@ fun ScrambleCaptureScreen(
         } else {
             CameraPermissionGate(area) {
                 preview()
-                BandOverlay(state.band, events)
+                if (state.many) FocusOverlay(events) else BandOverlay(state.band, events)
             }
         }
-        ShutterButton(
-            enabled = step == CaptureStep.Aiming,
-            onClick = events.onShutter,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
+        CaptureControls(state.many, enabled = step == CaptureStep.Aiming, events)
     }
-    when (state.step) {
-        CaptureStep.NoScramble -> Problem(
+    when (val step = state.step) {
+        is CaptureStep.NoScramble -> Problem(
             R.string.no_scramble_found,
-            R.string.no_scramble_found_detail,
+            if (step.whole) {
+                R.string.no_scramble_found_view_detail
+            } else {
+                R.string.no_scramble_found_detail
+            },
             events.onDismissProblem
         )
 
@@ -243,6 +246,56 @@ private fun BandOverlay(band: ScrambleBand, events: ScrambleCaptureEvents) {
     }
 }
 
+/** The whole preview is read; a tap focuses. */
+@Composable
+private fun FocusOverlay(events: ScrambleCaptureEvents) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures(onTap = events.onFocus) }
+    )
+}
+
+/** One scramble | shutter | many. */
+@Composable
+private fun CaptureControls(many: Boolean, enabled: Boolean, events: ScrambleCaptureEvents) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ModeButton(R.string.mode_one, picked = !many, Modifier.weight(1f)) {
+            events.onPickMode(false)
+        }
+        ShutterButton(enabled, events.onShutter, Modifier)
+        ModeButton(R.string.mode_many, picked = many, Modifier.weight(1f)) {
+            events.onPickMode(true)
+        }
+    }
+}
+
+@Composable
+private fun ModeButton(
+    @StringRes name: Int,
+    picked: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .height(BarButtonSize)
+            .border(1.dp, if (picked) Palette.Text else Palette.Line)
+            .background(if (picked) Palette.Text else Palette.Background)
+            .selectable(picked, role = Role.RadioButton, onClick = onClick)
+    ) {
+        Text(
+            stringResource(name),
+            color = if (picked) Palette.Background else Palette.Text,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
 /** On the middle of the bottom edge; the touch area is larger than the mark. */
 @Composable
 private fun BandHandle(modifier: Modifier) {
@@ -277,7 +330,7 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
 private val Dimmed = Palette.Background.copy(alpha = 0.62f)
 private val HintRoom = 28.dp
 
-private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {})
+private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {})
 
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360, heightDp = 760)
 @Composable
