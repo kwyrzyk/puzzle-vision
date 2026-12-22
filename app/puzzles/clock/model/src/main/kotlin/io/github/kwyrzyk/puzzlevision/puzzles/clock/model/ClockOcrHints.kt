@@ -8,8 +8,6 @@ object ClockOcrHints : OcrHints {
         .plus(ClockMove.Flip)
         .map(ClockNotation::moveToken)
 
-    override val lengths = ClockEditRules.DEFAULT_LENGTH_RANGE
-
     /** Any move may follow any other. */
     override fun group(move: String) = null
 }

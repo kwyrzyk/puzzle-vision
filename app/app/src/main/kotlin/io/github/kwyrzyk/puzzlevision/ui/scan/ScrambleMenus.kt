@@ -35,13 +35,14 @@ class ScrambleMenuEvents(
     val onPickSession: (Long?) -> Unit,
     val onPickScramble: (Long) -> Unit,
     /** The scramble list, with a session expanded if given. */
-    val onOpenList: (Long?) -> Unit
+    val onOpenList: (Long?) -> Unit,
+    val onOpenSettings: () -> Unit
 )
 
 /** Top bar of the scan and the result, then the picked scramble on a place of a fixed height. */
 @Composable
-fun PickedHeader(puzzles: PuzzleChoice, choice: ScrambleChoice) {
-    ChoiceTopBar(onSettingsClick = {}, onInfoClick = {}) { PuzzleMenu(puzzles) }
+fun PickedHeader(puzzles: PuzzleChoice, choice: ScrambleChoice, menus: ScrambleMenuEvents) {
+    ChoiceTopBar(onSettingsClick = menus.onOpenSettings, onInfoClick = {}) { PuzzleMenu(puzzles) }
     val lineHeight = with(LocalDensity.current) { MonoStyles.Scramble.lineHeight.toDp() }
     Box(
         contentAlignment = Alignment.CenterStart,
@@ -121,7 +122,7 @@ fun ScrambleMenu(
 private fun SavedScramble.number(): String? =
     numberInSession?.let { stringResource(R.string.scramble_number, it) }
 
-internal val NO_MENU_EVENTS = ScrambleMenuEvents({}, {}, {})
+internal val NO_MENU_EVENTS = ScrambleMenuEvents({}, {}, {}, {})
 
 internal val PREVIEW_CHOICE = PuzzleId("3x3").let { cube ->
     val text = "R2 U' F B2 L D2 R' U2 F' D L2 B U2 R2 F2 D' B2 L' U F2"

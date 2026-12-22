@@ -18,7 +18,11 @@ class ClockOcrHintsTest {
     fun `a photographed scramble is read whole`() = runTest {
         val recording = javaClass.getResource("/recorded_lines.txt")!!.readText()
         val reader = RecordedReader(recording)
-        val found = ScrambleTextDetector(reader, ClockOcrHints).detect(Unit)
+        val found = ScrambleTextDetector(
+            reader,
+            ClockOcrHints,
+            ClockEditRules.DEFAULT_LENGTH_RANGE
+        ).detect(Unit)
         assertEquals(listOf(reader.scramble), found.map { it.moves.joinToString(" ") })
     }
 }

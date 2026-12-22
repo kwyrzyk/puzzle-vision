@@ -18,7 +18,11 @@ class Cube3x3OcrHintsTest {
     fun `a photographed scramble is read whole`() = runTest {
         val recording = javaClass.getResource("/recorded_lines.txt")!!.readText()
         val reader = RecordedReader(recording)
-        val found = ScrambleTextDetector(reader, Cube3x3OcrHints).detect(Unit)
+        val found = ScrambleTextDetector(
+            reader,
+            Cube3x3OcrHints,
+            Cube3x3EditRules.DEFAULT_LENGTH_RANGE
+        ).detect(Unit)
         assertEquals(listOf(reader.scramble), found.map { it.moves.joinToString(" ") })
     }
 }

@@ -65,7 +65,7 @@ fun ResultScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(puzzles, choice)
+        PickedHeader(puzzles, choice, events.menus)
         when (state) {
             ResultUiState.Checking -> Box(
                 contentAlignment = Alignment.Center,

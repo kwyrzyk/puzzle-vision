@@ -54,12 +54,12 @@ fun ChoiceTopBar(
     }
 }
 
-/** Bar of screens with a title: back | title | extra, info. */
+/** Bar of screens with a title: back | title | extra, info; [onInfoClick] null: no info. */
 @Composable
 fun HeaderTopBar(
     title: String,
     onBackClick: () -> Unit,
-    onInfoClick: () -> Unit,
+    onInfoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     extra: @Composable RowScope.() -> Unit = {}
 ) {
@@ -69,7 +69,7 @@ fun HeaderTopBar(
             BackButton(onBackClick)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 extra()
-                InfoButton(onInfoClick)
+                onInfoClick?.let { InfoButton(it) }
             }
             Text(
                 text = title,

@@ -71,7 +71,9 @@ class ScrambleEditViewModel<M>(
     /** A saved scramble with [initialText]: saving updates its text. */
     private val editedId: Long? = null,
     /** False: saving only gives the text back, e.g. a fix of a scramble read on a photo. */
-    private val stores: Boolean = true
+    private val stores: Boolean = true,
+    /** Of a scramble, set by the user or the puzzle's default. */
+    private val lengths: IntRange = puzzle.editRules.defaultLengths
 ) : ViewModel() {
     private val notation = puzzle.definition.notation
     private val rules = puzzle.editRules
@@ -129,7 +131,7 @@ class ScrambleEditViewModel<M>(
     fun save(target: SaveTarget) {
         if (saving) return
         val current = draft.value
-        val warnings = warnings(current, rules)
+        val warnings = warnings(current, rules, lengths)
         val problem = when {
             null in current.tokenMoves -> SaveProblem.HalfTypedMove
 
@@ -205,7 +207,7 @@ class ScrambleEditViewModel<M>(
         step: Step,
         sessions: List<Session>
     ): ScrambleEditState {
-        val warnings = warnings(draft, rules)
+        val warnings = warnings(draft, rules, lengths)
         val highlighted = warnings.mergeable.flatMap { listOf(it, it + 1) }.toSet()
         val tiles = draft.tokensText.mapIndexed { idx, text ->
             val selected = idx == draft.editingTokenIdx || idx == draft.selectedMoveIdx
@@ -218,7 +220,7 @@ class ScrambleEditViewModel<M>(
             enabledKeys = (typedKeys + Key.Delete).toSet(),
             moveCount = draft.moves().size,
             lengthOutOfRange = warnings.lengthOutOfRange,
-            expectedLength = rules.scrambleLengthRange,
+            expectedLength = lengths,
             sessions = sessions,
             saveProblem = problem,
             namingSession = step == Step.Naming,

@@ -118,10 +118,10 @@ class ClockEditRulesTest {
     }
 
     @Test
-    fun `length range comes from the constructor`() {
+    fun `lengths can differ from the default`() {
         val short = draft("UR1+ y2")
         assertTrue(warnings(short, RULES).lengthOutOfRange)
-        assertFalse(warnings(short, ClockEditRules(1..15)).lengthOutOfRange)
+        assertFalse(warnings(short, RULES, 1..15).lengthOutOfRange)
     }
 
     @ParameterizedTest

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test
 /** Moves A, A', B, AB2; 3 or 4 in a scramble, A and A' not next to each other. */
 private object Letters : OcrHints {
     override val moves = listOf("A", "A'", "B", "AB2")
-    override val lengths = 3..4
     override fun group(move: String) = if (move.startsWith("A") && '2' !in move) "A" else null
 }
 
@@ -46,7 +45,11 @@ class ScrambleTextDetectorTest {
             lines.filter { isMoves(it.text) }
     }
 
-    private fun detector(lines: List<TextLine>) = ScrambleTextDetector(FakeReader(lines), Letters)
+    private fun detector(lines: List<TextLine>) = ScrambleTextDetector(
+        FakeReader(lines),
+        Letters,
+        3..4
+    )
 
     private suspend fun find(vararg lines: TextLine) =
         detector(lines.toList()).detect(Unit).map { it.moves.joinToString(" ") }

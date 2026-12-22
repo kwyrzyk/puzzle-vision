@@ -34,7 +34,9 @@ fun <M> ScrambleEditRoute(
     /** Saving only gives the text back to [onSaved]. */
     fixesCandidate: Boolean = false,
     /** For a new scramble: the puzzle can change while nothing is typed. */
-    puzzles: PuzzleChoice? = null
+    puzzles: PuzzleChoice? = null,
+    /** Of a scramble, set by the user or the puzzle's default. */
+    lengths: IntRange = puzzle.editRules.defaultLengths
 ) {
     val viewModel = viewModel {
         ScrambleEditViewModel(
@@ -43,7 +45,8 @@ fun <M> ScrambleEditRoute(
             createSavedStateHandle(),
             initialText,
             editedId,
-            stores = !fixesCandidate
+            stores = !fixesCandidate,
+            lengths = lengths
         )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()

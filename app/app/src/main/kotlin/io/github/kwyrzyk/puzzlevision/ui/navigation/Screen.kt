@@ -39,6 +39,12 @@ sealed interface Screen : NavKey {
         val isNew get() = scrambleId == null && candidate == null
     }
 
+    @Serializable
+    data object Settings : Screen
+
+    @Serializable
+    data object Licenses : Screen
+
     /** Several scrambles read on a photo; the photo is in the app, not in the key. */
     @Serializable
     data class ScrambleChoice(val puzzle: String) : Screen

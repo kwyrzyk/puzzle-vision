@@ -9,8 +9,9 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleDraft
  * A whole move, `y2` included, takes no more keys: the next pin key or `y2` starts a new move.
  * 0 and 6 go only with `+`.
  */
-class ClockEditRules(override val scrambleLengthRange: IntRange = DEFAULT_LENGTH_RANGE) :
-    MoveEditRules<ClockMove> {
+class ClockEditRules : MoveEditRules<ClockMove> {
+    override val defaultLengths = DEFAULT_LENGTH_RANGE
+
     override val keys = PINS + FLIP + DIGITS + SIGNS
 
     override fun enabled(key: String, draft: ScrambleDraft<ClockMove>): Boolean {

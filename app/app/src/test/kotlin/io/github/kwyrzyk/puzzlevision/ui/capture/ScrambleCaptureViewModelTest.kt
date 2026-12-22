@@ -30,7 +30,6 @@ private val PUZZLE = PuzzleId("test")
 /** A scramble is one move, A. */
 private object OneMove : OcrHints {
     override val moves = listOf("A")
-    override val lengths = 1..1
     override fun group(move: String) = null
 }
 
@@ -84,7 +83,7 @@ class ScrambleCaptureViewModelTest {
     private fun viewModel(gate: CompletableDeferred<Unit> = CompletableDeferred(Unit)) =
         ScrambleCaptureViewModel(
             PUZZLE,
-            ScrambleTextDetector(FakeReader(gate), OneMove, dispatcher),
+            ScrambleTextDetector(FakeReader(gate), OneMove, 1..1, dispatcher),
             places
         )
 

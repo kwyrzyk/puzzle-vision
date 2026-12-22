@@ -75,10 +75,10 @@ class Cube3x3EditRulesTest {
     }
 
     @Test
-    fun `length range comes from the constructor`() {
+    fun `lengths can differ from the default`() {
         val scramble = draft("R U F D L B R U F D L B R U F D L B")
         assertFalse(warnings(scramble, RULES).lengthOutOfRange)
-        assertTrue(warnings(scramble, Cube3x3EditRules(20..25)).lengthOutOfRange)
+        assertTrue(warnings(scramble, RULES, 20..25).lengthOutOfRange)
     }
 
     @Test

@@ -5,8 +5,8 @@ interface MoveEditRules<M> {
     /** Keys of the keyboard, without delete; how they are laid out is up to the display. */
     val keys: List<String>
 
-    /** Numbers of moves of a scramble; other lengths get a warning. */
-    val scrambleLengthRange: IntRange
+    /** Usual numbers of moves of a scramble, unless the user sets others. */
+    val defaultLengths: IntRange
 
     /** Whether [key] can be typed into [draft] now. */
     fun enabled(key: String, draft: ScrambleDraft<M>): Boolean
@@ -33,17 +33,21 @@ interface MoveEditRules<M> {
 data class DraftWarnings(
     /** Positions in [ScrambleDraft.tokensText] of moves mergeable with the next one. */
     val mergeable: List<Int>,
-    /** The number of moves is out of [MoveEditRules.scrambleLengthRange]. */
+    /** The number of moves is out of the lengths of [warnings]. */
     val lengthOutOfRange: Boolean
 )
 
 /** Warnings of [draft] under [rules]; a token that is not a move yet is skipped. */
-fun <M> warnings(draft: ScrambleDraft<M>, rules: MoveEditRules<M>): DraftWarnings {
+fun <M> warnings(
+    draft: ScrambleDraft<M>,
+    rules: MoveEditRules<M>,
+    lengths: IntRange = rules.defaultLengths
+): DraftWarnings {
     val moves = draft.tokenMoves
     val mergeable = moves.indices.filter { i ->
         val first = moves[i]
         val second = moves.getOrNull(i + 1)
         first != null && second != null && rules.mergeable(first, second)
     }
-    return DraftWarnings(mergeable, draft.moves().size !in rules.scrambleLengthRange)
+    return DraftWarnings(mergeable, draft.moves().size !in lengths)
 }

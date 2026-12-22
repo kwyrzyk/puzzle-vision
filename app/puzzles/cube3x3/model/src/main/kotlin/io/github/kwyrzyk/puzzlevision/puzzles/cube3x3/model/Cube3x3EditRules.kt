@@ -8,8 +8,9 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.ScrambleDraft
  * selected move: overwrites it), then `'` or `2` may follow and end the move. Face keys are always
  * enabled; the next one starts a new move.
  */
-class Cube3x3EditRules(override val scrambleLengthRange: IntRange = DEFAULT_LENGTH_RANGE) :
-    MoveEditRules<Cube3x3Move> {
+class Cube3x3EditRules : MoveEditRules<Cube3x3Move> {
+    override val defaultLengths = DEFAULT_LENGTH_RANGE
+
     override val keys = FACES + MODIFIERS
 
     /** A modifier only right after a face key. */

@@ -1,4 +1,14 @@
 <resources>
+    <string name="settings">Ustawienia</string>
+    <string name="language">Język</string>
+    <string name="language_system">Systemowy (%1$s)</string>
+    <string name="scramble_lengths">Długość scrambla</string>
+    <string name="scramble_lengths_detail">Scramble o innej długości dostaje ostrzeżenie; według niej zdjęcie dzieli się na scramble.</string>
+    <string name="default_lengths">Domyślna</string>
+    <string name="cd_fewer">Mniej</string>
+    <string name="cd_more">Więcej</string>
+    <string name="licenses">Licencje</string>
+    <string name="version">Wersja</string>
     <string name="cd_settings">Ustawienia</string>
     <string name="cd_info">Informacje o ekranie</string>
     <string name="cd_back">Wstecz</string>

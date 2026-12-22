@@ -30,6 +30,8 @@ import io.github.kwyrzyk.puzzlevision.ui.scan.ScanRoute
 import io.github.kwyrzyk.puzzlevision.ui.scan.ScrambleMenuEvents
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleEditRoute
 import io.github.kwyrzyk.puzzlevision.ui.scramble.ScrambleListRoute
+import io.github.kwyrzyk.puzzlevision.ui.settings.LicensesScreen
+import io.github.kwyrzyk.puzzlevision.ui.settings.SettingsRoute
 import io.github.kwyrzyk.puzzlevision.ui.splash.SplashScreen
 
 /** The back stack is a list: the last screen is shown, adding goes forward, removing goes back. */
@@ -104,10 +106,20 @@ fun AppNavigation() {
                     menus = ScrambleMenuEvents(
                         onPickSession = { pick(firstPick(scrambles, it)?.id) },
                         onPickScramble = pick,
-                        onOpenList = { backStack.add(Screen.Scrambles(key.puzzle, it)) }
+                        onOpenList = { backStack.add(Screen.Scrambles(key.puzzle, it)) },
+                        onOpenSettings = { backStack.add(Screen.Settings) }
                     )
                 )
             }
+            entry<Screen.Settings> {
+                SettingsRoute(
+                    registry = app.registry,
+                    store = app.scrambleLengths,
+                    onBack = { backStack.removeLastOrNull() },
+                    onLicenses = { backStack.add(Screen.Licenses) }
+                )
+            }
+            entry<Screen.Licenses> { LicensesScreen(onBack = { backStack.removeLastOrNull() }) }
             entry<Screen.Scrambles> { key ->
                 ScrambleListRoute(
                     puzzles = puzzleChoice,
@@ -127,6 +139,7 @@ fun AppNavigation() {
                     puzzles = puzzleChoice,
                     reader = app.scrambleReader,
                     places = app.bandPlaces,
+                    lengths = app.lengthsOf(PuzzleId(key.puzzle)),
                     onBack = { backStack.removeLastOrNull() },
                     onKeyboard = { backStack.add(Screen.ScrambleEdit(key.puzzle)) },
                     onRead = { backStack.add(Screen.ScrambleEdit(key.puzzle, it)) },
@@ -178,7 +191,8 @@ fun AppNavigation() {
                         }
                     },
                     fixesCandidate = key.candidate != null,
-                    puzzles = puzzleChoice.takeIf { key.isNew }
+                    puzzles = puzzleChoice.takeIf { key.isNew },
+                    lengths = app.lengthsOf(PuzzleId(key.puzzle))
                 )
             }
         }

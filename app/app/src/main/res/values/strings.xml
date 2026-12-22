@@ -10,6 +10,18 @@
     <string name="no_scramble_number" translatable="false">–</string>
     <string name="capture_count" translatable="false">%1$d / %2$d</string>
     <string name="cd_settings">Settings</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="language_system">System (%1$s)</string>
+    <string name="language_pl" translatable="false">Polski</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="scramble_lengths">Scramble length</string>
+    <string name="scramble_lengths_detail">A scramble of another length gets a warning; photos are split into scrambles by it.</string>
+    <string name="default_lengths">Default</string>
+    <string name="cd_fewer">Fewer</string>
+    <string name="cd_more">More</string>
+    <string name="licenses">Licenses</string>
+    <string name="version">Version</string>
     <string name="cd_info">About this screen</string>
     <string name="cd_back">Back</string>
     <string name="cd_delete">Delete</string>

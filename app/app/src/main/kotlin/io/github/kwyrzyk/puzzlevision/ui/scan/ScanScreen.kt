@@ -78,7 +78,7 @@ fun ScanScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(puzzles, choice)
+        PickedHeader(puzzles, choice, events.menus)
         CameraPermissionGate(
             Modifier
                 .fillMaxWidth()

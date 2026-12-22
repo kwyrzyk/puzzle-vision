@@ -9,10 +9,14 @@ import kotlinx.coroutines.withContext
 /** A scramble on a photo; [outline] as of [TextLine]. */
 class FoundScramble(val moves: List<String>, val outline: List<Point>)
 
-/** Detects the scrambles of a puzzle in the lines of text of a photo of type [P]. */
+/**
+ * Detects the scrambles of a puzzle in the lines of text of a photo of type [P]; [lengths]: usual
+ * numbers of moves of a scramble, only to tell scrambles without a gap apart.
+ */
 class ScrambleTextDetector<in P>(
     private val reader: ScrambleTextReader<P>,
     private val hints: OcrHints,
+    private val lengths: IntRange,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
     private val grammar by lazy { MoveGrammar(hints) }
@@ -34,7 +38,7 @@ class ScrambleTextDetector<in P>(
     }
 
     /**
-     * Of the scrambles on [photo] the one closest to [OcrHints.lengths], then the surest;
+     * Of the scrambles on [photo] the one closest to [lengths], then the surest;
      * null if none. Slow.
      */
     suspend fun detectOne(photo: P): FoundScramble? = withContext(dispatcher) {
@@ -44,8 +48,7 @@ class ScrambleTextDetector<in P>(
         )?.found
     }
 
-    private fun offLengths(count: Int) =
-        maxOf(hints.lengths.first - count, count - hints.lengths.last, 0)
+    private fun offLengths(count: Int) = maxOf(lengths.first - count, count - lengths.last, 0)
 
     private suspend fun scrambles(photo: P) = scrambles(
         reader.read(photo) {
@@ -69,7 +72,7 @@ class ScrambleTextDetector<in P>(
 
     /**
      * The scrambles that consecutive [lines] consist of: of the divisions into scrambles of
-     * [OcrHints.lengths] the one with the smallest loss; without such a division, one scramble.
+     * [lengths] the one with the smallest loss; without such a division, one scramble.
      */
     private fun split(lines: List<TextLine>): List<Scramble> {
         val counts = lines.map { moves.decode(it.text)?.moves?.size ?: 0 }
@@ -78,10 +81,10 @@ class ScrambleTextDetector<in P>(
         best[0] = Division(0.0, emptyList())
         for (end in 1..lines.size) {
             for (start in end - 1 downTo 0) {
-                if (counts.subList(start, end).sum() > MOST_MOVES * hints.lengths.last) break
+                if (counts.subList(start, end).sum() > MOST_MOVES * lengths.last) break
                 val before = best[start] ?: continue
                 val whole = scramble(lines.subList(start, end)) ?: continue
-                if (whole.found.moves.size !in hints.lengths) continue
+                if (whole.found.moves.size !in lengths) continue
                 val loss = before.loss + whole.loss
                 if (loss > (best[end]?.loss ?: Double.NEGATIVE_INFINITY)) {
                     best[end] = Division(loss, before.scrambles + whole)

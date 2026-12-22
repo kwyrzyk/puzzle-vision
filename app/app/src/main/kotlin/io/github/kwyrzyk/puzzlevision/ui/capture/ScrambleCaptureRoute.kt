@@ -32,6 +32,8 @@ fun ScrambleCaptureRoute(
     puzzles: PuzzleChoice,
     reader: ScrambleTextReader<Bitmap>,
     places: ScrambleBandPlaces,
+    /** Of a scramble, set by the user or the puzzle's default. */
+    lengths: IntRange,
     onBack: () -> Unit,
     onKeyboard: () -> Unit,
     onRead: (String) -> Unit,
@@ -40,7 +42,15 @@ fun ScrambleCaptureRoute(
 ) {
     val puzzle = puzzles.picked
     val viewModel = viewModel {
-        ScrambleCaptureViewModel(puzzle.id, ScrambleTextDetector(reader, puzzle.ocrHints), places)
+        ScrambleCaptureViewModel(
+            puzzle.id,
+            ScrambleTextDetector(
+                reader,
+                puzzle.ocrHints,
+                lengths
+            ),
+            places
+        )
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test
 /** Moves with the same letter merge; scrambles have 2 or 3 moves. Keys are not used here. */
 private object TestRules : MoveEditRules<String> {
     override val keys = emptyList<String>()
-    override val scrambleLengthRange = 2..3
+    override val defaultLengths = 2..3
 
     override fun enabled(key: String, draft: ScrambleDraft<String>) = error("unused")
 
@@ -24,6 +24,12 @@ private fun draft(vararg moves: String) = ScrambleDraft.of(TestNotation, moves.t
 private fun warnings(draft: ScrambleDraft<String>) = warnings(draft, TestRules)
 
 class WarningsTest {
+    @Test
+    fun `lengths set by the user replace the puzzle's ones`() {
+        assertTrue(warnings(draft("a1", "b1"), TestRules, 4..4).lengthOutOfRange)
+        assertFalse(warnings(draft("a1", "b1", "c1", "a1"), TestRules, 4..4).lengthOutOfRange)
+    }
+
     @Test
     fun `mergeable neighbours are marked at the first of them`() {
         assertEquals(listOf(1), warnings(draft("a1", "b1", "b2", "c1")).mergeable)
