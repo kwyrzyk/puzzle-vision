@@ -3,6 +3,7 @@ package io.github.kwyrzyk.puzzlevision.ui.capture
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
 import android.net.Uri
 
 /** The picture at [uri], upright, 8 bits per channel, its longer side at most [MAX_SIDE] px; slow. */
@@ -30,3 +31,7 @@ fun Context.loadPhoto(uri: Uri): Bitmap =
 
 /** As large as photos of the camera of the phones in use. */
 private const val MAX_SIDE = 4096
+
+/** Turned a quarter clockwise. */
+fun Bitmap.turned(): Bitmap =
+    Bitmap.createBitmap(this, 0, 0, width, height, Matrix().apply { postRotate(90f) }, true)

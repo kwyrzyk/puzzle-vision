@@ -17,7 +17,9 @@ import kotlinx.coroutines.launch
 data class ScrambleCaptureState<P>(
     val band: ScrambleBand,
     val many: Boolean = false,
-    val step: CaptureStep<P> = CaptureStep.Aiming
+    val step: CaptureStep<P> = CaptureStep.Aiming,
+    /** A picture of the gallery is shown or read instead of the camera. */
+    val gallery: Boolean = false
 )
 
 /** From the preview to a read scramble; [P] is a photo of the band or of the whole view. */
@@ -27,6 +29,9 @@ sealed interface CaptureStep<out P> {
     /** The shutter is pressed, the photo not there yet. */
     data object Taking : CaptureStep<Nothing>
 
+    /** A picture of the gallery, shown until the user scans it, turns it or picks another. */
+    data class Picked<P>(val photo: P) : CaptureStep<P>
+
     data class Reading<P>(val photo: P) : CaptureStep<P>
 
     data class Read(val scramble: String) : CaptureStep<Nothing>
@@ -34,8 +39,8 @@ sealed interface CaptureStep<out P> {
     /** Several scrambles on [photo], from the top, to choose from. */
     data class Found<P>(val photo: P, val scrambles: List<FoundScramble>) : CaptureStep<P>
 
-    /** [whole]: searched on the whole photo, not in the band. */
-    data class NoScramble(val whole: Boolean) : CaptureStep<Nothing>
+    /** [whole]: searched on the whole photo, not in the band; [picked]: of the gallery. */
+    data class NoScramble(val whole: Boolean, val picked: Boolean = false) : CaptureStep<Nothing>
 
     data object NoPhoto : CaptureStep<Nothing>
 }
@@ -54,6 +59,12 @@ class ScrambleCaptureViewModel<P>(
     /** The photo being taken is searched whole. */
     private var whole = false
 
+    /** Of the gallery, kept while the user scans it, turns it or picks another. */
+    private var picked: P? = null
+
+    /** The gallery is open or its picture is shown. */
+    private var gallery = false
+
     init {
         // While the user aims.
         viewModelScope.launch { detector.prepare() }
@@ -71,6 +82,7 @@ class ScrambleCaptureViewModel<P>(
     fun startPhoto(picked: Boolean = false): Boolean {
         if (state.value.step != CaptureStep.Aiming) return false
         whole = picked || state.value.many
+        gallery = picked
         if (!whole) places[puzzle] = state.value.band.place
         show(CaptureStep.Taking)
         return true
@@ -78,9 +90,44 @@ class ScrambleCaptureViewModel<P>(
 
     fun failPhoto() = show(CaptureStep.NoPhoto)
 
-    /** [photo] of the band or of the whole view or picture; ignored after [restart]. */
-    fun read(photo: P) {
+    /** [photo] of the gallery, shown before it is read; ignored after [restart]. */
+    fun pick(photo: P) {
         if (state.value.step != CaptureStep.Taking) return
+        picked = photo
+        show(CaptureStep.Picked(photo))
+    }
+
+    /** False unless a picture is shown; the gallery opens again. */
+    fun pickAnother(): Boolean {
+        if (state.value.step !is CaptureStep.Picked) return false
+        show(CaptureStep.Taking)
+        return true
+    }
+
+    /** The gallery closed without a picture: the one before, if any. */
+    fun keepPicked() {
+        if (state.value.step != CaptureStep.Taking) return
+        picked?.let { show(CaptureStep.Picked(it)) } ?: restart()
+    }
+
+    /** The picture shown, e.g. turned, replaced by [photo]. */
+    fun replacePicked(photo: P) {
+        if (state.value.step !is CaptureStep.Picked) return
+        picked = photo
+        show(CaptureStep.Picked(photo))
+    }
+
+    fun readPicked() {
+        val step = state.value.step
+        if (step is CaptureStep.Picked) start(step.photo)
+    }
+
+    /** [photo] of the band or of the whole view; ignored after [restart]. */
+    fun read(photo: P) {
+        if (state.value.step == CaptureStep.Taking) start(photo)
+    }
+
+    private fun start(photo: P) {
         val whole = whole
         show(CaptureStep.Reading(photo))
         reading = viewModelScope.launch {
@@ -104,7 +151,7 @@ class ScrambleCaptureViewModel<P>(
     private fun one(found: FoundScramble?) = found?.let(::read) ?: CaptureStep.NoScramble(false)
 
     private fun choice(photo: P, found: List<FoundScramble>): CaptureStep<P> = when (found.size) {
-        0 -> CaptureStep.NoScramble(true)
+        0 -> CaptureStep.NoScramble(true, picked != null)
         1 -> read(found.single())
         else -> CaptureStep.Found(photo, found)
     }
@@ -114,8 +161,23 @@ class ScrambleCaptureViewModel<P>(
     /** Back to aiming, whatever goes on. */
     fun restart() {
         reading?.cancel()
+        picked = null
+        gallery = false
         show(CaptureStep.Aiming)
     }
 
-    private fun show(step: CaptureStep<P>) = mutableState.update { it.copy(step = step) }
+    /** After a problem: the picture of the gallery again, else aiming. */
+    fun dismissProblem() {
+        picked?.let { show(CaptureStep.Picked(it)) } ?: restart()
+    }
+
+    /** From reading back to the picture of the gallery, else aiming. */
+    fun stopReading() {
+        val photo = picked ?: return restart()
+        reading?.cancel()
+        show(CaptureStep.Picked(photo))
+    }
+
+    private fun show(step: CaptureStep<P>) =
+        mutableState.update { it.copy(step = step, gallery = gallery) }
 }

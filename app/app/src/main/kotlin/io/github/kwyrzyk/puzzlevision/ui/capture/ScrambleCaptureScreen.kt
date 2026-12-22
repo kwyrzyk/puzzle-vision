@@ -26,8 +26,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +54,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.CameraPermissionGate
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogText
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
+import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.BarButtonSize
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
@@ -63,6 +68,11 @@ class ScrambleCaptureEvents(
     val onBack: () -> Unit,
     val onKeyboard: () -> Unit,
     val onGallery: () -> Unit,
+    /** Back from a picture of the gallery to the camera. */
+    val onCamera: () -> Unit,
+    /** A quarter clockwise. */
+    val onTurn: () -> Unit,
+    val onScan: () -> Unit,
     /** By a share of the preview height. */
     val onMoveBand: (Float) -> Unit,
     val onResizeBand: (Float) -> Unit,
@@ -97,7 +107,7 @@ fun ScrambleCaptureScreen(
             )
         HeaderTopBar(stringResource(R.string.new_scramble), events.onBack, onInfoClick = info)
         PuzzleMenu(puzzles, Modifier.fillMaxWidth())
-        SourceTabs(events)
+        SourceTabs(state.gallery, events)
         val area = Modifier
             .fillMaxWidth()
             .weight(1f)
@@ -105,21 +115,30 @@ fun ScrambleCaptureScreen(
         val step = state.step
         if (step is CaptureStep.Reading) {
             ReadingPhoto(step.photo, area)
+        } else if (step is CaptureStep.Picked) {
+            Photo(step.photo, area)
+        } else if (state.gallery) {
+            // The gallery is open: no camera behind it.
+            Box(area)
         } else {
             CameraPermissionGate(area) {
                 preview()
                 if (state.many) FocusOverlay(events) else BandOverlay(state.band, events)
             }
         }
-        CaptureControls(state.many, enabled = step == CaptureStep.Aiming, events)
+        if (state.gallery) {
+            PickedControls(events)
+        } else {
+            CaptureControls(state.many, enabled = step == CaptureStep.Aiming, events)
+        }
     }
     when (val step = state.step) {
         is CaptureStep.NoScramble -> Problem(
             R.string.no_scramble_found,
-            if (step.whole) {
-                R.string.no_scramble_found_view_detail
-            } else {
-                R.string.no_scramble_found_detail
+            when {
+                step.picked -> R.string.no_scramble_found_picked_detail
+                step.whole -> R.string.no_scramble_found_view_detail
+                else -> R.string.no_scramble_found_detail
             },
             events.onDismissProblem
         )
@@ -142,12 +161,12 @@ private fun Problem(@StringRes title: Int, @StringRes detail: Int, onDismiss: ()
     ) { DialogText(stringResource(detail)) }
 }
 
-/** Ways to add a scramble; this screen is the camera. */
+/** Ways to add a scramble; this screen is the camera or a picture of the gallery. */
 @Composable
-private fun SourceTabs(events: ScrambleCaptureEvents) {
+private fun SourceTabs(gallery: Boolean, events: ScrambleCaptureEvents) {
     Row(Modifier.fillMaxWidth().border(1.dp, Palette.Line)) {
-        SourceTab(R.string.source_camera, picked = true, Modifier.weight(1f)) {}
-        SourceTab(R.string.source_gallery, picked = false, Modifier.weight(1f), events.onGallery)
+        SourceTab(R.string.source_camera, picked = !gallery, Modifier.weight(1f), events.onCamera)
+        SourceTab(R.string.source_gallery, picked = gallery, Modifier.weight(1f), events.onGallery)
         SourceTab(R.string.source_keyboard, picked = false, Modifier.weight(1f), events.onKeyboard)
     }
 }
@@ -171,6 +190,61 @@ private fun SourceTab(
             color = if (picked) Palette.Background else Palette.Text,
             style = MaterialTheme.typography.labelLarge
         )
+    }
+}
+
+/** A picture of the gallery before it is read. */
+@Composable
+private fun Photo(photo: Bitmap, modifier: Modifier) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier) {
+        Image(
+            photo.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier.aspectRatio(photo.width.toFloat() / photo.height)
+        )
+    }
+}
+
+/** Pick another | turn | scan. */
+@Composable
+private fun PickedControls(events: ScrambleCaptureEvents) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlineButton(
+            stringResource(R.string.pick_another),
+            events.onGallery,
+            Modifier.weight(1f),
+            emphasized = false
+        )
+        TurnButton(events.onTurn)
+        Button(
+            onClick = events.onScan,
+            shape = MaterialTheme.shapes.small,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Palette.Match,
+                contentColor = Palette.Background
+            ),
+            modifier = Modifier.weight(1f).height(48.dp)
+        ) {
+            Text(stringResource(R.string.scan_picked))
+        }
+    }
+}
+
+@Composable
+private fun TurnButton(onClick: () -> Unit) {
+    val description = stringResource(R.string.cd_turn_photo)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(48.dp)
+            .border(1.dp, Palette.LineStrong)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+    ) {
+        Icon(painterResource(R.drawable.ic_turn), contentDescription = null, tint = Palette.Text)
     }
 }
 
@@ -338,7 +412,7 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
 private val Dimmed = Palette.Background.copy(alpha = 0.62f)
 private val HintRoom = 28.dp
 
-private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {}, {})
+private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 
 @Preview(showBackground = true, backgroundColor = 0xFF0E0F11, widthDp = 360, heightDp = 760)
 @Composable

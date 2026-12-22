@@ -75,7 +75,11 @@ fun ScrambleCaptureRoute(
         }
     }
     val back = {
-        if (step is CaptureStep.Reading) viewModel.restart() else onBack()
+        when (step) {
+            is CaptureStep.Reading -> viewModel.stopReading()
+            is CaptureStep.Picked -> viewModel.restart()
+            else -> onBack()
+        }
     }
     BackHandler(onBack = back)
 
@@ -95,18 +99,25 @@ fun ScrambleCaptureRoute(
     val scope = rememberCoroutineScope()
     val gallery = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri == null) {
-            viewModel.restart()
+            viewModel.keepPicked()
         } else {
             scope.launch {
                 val photo = runCatching { withContext(Dispatchers.IO) { context.loadPhoto(uri) } }
-                photo.fold(viewModel::read) { viewModel.failPhoto() }
+                photo.fold(viewModel::pick) { viewModel.failPhoto() }
             }
         }
     }
+    val openGallery = { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
     val pickPhoto = {
-        if (viewModel.startPhoto(picked = true)) {
-            gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+        if (viewModel.startPhoto(picked = true) || viewModel.pickAnother()) openGallery()
+    }
+    val turnPhoto = {
+        (step as? CaptureStep.Picked)?.let {
+            scope.launch {
+                viewModel.replacePicked(withContext(Dispatchers.Default) { it.photo.turned() })
+            }
         }
+        Unit
     }
     ScrambleCaptureScreen(
         state = state,
@@ -115,12 +126,15 @@ fun ScrambleCaptureRoute(
             onBack = back,
             onKeyboard = onKeyboard,
             onGallery = pickPhoto,
+            onCamera = viewModel::restart,
+            onTurn = turnPhoto,
+            onScan = viewModel::readPicked,
             onMoveBand = viewModel::moveBand,
             onResizeBand = viewModel::resizeBand,
             onFocus = camera::focus,
             onShutter = takePhoto,
             onPickMode = viewModel::pickMode,
-            onDismissProblem = viewModel::restart
+            onDismissProblem = viewModel::dismissProblem
         )
     ) {
         PhotoPreview(camera, Modifier.fillMaxSize())

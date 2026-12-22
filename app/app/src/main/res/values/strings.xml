@@ -64,6 +64,10 @@
     <string name="add_picked">Add (%1$d)</string>
     <string name="choose_scramble">Pick the scrambles to add</string>
     <string name="no_scramble_found_view_detail">Fit the scrambles in the view and take a sharper photo.</string>
+    <string name="pick_another">Pick another</string>
+    <string name="scan_picked">Scan</string>
+    <string name="cd_turn_photo">Rotate by 90°</string>
+    <string name="no_scramble_found_picked_detail">Rotate the photo so that the text is level, or pick another one.</string>
     <string name="cd_take_photo">Take a photo</string>
     <string name="no_scramble_found">No scramble found</string>
     <string name="no_scramble_found_detail">Fit the whole scramble in the band and take the photo again.</string>
@@ -127,7 +131,7 @@
     <string name="info_scan_clock">Front first, then back. Hold the clock straight, the whole face in the frame.</string>
     <string name="info_result">The read state against the picked scramble. Differences are numbered on the net and in the table. An impossible state means a cell was misread. Scan again then.</string>
     <string name="info_scrambles">Scrambles grouped in sessions. Tap a scramble to pick it for the scan. Tap the pencil to edit it and “Add scramble” to add a new one.</string>
-    <string name="info_capture">One: fit the band on the scramble and take a photo. The algorithm reads one scramble in the notation. Many: a photo of a group of scrambles. The algorithm tries to recognise each of them. Gallery: a photo from the phone. Keyboard: type it in.</string>
+    <string name="info_capture">One: fit the band on the scramble and take a photo. The algorithm reads one scramble in the notation. Many: a photo of a group of scrambles. The algorithm tries to recognise each of them. Gallery: a photo from the phone, which can be rotated before the scan. Keyboard: type it in.</string>
     <string name="info_choice">Tap a scramble on the photo or in the list to pick it. Tap the pencil to fix the reading. After tapping “Add”, the picked scrambles are saved in order from the top.</string>
     <string name="info_edit">Type moves with the keys. Tap a move to select it. Tap it again to change its variant quickly. Yellow marks moves that merge or an unusual length. It can still be saved.</string>
     <string name="info_settings">A scramble with another number of moves than set gets a warning. A photo with several scrambles is split into single ones by this length.</string>

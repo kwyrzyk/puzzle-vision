@@ -124,10 +124,68 @@ class ScrambleCaptureViewModelTest {
     fun aPictureOfTheGalleryIsSearchedWhole() = runTest {
         val viewModel = viewModel()
         viewModel.startPhoto(picked = true)
-        viewModel.read("A|A")
+        viewModel.pick("A|A")
+        viewModel.readPicked()
         val step = viewModel.state.first { it.step !is CaptureStep.Reading }.step
         assertEquals(2, (step as CaptureStep.Found).scrambles.size)
         assertTrue(places.saved.isEmpty())
+    }
+
+    @Test
+    fun theGalleryIsShownBeforeItsPictureIsPicked() {
+        val viewModel = viewModel()
+        viewModel.startPhoto(picked = true)
+        assertTrue(viewModel.state.value.gallery)
+        viewModel.keepPicked()
+        assertFalse(viewModel.state.value.gallery)
+    }
+
+    @Test
+    fun aPictureOfTheGalleryWaitsForTheScan() {
+        val viewModel = viewModel()
+        viewModel.startPhoto(picked = true)
+        viewModel.pick("A")
+        viewModel.replacePicked("A|A")
+        assertEquals(CaptureStep.Picked("A|A"), viewModel.state.value.step)
+        assertTrue(viewModel.state.value.gallery)
+    }
+
+    @Test
+    fun aPictureWithoutScramblesIsShownAgain() = runTest {
+        val viewModel = viewModel()
+        viewModel.startPhoto(picked = true)
+        viewModel.pick("   ")
+        viewModel.readPicked()
+        val step = viewModel.state.first { it.step !is CaptureStep.Reading }.step
+        assertEquals(CaptureStep.NoScramble(whole = true, picked = true), step)
+        viewModel.dismissProblem()
+        assertEquals(CaptureStep.Picked("   "), viewModel.state.value.step)
+    }
+
+    @Test
+    fun anotherPictureReplacesTheShownOneUnlessTheGalleryIsClosed() {
+        val viewModel = viewModel()
+        viewModel.startPhoto(picked = true)
+        viewModel.pick("A")
+        assertTrue(viewModel.pickAnother())
+        viewModel.keepPicked()
+        assertEquals(CaptureStep.Picked("A"), viewModel.state.value.step)
+        viewModel.pickAnother()
+        viewModel.pick("A|A")
+        assertEquals(CaptureStep.Picked("A|A"), viewModel.state.value.step)
+        viewModel.restart()
+        assertEquals(CaptureStep.Aiming, viewModel.state.value.step)
+        assertFalse(viewModel.state.value.gallery)
+    }
+
+    @Test
+    fun stoppingTheReadingOfAPictureShowsItAgain() {
+        val viewModel = viewModel(CompletableDeferred())
+        viewModel.startPhoto(picked = true)
+        viewModel.pick("A")
+        viewModel.readPicked()
+        viewModel.stopReading()
+        assertEquals(CaptureStep.Picked("A"), viewModel.state.value.step)
     }
 
     @Test
