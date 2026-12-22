@@ -41,13 +41,14 @@ class PuzzleChoice(
 )
 
 @Composable
-fun PuzzleMenu(puzzles: PuzzleChoice, modifier: Modifier = Modifier) {
+fun PuzzleMenu(puzzles: PuzzleChoice, modifier: Modifier = Modifier, enabled: Boolean = true) {
     MenuChip(
         chip = { open ->
             ChoiceChip(
                 text = stringResource(puzzles.picked.name),
                 onClick = open,
-                background = Palette.Text,
+                enabled = enabled,
+                background = if (enabled) Palette.Text else Palette.LineStrong,
                 contentColor = Palette.Background,
                 icon = puzzles.picked.icon,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),

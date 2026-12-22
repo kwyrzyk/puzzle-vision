@@ -114,7 +114,8 @@ fun ChoiceChip(
     iconTint: Color = contentColor,
     border: Color? = null,
     padding: PaddingValues = PaddingValues(start = 12.dp, end = 14.dp),
-    spread: Boolean = false
+    spread: Boolean = false,
+    enabled: Boolean = true
 ) {
     val shape = RoundedCornerShape(2.dp)
     val outlined = if (border != null) Modifier.border(1.dp, border, shape) else Modifier
@@ -126,7 +127,7 @@ fun ChoiceChip(
             .clip(shape)
             .background(background)
             .then(outlined)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(enabled, role = Role.Button, onClick = onClick)
             .padding(padding)
     ) {
         if (icon != null) {

@@ -58,6 +58,7 @@ fun AppNavigation() {
                     is Screen.Scan -> Screen.Scan(id.value)
                     is Screen.Scrambles -> Screen.Scrambles(id.value)
                     is Screen.ScrambleCapture -> Screen.ScrambleCapture(id.value)
+                    is Screen.ScrambleEdit -> if (it.isNew) Screen.ScrambleEdit(id.value) else it
                     else -> it
                 }
             }
@@ -176,7 +177,8 @@ fun AppNavigation() {
                             backStack.removeLastOrNull()
                         }
                     },
-                    fixesCandidate = key.candidate != null
+                    fixesCandidate = key.candidate != null,
+                    puzzles = puzzleChoice.takeIf { key.isNew }
                 )
             }
         }

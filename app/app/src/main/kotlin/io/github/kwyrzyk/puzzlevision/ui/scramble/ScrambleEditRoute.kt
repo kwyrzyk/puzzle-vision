@@ -19,6 +19,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.AppDialog
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.LoadingScreen
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 
 /** [ScrambleEditScreen] with its view model; [onLeave] without saving. */
 @Composable
@@ -31,7 +32,9 @@ fun <M> ScrambleEditRoute(
     onLeave: () -> Unit,
     onSaved: (String) -> Unit,
     /** Saving only gives the text back to [onSaved]. */
-    fixesCandidate: Boolean = false
+    fixesCandidate: Boolean = false,
+    /** For a new scramble: the puzzle can change while nothing is typed. */
+    puzzles: PuzzleChoice? = null
 ) {
     val viewModel = viewModel {
         ScrambleEditViewModel(
@@ -67,7 +70,8 @@ fun <M> ScrambleEditRoute(
         onSave = viewModel::save,
         onSaveAnyway = viewModel::saveAnyway,
         onDismissProblem = viewModel::dismissProblem,
-        onNameSession = viewModel::nameSession
+        onNameSession = viewModel::nameSession,
+        puzzles = puzzles
     )
     if (confirmingDiscard) {
         AppDialog(

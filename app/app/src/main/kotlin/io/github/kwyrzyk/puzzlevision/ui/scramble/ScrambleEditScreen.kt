@@ -2,6 +2,7 @@ package io.github.kwyrzyk.puzzlevision.ui.scramble
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +37,8 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogText
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
+import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 import java.time.LocalDateTime
@@ -56,7 +59,9 @@ fun ScrambleEditScreen(
     onSaveAnyway: () -> Unit,
     onDismissProblem: () -> Unit,
     onNameSession: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Beside "Save", usable while nothing is typed; null: the puzzle stays. */
+    puzzles: PuzzleChoice? = null
 ) {
     var target by rememberSaveable(stateSaver = SaveTargetSaver) {
         mutableStateOf<SaveTarget>(SaveTarget.NoSession)
@@ -91,18 +96,23 @@ fun ScrambleEditScreen(
         if (choosesTarget) {
             SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
         }
-        Button(
-            onClick = { onSave(target) },
-            shape = MaterialTheme.shapes.small,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Palette.Match,
-                contentColor = Palette.Background
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text(stringResource(R.string.save))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (puzzles != null) {
+                PuzzleMenu(puzzles, Modifier.weight(1f), enabled = state.tiles.isEmpty())
+            }
+            Button(
+                onClick = { onSave(target) },
+                shape = MaterialTheme.shapes.small,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Palette.Match,
+                    contentColor = Palette.Background
+                ),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+            ) {
+                Text(stringResource(R.string.save))
+            }
         }
         MoveKeyboard(keyGrid, state.enabledKeys, onKey)
     }
