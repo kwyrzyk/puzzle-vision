@@ -22,6 +22,18 @@ Copyright (C) 2022-2023, Southern University of Science And Technology, all righ
 
 Third party copyrights are property of their respective owners.
 
+Built into OpenCV:
+- ADE, Copyright Intel Corporation, https://github.com/opencv/ade
+- oneTBB 2022.1, Copyright Intel Corporation, https://github.com/uxlfoundation/oneTBB
+- KleidiCV 0.5.0, Copyright Arm Limited, https://gitlab.arm.com/kleidi/kleidicv
+- FlatBuffers 23.5.9, Copyright Google Inc., https://github.com/google/flatbuffers
+- cpufeatures, Copyright (C) 2016 The Android Open Source Project
+
+LLVM libc++ (libc++_shared.so), under the Apache License 2.0 with LLVM Exceptions (below the
+license text)
+Copyright the LLVM Project contributors
+https://libcxx.llvm.org
+
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -198,3 +210,19 @@ Third party copyrights are property of their respective owners.
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
+
+---- LLVM Exceptions to the Apache 2.0 License ----
+
+As an exception, if, as a result of your compiling your source code, portions
+of this Software are embedded into an Object form of such source code, you
+may redistribute such embedded portions in such Object form without complying
+with the conditions of Sections 4(a), 4(b) and 4(d) of the License.
+
+In addition, if you combine or link compiled forms of this Software with
+software that is licensed under the GPLv2 ("Combined Software") and if a
+court of competent jurisdiction determines that the patent provision (Section
+3), the indemnity provision (Section 9) or other Section of the License
+conflicts with the conditions of the GPLv2, you may retroactively and
+prospectively choose to deem waived or otherwise exclude such Section(s) of
+the License, but only in their entirety and only with respect to the Combined
+Software.
