@@ -36,6 +36,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.OutlineButton
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictBanner
 import io.github.kwyrzyk.puzzlevision.ui.scan.NO_MENU_EVENTS
 import io.github.kwyrzyk.puzzlevision.ui.scan.PREVIEW_CHOICE
@@ -65,7 +66,11 @@ fun ResultScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(puzzles, choice, events.menus)
+        val info = rememberScreenInfo(
+            stringResource(R.string.info_title_result),
+            stringResource(R.string.info_result)
+        )
+        PickedHeader(puzzles, choice, events.menus, info)
         when (state) {
             ResultUiState.Checking -> Box(
                 contentAlignment = Alignment.Center,

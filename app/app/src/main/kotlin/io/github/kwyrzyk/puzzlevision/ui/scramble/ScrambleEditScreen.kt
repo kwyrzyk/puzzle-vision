@@ -39,6 +39,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 import java.time.LocalDateTime
@@ -73,7 +74,8 @@ fun ScrambleEditScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        HeaderTopBar(title, onBackClick = onBack, onInfoClick = {})
+        val info = rememberScreenInfo(title, stringResource(R.string.info_edit))
+        HeaderTopBar(title, onBackClick = onBack, onInfoClick = info)
         ScrambleTiles(
             state.tiles,
             state.cursorGap,

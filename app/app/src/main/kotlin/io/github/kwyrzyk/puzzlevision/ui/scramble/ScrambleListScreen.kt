@@ -56,6 +56,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -79,7 +80,12 @@ fun ScrambleListScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        HeaderTopBar(stringResource(R.string.scrambles_title), events.onBack, onInfoClick = {}) {
+        val info =
+            rememberScreenInfo(
+                stringResource(R.string.scrambles_title),
+                stringResource(R.string.info_scrambles)
+            )
+        HeaderTopBar(stringResource(R.string.scrambles_title), events.onBack, onInfoClick = info) {
             if (state.days.isNotEmpty()) {
                 ListIconButton(
                     R.drawable.ic_delete,

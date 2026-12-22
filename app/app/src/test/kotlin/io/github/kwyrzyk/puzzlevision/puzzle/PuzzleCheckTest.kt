@@ -1,5 +1,6 @@
 package io.github.kwyrzyk.puzzlevision.puzzle
 
+import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Decoder
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Notation
@@ -18,7 +19,8 @@ class PuzzleCheckTest {
         scan,
         Cube3x3Vision(),
         SquareGuide,
-        PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView)
+        PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView),
+        R.string.info_scan_3x3
     )
 
     /** Readings of every view of the plan for the cube after [scramble]. */

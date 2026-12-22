@@ -54,6 +54,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.bars.BarButtonSize
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.cornerMarks
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -78,7 +79,12 @@ fun ScanScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        PickedHeader(puzzles, choice, events.menus)
+        val puzzleInfo = puzzles.picked.scanSetup?.info?.let { stringResource(it) }
+        val info = rememberScreenInfo(
+            stringResource(R.string.info_title_scan),
+            listOfNotNull(stringResource(R.string.info_scan), puzzleInfo).joinToString("\n\n")
+        )
+        PickedHeader(puzzles, choice, events.menus, info)
         CameraPermissionGate(
             Modifier
                 .fillMaxWidth()

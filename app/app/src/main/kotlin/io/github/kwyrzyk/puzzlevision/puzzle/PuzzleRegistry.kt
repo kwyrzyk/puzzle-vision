@@ -30,7 +30,9 @@ class ScanSetup<F : Enum<F>, R>(
     val scan: PuzzleScan<F, R>,
     val vision: PuzzleVision<R>,
     val guide: ScanGuide,
-    private val check: ScanCheck<F, R>
+    private val check: ScanCheck<F, R>,
+    /** How to hold this puzzle, after the common info of the scan. */
+    @param:StringRes val info: Int
 ) {
     /** [captures] of the views of [scan] in order; slow. */
     fun decode(captures: List<List<R>>) = check.decode(scan.plan, captures)
@@ -75,7 +77,8 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                         Cube3x3Scan(),
                         Cube3x3Vision(),
                         SquareGuide,
-                        PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView)
+                        PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView),
+                        R.string.info_scan_3x3
                     )
                 ),
                 RegisteredPuzzle(
@@ -89,7 +92,8 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                         ClockScan(),
                         ClockVision(),
                         ClockGuide,
-                        PuzzleCheck(Clock, ClockDecoder(), ClockStateView)
+                        PuzzleCheck(Clock, ClockDecoder(), ClockStateView),
+                        R.string.info_scan_clock
                     )
                 )
             )

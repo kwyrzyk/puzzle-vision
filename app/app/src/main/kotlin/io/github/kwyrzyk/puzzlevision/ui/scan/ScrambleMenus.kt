@@ -41,8 +41,13 @@ class ScrambleMenuEvents(
 
 /** Top bar of the scan and the result, then the picked scramble on a place of a fixed height. */
 @Composable
-fun PickedHeader(puzzles: PuzzleChoice, choice: ScrambleChoice, menus: ScrambleMenuEvents) {
-    ChoiceTopBar(onSettingsClick = menus.onOpenSettings, onInfoClick = {}) { PuzzleMenu(puzzles) }
+fun PickedHeader(
+    puzzles: PuzzleChoice,
+    choice: ScrambleChoice,
+    menus: ScrambleMenuEvents,
+    onInfoClick: () -> Unit
+) {
+    ChoiceTopBar(onSettingsClick = menus.onOpenSettings, onInfoClick) { PuzzleMenu(puzzles) }
     val lineHeight = with(LocalDensity.current) { MonoStyles.Scramble.lineHeight.toDp() }
     Box(
         contentAlignment = Alignment.CenterStart,

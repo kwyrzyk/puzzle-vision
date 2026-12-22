@@ -55,6 +55,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PREVIEW_PUZZLES
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
@@ -89,7 +90,12 @@ fun ScrambleCaptureScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        HeaderTopBar(stringResource(R.string.new_scramble), events.onBack, onInfoClick = {})
+        val info =
+            rememberScreenInfo(
+                stringResource(R.string.new_scramble),
+                stringResource(R.string.info_capture)
+            )
+        HeaderTopBar(stringResource(R.string.new_scramble), events.onBack, onInfoClick = info)
         PuzzleMenu(puzzles, Modifier.fillMaxWidth())
         SourceTabs(events)
         val area = Modifier

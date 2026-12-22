@@ -33,6 +33,7 @@ import io.github.kwyrzyk.puzzlevision.ui.components.bars.ChoiceChip
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.MenuChip
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.MenuItem
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -72,18 +73,17 @@ fun SettingsScreen(state: SettingsState, events: SettingsEvents, modifier: Modif
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        HeaderTopBar(stringResource(R.string.settings), events.onBack, onInfoClick = {})
+        val info = rememberScreenInfo(
+            stringResource(R.string.settings),
+            stringResource(R.string.info_settings)
+        )
+        HeaderTopBar(stringResource(R.string.settings), events.onBack, info)
         Column(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.verticalScroll(rememberScrollState())
         ) {
             state.language?.let { LanguageRow(it, events.onLanguage) }
             Section(stringResource(R.string.scramble_lengths)) {
-                Text(
-                    stringResource(R.string.scramble_lengths_detail),
-                    color = Palette.TextSecondary,
-                    style = MaterialTheme.typography.labelMedium
-                )
                 state.lengths.forEachIndexed { index, puzzle ->
                     LengthsRow(puzzle) { events.onLengths(index, it) }
                 }

@@ -3,7 +3,6 @@
     <string name="language">Język</string>
     <string name="language_system">Systemowy (%1$s)</string>
     <string name="scramble_lengths">Długość scrambla</string>
-    <string name="scramble_lengths_detail">Scramble o innej długości dostaje ostrzeżenie; według niej zdjęcie dzieli się na scramble.</string>
     <string name="default_lengths">Domyślna</string>
     <string name="cd_fewer">Mniej</string>
     <string name="cd_more">Więcej</string>
@@ -113,4 +112,15 @@
         <item quantity="many">%d scrambli</item>
         <item quantity="other">%d scrambla</item>
     </plurals>
+    <string name="info_title_scan">Skan</string>
+    <string name="info_title_result">Wynik</string>
+    <string name="info_scan">Umieść ścianę układanki w ramce. Zdjęcie zrobi się samo, gdy obraz będzie stabilny. Potem obróć układankę zgodnie ze strzałkami. Unikaj cieni, odblasków i zasłaniania pól palcami.</string>
+    <string name="info_scan_3x3">Sugerowane jest, aby zacząć od białego środka u góry i zielonego z przodu, ale skan działa w każdym ułożeniu i przy każdym układzie kolorów.</string>
+    <string name="info_scan_clock">Najpierw przód, potem tył. Trzymaj zegar prosto, z całą tarczą w ramce.</string>
+    <string name="info_result">Porównanie odczytanego stanu z wybranym scramblem. Różnice są ponumerowane na siatce i w tabeli. Stan niemożliwy oznacza, że któreś pole odczytano źle. Zeskanuj wtedy ponownie.</string>
+    <string name="info_scrambles">Scramble pogrupowane w sesje. Kliknij scramble, aby wybrać go do skanu. Kliknij ołówek, aby edytować, a „Dodaj scramble”, aby dodać nowy.</string>
+    <string name="info_capture">Jeden: ustaw pasek na scramblu i zrób zdjęcie. Algorytm odczyta jeden scramble zgodnie z notacją. Wiele: zdjęcie grupy scrambli. Algorytm spróbuje rozpoznać każdy z nich. Galeria: zdjęcie z telefonu. Klawiatura: wpisanie ręczne.</string>
+    <string name="info_choice">Kliknij scramble na zdjęciu lub na liście, aby go zaznaczyć. Kliknij ołówek, aby poprawić odczyt. Po kliknięciu „Dodaj” wybrane scramble zostaną zapisane w kolejności od góry.</string>
+    <string name="info_edit">Wpisz ruchy klawiszami. Kliknij ruch, aby go zaznaczyć. Kliknij ponownie, aby szybko zmienić wariant ruchu. Żółte oznaczenie to ruchy do połączenia albo nietypowa długość. Można zapisać mimo to.</string>
+    <string name="info_settings">Scramble o innej liczbie ruchów niż ustawiona dostaje ostrzeżenie. Według tej długości zdjęcie z kilkoma scramblami dzieli się na pojedyncze.</string>
 </resources>

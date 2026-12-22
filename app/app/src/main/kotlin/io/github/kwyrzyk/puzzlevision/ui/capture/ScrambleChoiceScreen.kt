@@ -52,6 +52,7 @@ import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.core.store.Session
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
+import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.scramble.SaveTargetPicker
 import io.github.kwyrzyk.puzzlevision.ui.scramble.SaveTargetSaver
 import io.github.kwyrzyk.puzzlevision.ui.scramble.SessionNameDialog
@@ -88,7 +89,8 @@ fun ScrambleChoiceScreen(
             .safeDrawingPadding()
             .padding(16.dp)
     ) {
-        HeaderTopBar(title, events.onBack, onInfoClick = {})
+        val info = rememberScreenInfo(title, stringResource(R.string.info_choice))
+        HeaderTopBar(title, events.onBack, onInfoClick = info)
         Text(
             stringResource(R.string.choose_scramble),
             color = Palette.TextSecondary,
