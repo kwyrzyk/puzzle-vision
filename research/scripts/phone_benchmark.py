@@ -1,7 +1,7 @@
 """Time TFLite models on a phone with benchmark_model of LiteRT (TFLite).
 
 Models: models/tflite/*.tflite by default (the YOLO models of notebook 3.6, section *Export for
-the phone*); with --models models/tflite-ocr --suffix -ocr the OCR models of notebook 3.4
+the phone*); with --models models/tflite-ocr --suffix=-ocr the OCR models of notebook 3.4
 (converted by scripts/ocr_to_tflite.py). Configurations:
 CPU (XNNPACK) with 1 and 4 threads for every precision, the GPU delegate for float32 (it
 computes in half precision itself). NNAPI is left out: deprecated since Android 15 and its
@@ -16,7 +16,7 @@ Usage (phone connected with USB debugging; from WSL the Windows adb works):
     uv run python scripts/phone_benchmark.py --adb adb.exe
     uv run python scripts/phone_benchmark.py --adb adb.exe --runs 20 --pause 5  # quick
     uv run python scripts/phone_benchmark.py --adb adb.exe --models models/tflite-ocr \
-        --suffix -ocr --glob "*_float32.tflite" --configs "CPU 4,GPU" --runs 20 --warmup 3
+        --suffix=-ocr --glob "*_float32.tflite" --configs "CPU 4,GPU" --runs 20 --warmup 3
 """
 
 import argparse
