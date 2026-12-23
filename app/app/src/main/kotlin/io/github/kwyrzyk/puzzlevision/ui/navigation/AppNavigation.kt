@@ -191,7 +191,7 @@ fun AppNavigation() {
                         }
                     },
                     fixesCandidate = key.candidate != null,
-                    puzzles = puzzleChoice.takeIf { key.isNew },
+                    puzzles = puzzleChoice.takeIf { key.isTyped },
                     lengths = app.lengthsOf(PuzzleId(key.puzzle))
                 )
             }

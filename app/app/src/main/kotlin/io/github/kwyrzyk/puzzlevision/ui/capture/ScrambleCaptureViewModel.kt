@@ -150,11 +150,13 @@ class ScrambleCaptureViewModel<P>(
 
     private fun one(found: FoundScramble?) = found?.let(::read) ?: CaptureStep.NoScramble(false)
 
-    private fun choice(photo: P, found: List<FoundScramble>): CaptureStep<P> = when (found.size) {
-        0 -> CaptureStep.NoScramble(true, picked != null)
-        1 -> read(found.single())
-        else -> CaptureStep.Found(photo, found)
-    }
+    /** Even one scramble is shown on the photo: only the band leads straight to the edit. */
+    private fun choice(photo: P, found: List<FoundScramble>): CaptureStep<P> =
+        if (found.isEmpty()) {
+            CaptureStep.NoScramble(true, picked != null)
+        } else {
+            CaptureStep.Found(photo, found)
+        }
 
     private fun read(found: FoundScramble) = CaptureStep.Read(found.moves.joinToString(" "))
 

@@ -61,7 +61,7 @@
     <string name="pick_another">Wybierz inne</string>
     <string name="scan_picked">Skanuj</string>
     <string name="cd_turn_photo">Obróć o 90°</string>
-    <string name="no_scramble_found_picked_detail">Obróć zdjęcie tak, aby tekst był poziomo, albo wybierz inne.</string>
+    <string name="no_scramble_found_picked_detail">Obróć zdjęcie, aby tekst był poziomo, oraz upewnij się, że wybrałeś właściwą układankę.</string>
     <string name="cd_state_preview">Podgląd stanu</string>
     <string name="cd_swap_preview">Zamień zdjęcie i podgląd stanu</string>
     <string name="cd_take_photo">Zrób zdjęcie</string>

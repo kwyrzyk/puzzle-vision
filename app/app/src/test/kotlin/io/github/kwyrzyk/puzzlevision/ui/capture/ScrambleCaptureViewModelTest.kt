@@ -114,9 +114,10 @@ class ScrambleCaptureViewModelTest {
     }
 
     @Test
-    fun aSingleScrambleOfManyIsTakenAtOnce() = runTest {
+    fun aSingleScrambleOfManyIsShownForTheChoice() = runTest {
         val viewModel = viewModel().apply { pickMode(many = true) }
-        assertEquals(CaptureStep.Read("A"), stepAfter("A", viewModel))
+        val found = stepAfter("A", viewModel)
+        assertEquals(1, (found as CaptureStep.Found).scrambles.size)
         assertTrue(places.saved.isEmpty())
     }
 

@@ -37,6 +37,9 @@ sealed interface Screen : NavKey {
     ) : Screen {
         /** Neither saved nor read on a photo with others. */
         val isNew get() = scrambleId == null && candidate == null
+
+        /** Typed from the start: the only case where the puzzle may change, OCR depends on it. */
+        val isTyped get() = isNew && initialText.isEmpty()
     }
 
     @Serializable

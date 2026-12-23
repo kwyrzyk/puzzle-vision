@@ -67,7 +67,7 @@
     <string name="pick_another">Pick another</string>
     <string name="scan_picked">Scan</string>
     <string name="cd_turn_photo">Rotate by 90°</string>
-    <string name="no_scramble_found_picked_detail">Rotate the photo so that the text is level, or pick another one.</string>
+    <string name="no_scramble_found_picked_detail">Rotate the photo so that the text is level, and make sure you picked the right puzzle.</string>
     <string name="cd_state_preview">State preview</string>
     <string name="cd_swap_preview">Swap the photo and the state preview</string>
     <string name="cd_take_photo">Take a photo</string>
