@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timer</title>
+  <link id="style" rel="stylesheet" href="css/1.css">
+  <style>
+    /* Same for every layout; each layout hides one language with .pl or .en */
+    #layouts {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="main">
+    <div id="header">
+      <span id="title"><span class="en">Cube Timer</span><span class="pl">Stoper</span></span>
+      <label id="puzzle">
+        <span class="en">Puzzle:</span><span class="pl">Kostka:</span>
+        <select onchange="setPuzzle(this.value)">
+          <option>3x3x3</option>
+          <option>2x2x2</option>
+          <option>4x4x4</option>
+          <option>5x5x5</option>
+          <option>Clock</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="scramble-box">
+      <div id="scramble-label">
+        <span class="en">Scramble</span><span class="pl">Scramble nr</span>
+        <span id="number"></span>
+      </div>
+      <div id="scramble"></div>
+      <button id="prev" onclick="previous()">
+        <span class="en">Previous</span><span class="pl">Poprzedni</span>
+      </button>
+      <button id="next" onclick="next()">
+        <span class="en">Next</span><span class="pl">Następny</span>
+      </button>
+    </div>
+
+    <div id="timer">12.47</div>
+    <div id="stats">
+      <span class="en">ao5: 13.08 &nbsp; best: 10.92</span>
+      <span class="pl">śr. z 5: 13,08 &nbsp; najlepszy: 10,92</span>
+    </div>
+
+    <div id="times-box">
+      <div id="times-title"><span class="en">Times</span><span class="pl">Lista wyników</span></div>
+      <table id="times">
+        <tr><th>#</th><th><span class="en">Time</span><span class="pl">Czas</span></th></tr>
+        <tr><td>5</td><td>12.47</td></tr>
+        <tr><td>4</td><td>14.03</td></tr>
+        <tr><td>3</td><td>10.92</td></tr>
+        <tr><td>2</td><td>13.75</td></tr>
+        <tr><td>1</td><td>15.21</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="layouts">
+    <button onclick="setLayout(1)">1</button>
+    <button onclick="setLayout(2)">2</button>
+    <button onclick="setLayout(3)">3</button>
+    <button onclick="setLayout(4)">4</button>
+    <button onclick="setLayout(5)">5</button>
+  </div>
+
+  <script>
+    // TNoodle sets U-Y (1-5, E1, E2) in data/raw/metadata/scrambles.csv, 3x3 and Clock;
+    // the number on screen is the index + 1. Other puzzles in the list show the 3x3 ones.
+    const scrambles = {
+      "3x3x3": [
+        "F2 R2 D R2 D' F2 R2 D L2 B' U R' F' L' F D2 B' R2 D'",
+        "B2 R2 U2 R2 F2 R2 U2 B F L' U B D' U2 B' D' L2 U R2",
+        "R B2 D L2 R2 B L2 F' D2 L2 F L2 F2 D' R2 D' F' L D F",
+        "L' F D B L2 D L F2 R2 U2 D' F2 D R2 D2 B2 L2 R F'",
+        "B D2 L2 B' L2 D2 U2 F2 D2 F' U2 F2 U L F' R D' F' R' B D2",
+        "L2 D' F2 D' F2 R2 D' L2 U F2 R D2 B R B2 D' R' F' L' D'",
+        "R' F L2 U2 B L2 U2 B' D2 U2 L2 B2 L' B U' R2 B F' D'",
+        "U2 R2 D F R2 D2 R2 D' B2 R2 U' R2 U' L R' D L D2 R2 F'",
+        "U' D2 B' U' F2 B D R' B U2 D2 R2 F D2 R2 U2 F2 U",
+        "F' D R' U2 F D2 F' U R2 U2 D2 R' L D2 R' U2 R' U2 D2",
+        "F2 D L2 D' B2 R2 F2 U R2 D F2 U L' U' F' U2 B L' D2 R U'",
+        "D2 B R2 D L2 D R2 D L2 F U2 R' F U2 B' D' L D",
+        "D' F2 U' R2 U2 R2 D R2 B2 D' L2 R' B' F' L U' L' D R U' B'",
+        "F R2 U B2 D' F L' F2 R2 L' F2 L' F2 U2 D2 R' U2 R D",
+        "R2 D' F2 R2 U2 B D2 F2 D2 F U2 R' U' L' F U' R2 U B'",
+        "L2 D' R2 D R2 F2 L2 U B' L U L2 R2 F L U' L",
+        "D' L' B2 L' R2 F2 D R2 D U' R2 U R D2 L' D' B L R2",
+        "F' B2 U L' B' D' R2 B' R B2 L F2 R' U2 B2 L2 F2 U' L'",
+        "R B' U2 F' R' U L' B2 R2 B' R2 B L2 B' L2 U2 F2 D' B",
+        "F2 R D' L2 B2 L2 U2 R2 U L2 U2 B' D2 L' F2 U B' U2 R B",
+        "D2 R' D2 F' B L U2 F2 R D' R' F R2 F' B' U2 F2 B' R2",
+        "D L' U' L2 D L2 F2 U2 L2 U B' U2 L B' F R B2 D R2",
+        "R' F D' F2 D R2 U' L2 U' B2 U L' F2 D2 B2 D U' B U",
+        "L' B2 U B2 F2 R2 U R2 U2 B2 R F2 L F L U L2 U' B'",
+        "B' D2 L2 F' R2 U2 B2 F' L2 F' U L' R' U L' U R2 U B L2",
+        "D2 F B R U' D R2 B U' F2 D2 B2 R2 F' R2 F L2 D2 R2 B",
+        "U2 F R' U' B2 U2 B2 R' B2 R B2 D2 U' R' B' L U R D",
+        "U' R' F2 L D B2 F2 R2 B2 D R2 L D2 L' B' D' L' U",
+        "L2 U2 L F2 L' B2 R2 U2 R2 U' F2 L2 B D' L B D2 F' L'",
+        "B2 R' D' U2 R2 D2 L2 B2 U2 B F2 L2 B2 L U' R' B2 U' B R2",
+        "R2 L' D R2 F' B R D' F U L2 U' L2 D' F2 U' F2 L2 R'",
+        "D F U2 R2 L2 D F R U F2 L2 U2 F L2 B2 U2 D B'",
+        "F' D L' F2 D2 F2 R' B2 D2 F2 D2 B' L D2 B2 D L U L2",
+        "L2 U' L' F' U2 L U2 F U2 L' B2 L2 D2 F2 D' F2 L",
+        "D2 B' U' F2 R U' B' L2 U' L B2 L U2 L B2 L2 D2 F D"
+      ],
+      "Clock": [
+        "UR3+ DR2- DL2- UL4- U3- R2- D4- L2- ALL2+ y2 U3- R6+ D3- L4- ALL1+",
+        "UR3- DR6+ DL0+ UL5- U4- R2+ D6+ L6+ ALL1- y2 U5+ R2- D1+ L2+ ALL3+",
+        "UR5- DR1- DL5- UL4- U2+ R5- D2+ L3+ ALL0+ y2 U2+ R5+ D3- L4+ ALL4-",
+        "UR0+ DR0+ DL5+ UL3- U0+ R4- D2- L2+ ALL4+ y2 U1+ R4- D1+ L5- ALL1+",
+        "UR4+ DR5+ DL3+ UL2+ U4+ R4- D2- L0+ ALL4+ y2 U6+ R2+ D3- L4+ ALL5-",
+        "UR2- DR1- DL4+ UL2- U4- R5+ D1- L0+ ALL5- y2 U2+ R2- D1- L5- ALL6+",
+        "UR4+ DR0+ DL5- UL1- U3+ R4- D4+ L2+ ALL2- y2 U3- R5+ D2- L3+ ALL3+",
+        "UR6+ DR0+ DL1- UL2+ U3- R3- D5+ L6+ ALL2+ y2 U5+ R1- D5+ L3- ALL3-",
+        "UR1+ DR0+ DL2- UL6+ U6+ R3+ D1- L3+ ALL4+ y2 U4+ R4- D1+ L3+ ALL6+",
+        "UR5- DR5- DL4+ UL2+ U0+ R0+ D2+ L3+ ALL6+ y2 U3- R2+ D2- L0+ ALL6+",
+        "UR1- DR6+ DL4- UL6+ U1+ R0+ D6+ L1- ALL1+ y2 U2+ R0+ D2- L3- ALL3+",
+        "UR4+ DR0+ DL5- UL3- U0+ R0+ D4- L0+ ALL2+ y2 U3- R5+ D5- L5+ ALL6+",
+        "UR0+ DR6+ DL2- UL2+ U4- R0+ D3+ L0+ ALL5+ y2 U3- R5+ D2+ L3- ALL5+",
+        "UR3- DR1+ DL3- UL5- U2+ R1+ D5- L1+ ALL4+ y2 U6+ R6+ D3- L6+ ALL6+",
+        "UR3- DR5+ DL1- UL6+ U4+ R2+ D3+ L1- ALL3+ y2 U4- R6+ D5+ L3- ALL1+",
+        "UR4+ DR1+ DL5- UL2+ U2+ R3+ D1+ L3- ALL5- y2 U5- R2- D5+ L2+ ALL5+",
+        "UR2+ DR2+ DL2+ UL4+ U6+ R4- D2+ L2+ ALL0+ y2 U1+ R5- D4- L5+ ALL4+",
+        "UR3- DR4+ DL2+ UL3+ U2- R5+ D4- L2+ ALL2+ y2 U1- R6+ D1+ L3+ ALL5-",
+        "UR6+ DR0+ DL1- UL0+ U5+ R6+ D4- L3- ALL1- y2 U3- R2+ D6+ L6+ ALL4-",
+        "UR3+ DR5+ DL4+ UL3+ U5- R0+ D6+ L2- ALL4- y2 U4+ R4+ D0+ L4- ALL2+",
+        "UR5+ DR3+ DL2- UL2+ U0+ R2- D2- L5- ALL2+ y2 U6+ R5+ D2+ L5+ ALL4+",
+        "UR5- DR2+ DL0+ UL4+ U6+ R4- D6+ L4- ALL1- y2 U6+ R4+ D4+ L5+ ALL4-",
+        "UR1- DR5+ DL5+ UL5- U2+ R3- D2- L5- ALL0+ y2 U3- R5+ D5- L3- ALL2+",
+        "UR4+ DR0+ DL5- UL4- U4+ R3+ D2- L1+ ALL5+ y2 U4- R5- D5- L2- ALL5-",
+        "UR6+ DR4- DL3+ UL3+ U5- R1- D3+ L1+ ALL2+ y2 U1- R2- D5+ L1+ ALL2+",
+        "UR5+ DR1+ DL5- UL3- U4+ R1+ D5- L1- ALL2- y2 U5- R2- D4- L4- ALL1-",
+        "UR3+ DR5- DL3+ UL0+ U1- R3- D3+ L5- ALL2+ y2 U5- R2+ D2+ L1+ ALL0+",
+        "UR3- DR0+ DL3- UL0+ U3+ R2+ D4- L6+ ALL4+ y2 U2+ R3+ D4+ L5+ ALL2-",
+        "UR4+ DR6+ DL1- UL1+ U4- R2- D2- L5+ ALL2+ y2 U5- R5- D3- L2+ ALL4-",
+        "UR4- DR2+ DL4+ UL3- U1- R2- D3+ L3+ ALL4+ y2 U1+ R5- D2+ L6+ ALL5+",
+        "UR3+ DR2- DL2- UL3- U6+ R0+ D2- L1+ ALL4- y2 U6+ R0+ D3- L5- ALL1+",
+        "UR3- DR6+ DL2+ UL6+ U2- R5- D6+ L0+ ALL3+ y2 U4+ R1+ D4- L1- ALL5+",
+        "UR4+ DR2- DL5- UL1+ U3- R2- D3- L1- ALL1- y2 U0+ R5- D5- L4- ALL5+",
+        "UR2+ DR4- DL0+ UL6+ U4+ R5+ D1- L0+ ALL4- y2 U5+ R5+ D4- L3+ ALL2-",
+        "UR4+ DR0+ DL2+ UL5+ U1- R0+ D3- L3+ ALL5+ y2 U1+ R1- D4+ L3+ ALL4-"
+      ]
+    };
+
+    let puzzle = "3x3x3";
+    let current = 0;
+
+    function setLayout(n) {
+      document.getElementById("style").href = "css/" + n + ".css";
+    }
+
+    function setPuzzle(name) {
+      puzzle = name in scrambles ? name : "3x3x3";
+      showScramble();
+    }
+
+    function showScramble() {
+      document.getElementById("number").textContent = current + 1;
+      document.getElementById("scramble").textContent = scrambles[puzzle][current];
+    }
+
+    function previous() {
+      current = (current - 1 + 35) % 35;
+      showScramble();
+    }
+
+    function next() {
+      current = (current + 1) % 35;
+      showScramble();
+    }
+
+    showScramble();
+  </script>
+</body>
+</html>

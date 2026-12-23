@@ -17,7 +17,7 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 import org.opencv.core.Point as CvPoint
 
-/** S2 gray + K of notebook 3.3; one instance per [Params], used by one thread */
+/** S2 gray + K of notebook 3.5; one instance per [Params], used by one thread */
 class Detector(val p: Params) {
     private val limits = Shape(
         m1 = 0.17577855863304376,
