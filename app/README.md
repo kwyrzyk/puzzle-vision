@@ -57,12 +57,16 @@ Debug builds log to Logcat, tags `DisMiss.<area>`:
 | tag | what |
 |---|---|
 | `DisMiss.frame` | each analysed frame: time, capture state, every value it is judged by as `name=value/limit` |
-| `DisMiss.scan` | each capture with its time from the first frame, decoding time, whole scan |
-| `DisMiss.ocr` | reading time, mode, scrambles found |
-| `DisMiss.impossible` | readings of all views and the scramble of an impossible state |
+| `DisMiss.scan` | each capture with its time and measures, decoding time, whole scan |
+| `DisMiss.trial` | each result: scramble, times, frames, duplicates, decoded state, verdict; then the readings of each view |
+| `DisMiss.ocr` | each reading (source, turns, time, scrambles); each saved or chosen scramble, as read and as saved |
+
+`DisMiss.trial` and `DisMiss.ocr` lines are `key=value` separated by ` | `, for the test analysis.
+The frame lines fill the log buffer quickly; enlarge it before tests.
 
 ```sh
-adb -s <device> logcat -s DisMiss.frame DisMiss.scan DisMiss.ocr DisMiss.impossible
+adb -s <device> logcat -G 16M
+adb -s <device> logcat -d -s DisMiss.frame DisMiss.scan DisMiss.trial DisMiss.ocr > log.txt
 ```
 
 ## Licenses

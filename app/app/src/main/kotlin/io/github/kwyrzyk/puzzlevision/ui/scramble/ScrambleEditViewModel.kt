@@ -3,6 +3,7 @@ package io.github.kwyrzyk.puzzlevision.ui.scramble
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.core.scramble.Key
 import io.github.kwyrzyk.puzzlevision.core.scramble.Notation
 import io.github.kwyrzyk.puzzlevision.core.scramble.ParseResult
@@ -76,6 +77,9 @@ class ScrambleEditViewModel<M>(
     private val lengths: IntRange = puzzle.editRules.defaultLengths
 ) : ViewModel() {
     private val notation = puzzle.definition.notation
+
+    /** A reading of OCR, if not empty and not a saved scramble; for the test log. */
+    private val readText = initialText.takeIf { editedId == null }.orEmpty()
     private val rules = puzzle.editRules
     private val draft = MutableStateFlow(
         ScrambleDraft.of(notation, parse(savedState[SAVED_MOVES] ?: initialText, notation))
@@ -191,6 +195,17 @@ class ScrambleEditViewModel<M>(
     private fun store(target: SaveTarget) {
         saving = true
         val text = ScrambleText.format(draft.value.moves(), notation)
+        if (readText.isNotEmpty()) {
+            DebugLog.d("ocr") {
+                DebugLog.fields(
+                    "saved" to puzzle.id.value,
+                    // A fix of a scramble of the choice, saved there.
+                    "fix" to !stores,
+                    "read" to readText,
+                    "text" to text
+                )
+            }
+        }
         viewModelScope.launch {
             when {
                 !stores -> {}

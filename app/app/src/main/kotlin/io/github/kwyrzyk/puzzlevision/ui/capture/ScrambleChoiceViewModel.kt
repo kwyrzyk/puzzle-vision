@@ -2,6 +2,7 @@ package io.github.kwyrzyk.puzzlevision.ui.capture
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.core.puzzle.PuzzleId
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleRepository
@@ -88,6 +89,17 @@ class ScrambleChoiceViewModel<P>(
     private fun store(target: SaveTarget) {
         adding = true
         val texts = choice.candidates.value.filter { it.picked }.map { it.text }
+        choice.candidates.value.forEachIndexed { index, candidate ->
+            DebugLog.d("ocr") {
+                DebugLog.fields(
+                    "chosen" to puzzle.value,
+                    "index" to index,
+                    "picked" to candidate.picked,
+                    "read" to choice.read[index],
+                    "saved" to candidate.text
+                )
+            }
+        }
         viewModelScope.launch {
             var next = target
             for (text in texts) {

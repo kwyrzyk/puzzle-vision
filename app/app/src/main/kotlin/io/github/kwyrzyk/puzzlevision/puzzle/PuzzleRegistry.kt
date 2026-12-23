@@ -48,7 +48,7 @@ class RegisteredPuzzle<M>(
     @StringRes val name: Int,
     @DrawableRes val icon: Int,
     /** Of the state preview: the puzzle's net. */
-    @DrawableRes val netIcon: Int,
+    @param:DrawableRes val netIcon: Int,
     val preview: ScramblePreview,
     /** Null while the puzzle has no live scan. */
     val scanSetup: ScanSetup<*, *>? = null

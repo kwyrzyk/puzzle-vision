@@ -17,6 +17,9 @@ class PhotoChoice<P>(val photo: P, found: List<FoundScramble>) {
     )
     val candidates: StateFlow<List<Candidate>> = mutableCandidates.asStateFlow()
 
+    /** As read, before fixes; for the test log. */
+    val read = found.map { it.moves.joinToString(" ") }
+
     fun toggle(index: Int) = change(index) { it.copy(picked = !it.picked) }
 
     /** [text] fixed by hand; the scramble gets picked. */

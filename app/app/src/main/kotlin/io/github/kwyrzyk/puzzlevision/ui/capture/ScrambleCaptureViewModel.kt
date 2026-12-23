@@ -65,6 +65,9 @@ class ScrambleCaptureViewModel<P>(
     /** The gallery is open or its picture is shown. */
     private var gallery = false
 
+    /** Quarter turns of the picture shown, for the test log. */
+    private var turns = 0
+
     init {
         // While the user aims.
         viewModelScope.launch { detector.prepare() }
@@ -94,6 +97,7 @@ class ScrambleCaptureViewModel<P>(
     fun pick(photo: P) {
         if (state.value.step != CaptureStep.Taking) return
         picked = photo
+        turns = 0
         show(CaptureStep.Picked(photo))
     }
 
@@ -114,6 +118,7 @@ class ScrambleCaptureViewModel<P>(
     fun replacePicked(photo: P) {
         if (state.value.step !is CaptureStep.Picked) return
         picked = photo
+        turns++
         show(CaptureStep.Picked(photo))
     }
 
@@ -140,9 +145,18 @@ class ScrambleCaptureViewModel<P>(
                 listOfNotNull(detector.detectOne(photo))
             }
             DebugLog.d("ocr") {
-                "${System.nanoTime() / 1_000_000 - start} ms, whole: $whole, found: ${found.map {
-                    it.moves.joinToString(" ")
-                }}"
+                DebugLog.fields(
+                    "read" to puzzle.value,
+                    "source" to when {
+                        gallery -> "gallery"
+                        whole -> "many"
+                        else -> "band"
+                    },
+                    "turns" to turns,
+                    "ms" to System.nanoTime() / 1_000_000 - start,
+                    "found" to found.size,
+                    "scrambles" to found.joinToString(" / ") { it.moves.joinToString(" ") }
+                )
             }
             show(if (whole) choice(photo, found) else one(found.firstOrNull()))
         }

@@ -12,7 +12,6 @@ import io.github.kwyrzyk.puzzlevision.core.scan.FrameLimit
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameReading
 import io.github.kwyrzyk.puzzlevision.puzzle.CheckedScan
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
-import io.github.kwyrzyk.puzzlevision.ui.components.verdict.VerdictKind
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultUiState
 import io.github.kwyrzyk.puzzlevision.vision.SquareCut
 import io.github.kwyrzyk.puzzlevision.vision.ViewScanner
@@ -71,6 +70,26 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     /** ms; the face just captured is still in view while the puzzle turns. */
     private var capturedAt: Long? = null
 
+    // For the test log, on the frame thread.
+
+    /** ms of entering the screen or of the last reset: the time to the result counts from it. */
+    @Volatile
+    private var openedAt = now()
+
+    /** ms each frame took. */
+    private val frameTimes = mutableListOf<Long>()
+
+    /** ms from the first frame. */
+    private val captureTimes = mutableListOf<Long>()
+
+    /** Times a duplicate view was held. */
+    private var duplicates = 0
+    private var wasDuplicate = false
+
+    /** Scans of this screen; main thread. */
+    private var trial = 0
+    private var resets = 0
+
     val state: StateFlow<ScanUiState> = mutableState.asStateFlow()
 
     private val mutableResult = MutableStateFlow<ResultUiState?>(null)
@@ -94,7 +113,17 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     /** Compares the scan with [scramble], again if it was decoded already; main thread. */
     fun pick(scramble: String?) {
         this.scramble = scramble
-        checked?.let { mutableResult.value = it.against(scramble) }
+        checked?.let {
+            mutableResult.value = it.against(scramble)
+            // The same scan against another scramble.
+            DebugLog.d("trial") {
+                DebugLog.fields(
+                    "n" to trial,
+                    "picked" to scramble,
+                    *it.describe(scramble).toTypedArray()
+                )
+            }
+        }
     }
 
     /** Main thread. */
@@ -102,11 +131,17 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         checking?.cancel()
         checked = null
         mutableResult.value = null
+        resets++
         executor.execute {
             autoCapture.reset()
             scanStart = null
             duplicate = false
             capturedAt = null
+            openedAt = now()
+            frameTimes.clear()
+            captureTimes.clear()
+            duplicates = 0
+            wasDuplicate = false
             mutableState.value = start()
         }
     }
@@ -138,6 +173,9 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         val view = scanner.read(upright, template)
         upright.release()
         val capture = autoCapture.onFrame(FrameReading(timeMs, view))
+        val isDuplicate = capture is CaptureState.Duplicate
+        if (isDuplicate && !wasDuplicate) duplicates++
+        wasDuplicate = isDuplicate
         when (capture) {
             is CaptureState.Duplicate -> {
                 if (!since(timeMs, QUIET_MS)) duplicate = true
@@ -146,18 +184,21 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
             is CaptureState.Captured -> {
                 duplicate = false
                 capturedAt = timeMs
+                captureTimes += frameStart - (scanStart ?: frameStart)
                 DebugLog.d("scan") {
-                    "capture ${autoCapture.captures.size}/${views.size} at ${frameStart - (scanStart ?: frameStart)} ms"
+                    val count = "${autoCapture.captures.size}/${views.size}"
+                    "capture $count at ${captureTimes.last()} ms, " +
+                        autoCapture.measures.joinToString(" ")
                 }
                 if (autoCapture.captures.size == views.size) decode(autoCapture.captures.toList())
             }
 
             else -> {}
         }
+        frameTimes += now() - frameStart
         DebugLog.d("frame") {
             val measures = view.detection.measures + autoCapture.measures
-            val ms = System.nanoTime() / 1_000_000 - frameStart
-            "$ms ms, ${capture::class.simpleName}, ${measures.joinToString(" ")}"
+            "${frameTimes.last()} ms, ${capture::class.simpleName}, ${measures.joinToString(" ")}"
         }
         val captured = autoCapture.captures.size
         val confirming = since(timeMs, TURN_MS)
@@ -192,29 +233,80 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
 
     private fun decode(captures: List<List<R>>) {
         mutableResult.value = ResultUiState.Checking
-        val start = scanStart
+        // Frame thread: copied before the next frame or reset.
+        val times = Times(
+            openedAt,
+            scanStart ?: now(),
+            captureTimes.toList(),
+            frameTimes.sorted(),
+            duplicates
+        )
         checking = viewModelScope.launch(Dispatchers.Default) {
-            val decodeStart = System.nanoTime() / 1_000_000
+            val decodeStart = now()
             val scan = setup.decode(captures)
-            val end = System.nanoTime() / 1_000_000
+            val end = now()
             DebugLog.d("scan") {
-                "decoded in ${end - decodeStart} ms, scan ${start?.let { end - it }} ms"
+                "decoded in ${end - decodeStart} ms, scan ${end - times.scanStart} ms"
             }
             // On the main thread, as pick and reset: a reset cancels it before or clears it after.
             withContext(Dispatchers.Main) {
                 checked = scan
-                val result = scan.against(scramble)
-                if (result.verdict?.kind == VerdictKind.Impossible) logImpossible(captures)
-                mutableResult.value = result
+                mutableResult.value = scan.against(scramble)
+                logTrial(scan, captures, times, decodeMs = end - decodeStart, end = end)
             }
         }
     }
 
-    /** Readings of an impossible state, to find out why on the final tests. */
-    private fun logImpossible(captures: List<List<R>>) = DebugLog.d("impossible") {
-        val views = captures.withIndex().joinToString("\n") { (i, values) -> "view $i: $values" }
-        "scramble: $scramble\n$views"
+    private class Times(
+        val openedAt: Long,
+        val scanStart: Long,
+        val captures: List<Long>,
+        val sortedFrames: List<Long>,
+        val duplicates: Int
+    )
+
+    /** One scan for the test analysis: the result, its times and the readings of each view. */
+    private fun logTrial(
+        scan: CheckedScan,
+        captures: List<List<R>>,
+        times: Times,
+        decodeMs: Long,
+        end: Long
+    ) {
+        trial++
+        DebugLog.d("trial") {
+            val frames = times.sortedFrames
+            val lastCapture = times.scanStart + (times.captures.lastOrNull() ?: 0)
+            DebugLog.fields(
+                "n" to trial,
+                // 6 for the 3x3, 2 for the Clock.
+                "views" to views.size,
+                "scramble" to scramble,
+                "resets" to resets,
+                "to_result_ms" to end - times.openedAt,
+                "scan_ms" to end - times.scanStart,
+                "verdict_ms" to end - lastCapture,
+                "decode_ms" to decodeMs,
+                "captures_ms" to times.captures.joinToString(","),
+                "frames" to frames.size,
+                "frame_ms_median" to frames.getOrNull(frames.size / 2),
+                "frame_ms_p90" to frames.getOrNull(frames.size * 9 / 10),
+                "duplicates" to times.duplicates,
+                *scan.describe(scramble).toTypedArray()
+            )
+        }
+        captures.forEachIndexed { index, values ->
+            DebugLog.d("trial") {
+                DebugLog.fields(
+                    "n" to trial,
+                    "view" to index,
+                    "readings" to values
+                )
+            }
+        }
     }
+
+    private fun now() = System.nanoTime() / 1_000_000
 
     /** Less than [ms] after the last capture. */
     private fun since(timeMs: Long, ms: Int) = capturedAt?.let { timeMs - it < ms } ?: false
