@@ -33,6 +33,7 @@ import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockFace
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
+import kotlin.math.roundToInt
 
 /** A cell of a 2D net; [bounds] in net units, [mark] numbers a difference. */
 data class NetCell(
@@ -64,7 +65,7 @@ private fun NetFace.frame(): Rect {
 }
 
 /**
- * 2D net of any puzzle, scaled to the available width. Labels sit above their faces in one line
+ * 2D net of any puzzle, scaled to the available width (and height, if bounded). Labels sit above their faces in one line
  * of text reserved at the top, so labelled faces belong to the top row.
  */
 @Composable
@@ -82,11 +83,26 @@ fun PuzzleNet(faces: List<NetFace>, modifier: Modifier = Modifier, maxNetWidth: 
         0.dp
     }
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val unit = min(maxWidth, maxNetWidth) / width
+        val byWidth = min(maxWidth, maxNetWidth) / width
+        // In a bounded box, e.g. the place of the keyboard, the height limits it too.
+        val unit = if (constraints.hasBoundedHeight) {
+            min(byWidth, (maxHeight - labelSpace) / height)
+        } else {
+            byWidth
+        }
+        val density = LocalDensity.current
+        val unitPx = with(density) { unit.toPx() }
+        val labelPx = with(density) { labelSpace.roundToPx() }
+        // Edges on whole pixels: at fractions the stickers and their borders look blurred.
+        val px = { value: Float -> (unitPx * value).roundToInt() }
         val place = { r: Rect ->
-            Modifier
-                .offset(unit * (r.left - left), labelSpace + unit * (r.top - top))
-                .size(unit * r.width, unit * r.height)
+            val x0 = px(r.left - left)
+            val y0 = px(r.top - top)
+            with(density) {
+                Modifier
+                    .offset(x0.toDp(), (labelPx + y0).toDp())
+                    .size((px(r.right - left) - x0).toDp(), (px(r.bottom - top) - y0).toDp())
+            }
         }
         Box(Modifier.size(unit * width, labelSpace + unit * height)) {
             faces.zip(frames).forEach { (face, frame) ->

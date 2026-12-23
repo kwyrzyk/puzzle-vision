@@ -49,4 +49,10 @@ class ScrambleTextTest {
     fun `invalid token repeated is reported at its first place`() {
         assertEquals(ParseResult.Invalid(1, "x"), parse("a x x"))
     }
+
+    @Test
+    fun `complete moves skip a move being typed wherever it is`() {
+        assertEquals(listOf("a", "b", "a"), ScrambleText.completeMoves("a c b a", TwoMoveNotation))
+        assertEquals(emptyList<String>(), ScrambleText.completeMoves("", TwoMoveNotation))
+    }
 }

@@ -19,7 +19,9 @@ data class ScrambleChoiceState(
     /** The new session needs a name: [ScrambleChoiceViewModel.nameSession]. */
     val namingSession: Boolean = false,
     /** Stored; the screen can leave. */
-    val added: Boolean = false
+    val added: Boolean = false,
+    /** Index of the candidate whose state is shown, the last tapped. */
+    val previewed: Int = 0
 ) {
     val pickedCount get() = candidates.count { it.picked }
 }
@@ -32,25 +34,38 @@ class ScrambleChoiceViewModel<P>(
 ) : ViewModel() {
     private val step = MutableStateFlow(Step.Picking)
 
+    private val previewed = MutableStateFlow(0)
+
     private enum class Step { Picking, Naming, Added }
 
     /** From the first store on: further adds are ignored, e.g. a double tap. */
     private var adding = false
 
     val state: StateFlow<ScrambleChoiceState> =
-        combine(choice.candidates, repository.sessions(puzzle), step) {
+        combine(choice.candidates, repository.sessions(puzzle), step, previewed) {
                 candidates,
                 sessions,
-                step
+                step,
+                previewed
             ->
-            ScrambleChoiceState(candidates, sessions, step == Step.Naming, step == Step.Added)
+            ScrambleChoiceState(
+                candidates,
+                sessions,
+                step == Step.Naming,
+                step == Step.Added,
+                previewed
+            )
         }.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
             ScrambleChoiceState(choice.candidates.value, emptyList())
         )
 
-    fun toggle(index: Int) = choice.toggle(index)
+    /** Picks or drops the candidate at [index] and shows its state. */
+    fun toggle(index: Int) {
+        choice.toggle(index)
+        previewed.value = index
+    }
 
     /** The picked scrambles, from the top; a new session without a name is named first. */
     fun add(target: SaveTarget) {

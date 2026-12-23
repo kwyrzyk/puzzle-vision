@@ -3,6 +3,7 @@ package io.github.kwyrzyk.puzzlevision.ui.capture
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,6 +48,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -51,7 +57,9 @@ import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.scan.Point
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.core.store.Session
+import io.github.kwyrzyk.puzzlevision.puzzle.ScramblePreview
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
+import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
 import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.scramble.SaveTargetPicker
 import io.github.kwyrzyk.puzzlevision.ui.scramble.SaveTargetSaver
@@ -76,6 +84,8 @@ fun ScrambleChoiceScreen(
     state: ScrambleChoiceState,
     photo: Bitmap,
     title: String,
+    /** The state of the previewed scramble. */
+    preview: ScramblePreview,
     events: ScrambleChoiceEvents,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +106,13 @@ fun ScrambleChoiceScreen(
             color = Palette.TextSecondary,
             style = MaterialTheme.typography.labelMedium
         )
-        OutlinedPhoto(photo, state.candidates, events.onToggle, Modifier.weight(1f).fillMaxWidth())
+        PhotoAndNet(
+            photo,
+            state,
+            preview,
+            events.onToggle,
+            Modifier.weight(1f).fillMaxWidth()
+        )
         CandidateList(state.candidates, events, Modifier.weight(1f).fillMaxWidth())
         SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
         Button(
@@ -156,6 +172,77 @@ private fun CandidateList(
     }
 }
 
+/**
+ * The photo and the state of the previewed scramble side by side, the large one 2/3 of the width;
+ * the small one swaps them.
+ */
+@Composable
+private fun PhotoAndNet(
+    photo: Bitmap,
+    state: ScrambleChoiceState,
+    preview: ScramblePreview,
+    onToggle: (Int) -> Unit,
+    modifier: Modifier
+) {
+    var netLarge by rememberSaveable { mutableStateOf(false) }
+    val scramble = state.candidates.getOrNull(state.previewed)?.text.orEmpty()
+    val faces = remember(scramble, preview) { preview.net(scramble) }
+    val net = @Composable { inner: Modifier ->
+        Box(inner, contentAlignment = Alignment.Center) { PuzzleNet(faces, Modifier.fillMaxSize()) }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
+        val large = Modifier.weight(2f).fillMaxHeight()
+        if (netLarge) {
+            net(large)
+        } else {
+            OutlinedPhoto(photo, state.candidates, onToggle, large)
+        }
+        val description = stringResource(R.string.cd_swap_preview)
+        val swap = { netLarge = !netLarge }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(SMALL_ASPECT)
+                    .background(Palette.Surface)
+                    .border(1.dp, Palette.Text)
+            ) {
+                if (netLarge) {
+                    OutlinedPhoto(
+                        photo,
+                        state.candidates,
+                        {},
+                        Modifier.fillMaxSize().padding(2.dp),
+                        compact = true
+                    )
+                } else {
+                    net(Modifier.fillMaxSize().padding(2.dp))
+                }
+                // Over the small view, so that a tap swaps and does not pick.
+                Box(Modifier.matchParentSize().clickable(role = Role.Button, onClick = swap))
+            }
+            // Under the small view, so that it covers nothing.
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp)
+                    .border(1.dp, Palette.LineStrong)
+                    .clickable(role = Role.Button, onClick = swap)
+                    .semantics { contentDescription = description }
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_swap),
+                    contentDescription = null,
+                    tint = Palette.Text
+                )
+            }
+        }
+    }
+}
+
+private const val SMALL_ASPECT = 3f / 4f
+
 private fun lineOf(candidate: Candidate) = if (candidate.picked) Palette.Match else Palette.Line
 
 @Composable
@@ -163,7 +250,9 @@ private fun OutlinedPhoto(
     photo: Bitmap,
     candidates: List<Candidate>,
     onToggle: (Int) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    /** In the small view: thinner outlines, smaller numbers. */
+    compact: Boolean = false
 ) {
     BoxWithConstraints(contentAlignment = Alignment.Center, modifier = modifier) {
         val scale = minOf(
@@ -198,16 +287,18 @@ private fun OutlinedPhoto(
                         close()
                     }
                     if (candidate.picked) drawPath(outline, color.copy(alpha = 0.25f), style = Fill)
-                    drawPath(outline, color, style = Stroke(2.dp.toPx()))
+                    drawPath(outline, color, style = Stroke((if (compact) 1 else 2).dp.toPx()))
+                    val style = MonoStyles.Value.copy(color = Palette.Background)
                     val number = measurer.measure(
                         "${index + 1}",
-                        MonoStyles.Value.copy(color = Palette.Background)
+                        if (compact) style.copy(fontSize = style.fontSize * 0.6f) else style
                     )
-                    val pad = 3.dp.toPx()
+                    val pad = (if (compact) 1.5f else 3f).dp.toPx()
                     val box = Size(number.size.width + 2 * pad, number.size.height.toFloat())
+                    // Outside the outline: left of its top left corner, hanging down from it.
                     val corner = Offset(
-                        corners[0].x.coerceIn(0f, size.width - box.width),
-                        (corners[0].y - box.height).coerceIn(0f, size.height - box.height)
+                        (corners[0].x - box.width).coerceIn(0f, size.width - box.width),
+                        corners[0].y.coerceIn(0f, size.height - box.height)
                     )
                     drawRect(color, corner, box)
                     drawText(number, topLeft = corner + Offset(pad, 0f))

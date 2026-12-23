@@ -14,6 +14,10 @@ object ScrambleText {
         return ParseResult.Valid(moves)
     }
 
+    /** Moves of [text], skipping tokens that are not moves of [notation], e.g. one being typed. */
+    fun <M> completeMoves(text: String, notation: Notation<M>): List<M> =
+        text.split(WHITESPACE).mapNotNull(notation::parseMove)
+
     /** Text of [moves] in [notation], separated by single spaces. */
     fun <M> format(moves: List<M>, notation: Notation<M>): String =
         moves.joinToString(" ", transform = notation::moveToken)

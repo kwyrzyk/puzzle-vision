@@ -65,6 +65,8 @@ fun <M> ScrambleEditRoute(
             stringResource(puzzle.name)
         ),
         keyGrid = puzzle.display.keyGrid,
+        netIcon = puzzle.netIcon,
+        preview = puzzle.preview,
         choosesTarget = !editing,
         onBack = back,
         onTapGap = viewModel::tapGap,

@@ -6,6 +6,7 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.Key
 import io.github.kwyrzyk.puzzlevision.core.store.InMemoryScrambleRepository
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.puzzle.RegisteredPuzzle
+import io.github.kwyrzyk.puzzlevision.puzzle.ScramblePreview
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.Clock
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockDisplay
 import io.github.kwyrzyk.puzzlevision.puzzles.clock.model.ClockEditRules
@@ -37,7 +38,9 @@ private val cube =
         Cube3x3Display,
         Cube3x3OcrHints,
         R.string.puzzle_name_3x3,
-        R.drawable.ic_puzzle_3x3
+        R.drawable.ic_puzzle_3x3,
+        R.drawable.ic_net_3x3,
+        ScramblePreview { emptyList() }
     )
 
 /** For the cube any length is fine, so only the tested warnings show. */
@@ -50,7 +53,9 @@ private val clock =
         ClockDisplay,
         ClockOcrHints,
         R.string.puzzle_name_clock,
-        R.drawable.ic_puzzle_clock
+        R.drawable.ic_puzzle_clock,
+        R.drawable.ic_net_clock,
+        ScramblePreview { emptyList() }
     )
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -67,4 +67,12 @@ class ScrambleChoiceViewModelTest {
         viewModel.add(SaveTarget.NoSession)
         assertEquals(listOf("F D2"), repository.scrambles(PUZZLE).first().map { it.text })
     }
+
+    @Test
+    fun theLastTappedScrambleIsPreviewed() {
+        assertEquals(0, viewModel.state.value.previewed)
+        viewModel.toggle(2)
+        viewModel.toggle(2)
+        assertEquals(2, viewModel.state.value.previewed)
+    }
 }

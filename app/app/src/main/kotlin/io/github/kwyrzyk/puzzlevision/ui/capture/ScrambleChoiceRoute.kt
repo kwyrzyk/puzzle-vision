@@ -30,6 +30,7 @@ fun ScrambleChoiceRoute(
         state = state,
         photo = choice.photo,
         title = stringResource(R.string.new_scramble_title, stringResource(puzzle.name)),
+        preview = puzzle.preview,
         events = ScrambleChoiceEvents(
             onBack = onBack,
             onToggle = viewModel::toggle,

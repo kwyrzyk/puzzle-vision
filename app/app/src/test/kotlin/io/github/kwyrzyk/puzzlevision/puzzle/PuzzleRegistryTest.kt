@@ -38,7 +38,9 @@ class PuzzleRegistryTest {
                 Cube3x3Display,
                 Cube3x3OcrHints,
                 R.string.puzzle_name_3x3,
-                R.drawable.ic_puzzle_3x3
+                R.drawable.ic_puzzle_3x3,
+                R.drawable.ic_net_3x3,
+                ScramblePreview { emptyList() }
             )
         assertThrows(IllegalArgumentException::class.java) { PuzzleRegistry(listOf(cube, cube)) }
     }

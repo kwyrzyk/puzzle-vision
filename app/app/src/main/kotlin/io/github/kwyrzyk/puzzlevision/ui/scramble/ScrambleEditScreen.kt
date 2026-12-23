@@ -1,8 +1,11 @@
 package io.github.kwyrzyk.puzzlevision.ui.scramble
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,9 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -30,15 +35,18 @@ import io.github.kwyrzyk.puzzlevision.core.scramble.Key
 import io.github.kwyrzyk.puzzlevision.core.scramble.KeyGrid
 import io.github.kwyrzyk.puzzlevision.core.store.SaveTarget
 import io.github.kwyrzyk.puzzlevision.core.store.Session
+import io.github.kwyrzyk.puzzlevision.puzzle.ScramblePreview
 import io.github.kwyrzyk.puzzlevision.puzzles.cube3x3.model.Cube3x3Display
 import io.github.kwyrzyk.puzzlevision.ui.components.ActionTone
 import io.github.kwyrzyk.puzzlevision.ui.components.AppDialog
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogAction
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogText
 import io.github.kwyrzyk.puzzlevision.ui.components.DialogTone
+import io.github.kwyrzyk.puzzlevision.ui.components.NetToggle
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.HeaderTopBar
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleMenu
+import io.github.kwyrzyk.puzzlevision.ui.components.net.PuzzleNet
 import io.github.kwyrzyk.puzzlevision.ui.components.rememberScreenInfo
 import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
@@ -50,6 +58,9 @@ fun ScrambleEditScreen(
     state: ScrambleEditState,
     title: String,
     keyGrid: KeyGrid,
+    /** Of the toggle between the keyboard and the state preview. */
+    @DrawableRes netIcon: Int,
+    preview: ScramblePreview,
     /** "Save to"; an edited scramble keeps its session. */
     choosesTarget: Boolean,
     onBack: () -> Unit,
@@ -98,10 +109,15 @@ fun ScrambleEditScreen(
         if (choosesTarget) {
             SaveTargetPicker(target, state.sessions, onTargetChange = { target = it })
         }
+        var showsNet by rememberSaveable { mutableStateOf(false) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Its place stays empty when editing, so the other buttons do not move.
             if (puzzles != null) {
                 PuzzleMenu(puzzles, Modifier.weight(1f), enabled = state.tiles.isEmpty())
+            } else {
+                Spacer(Modifier.weight(1f))
             }
+            NetToggle(showsNet, { showsNet = it }, netIcon)
             Button(
                 onClick = { onSave(target) },
                 shape = MaterialTheme.shapes.small,
@@ -116,7 +132,20 @@ fun ScrambleEditScreen(
                 Text(stringResource(R.string.save))
             }
         }
-        MoveKeyboard(keyGrid, state.enabledKeys, onKey)
+        // The keyboard keeps its place under the net, so the layout does not jump.
+        Box {
+            MoveKeyboard(
+                keyGrid,
+                if (showsNet) emptySet() else state.enabledKeys,
+                onKey,
+                Modifier.alpha(if (showsNet) 0f else 1f)
+            )
+            if (showsNet) {
+                val scramble = state.tiles.joinToString(" ") { it.text }
+                val faces = remember(scramble, preview) { preview.net(scramble) }
+                PuzzleNet(faces, Modifier.matchParentSize())
+            }
+        }
     }
     state.saveProblem?.let { SaveProblemDialog(it, onSaveAnyway, onDismissProblem) }
     if (state.namingSession) {
@@ -203,6 +232,8 @@ private fun ScrambleEditScreenPreview() {
             state,
             stringResource(R.string.new_scramble_title, "3x3"),
             Cube3x3Display.keyGrid,
+            R.drawable.ic_net_3x3,
+            { emptyList() },
             choosesTarget = true,
             onBack = {},
             onTapGap = {},

@@ -47,6 +47,9 @@ class RegisteredPuzzle<M>(
     /** Shown to the user, e.g. "Clock"; the id stays internal. */
     @StringRes val name: Int,
     @DrawableRes val icon: Int,
+    /** Of the state preview: the puzzle's net. */
+    @DrawableRes val netIcon: Int,
+    val preview: ScramblePreview,
     /** Null while the puzzle has no live scan. */
     val scanSetup: ScanSetup<*, *>? = null
 ) {
@@ -73,6 +76,8 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     Cube3x3OcrHints,
                     R.string.puzzle_name_3x3,
                     R.drawable.ic_puzzle_3x3,
+                    R.drawable.ic_net_3x3,
+                    PuzzlePreview(Cube3x3, Cube3x3StateView),
                     ScanSetup(
                         Cube3x3Scan(),
                         Cube3x3Vision(),
@@ -88,6 +93,8 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                     ClockOcrHints,
                     R.string.puzzle_name_clock,
                     R.drawable.ic_puzzle_clock,
+                    R.drawable.ic_net_clock,
+                    PuzzlePreview(Clock, ClockStateView),
                     ScanSetup(
                         ClockScan(),
                         ClockVision(),
