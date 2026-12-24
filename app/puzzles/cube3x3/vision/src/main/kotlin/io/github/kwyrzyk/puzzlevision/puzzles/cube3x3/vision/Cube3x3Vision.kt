@@ -13,7 +13,10 @@ import kotlinx.serialization.json.Json
 
 /**
  * Keys as in notebooks 3.1 and 3.2. Sizes at 300 px; the medians of the 3 random folds of 3.2,
- * kernels halved from the 600 px of the search.
+ * kernels halved from the 600 px of the search. Changed after phone scans: `gamma` from 0.165, it
+ * rejected stickers with a ragged outline (red ones most), `dilation` from 9, it merged a logo
+ * with the edge of its sticker, `canny_low` from 22.4, it missed the seams of stickerless
+ * pieces of one colour.
  */
 @Serializable
 data class Cube3x3VisionParams(

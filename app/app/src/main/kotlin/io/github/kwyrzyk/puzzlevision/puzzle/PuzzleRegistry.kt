@@ -84,8 +84,7 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                         Cube3x3Vision(),
                         SquareGuide,
                         PuzzleCheck(Cube3x3, Cube3x3Decoder(), Cube3x3StateView),
-                        R.string.info_scan_3x3,
-                        cube3x3Variants()
+                        R.string.info_scan_3x3
                     )
                 ),
                 RegisteredPuzzle(
@@ -102,8 +101,7 @@ class PuzzleRegistry(val all: List<RegisteredPuzzle<*>>) {
                         ClockVision(),
                         ClockGuide,
                         PuzzleCheck(Clock, ClockDecoder(), ClockStateView),
-                        R.string.info_scan_clock,
-                        clockVariants()
+                        R.string.info_scan_clock
                     )
                 )
             )
