@@ -36,6 +36,9 @@ fun CameraPreview(
             setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
             previewResolutionSelector = FOUR_THREE
             imageAnalysisResolutionSelector = ANALYSIS
+            // Frames turned as the screen, fixed in portrait: the motion sensor flips them when
+            // the phone points down at the puzzle.
+            isAutoRotationEnabled = false
             imageAnalysisBackpressureStrategy = ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
             imageAnalysisOutputImageFormat = ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888
         }
@@ -52,6 +55,8 @@ fun CameraPreview(
                 implementationMode = PreviewView.ImplementationMode.COMPATIBLE
                 scaleType = PreviewView.ScaleType.FILL_CENTER
                 this.controller = controller
+                // No touch while scanning: the screen would time out.
+                keepScreenOn = true
             }
         },
         modifier = modifier.clipToBounds()
