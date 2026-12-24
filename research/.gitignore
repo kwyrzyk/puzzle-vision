@@ -191,3 +191,8 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Figures saved by the notebooks for the thesis (local only)
+/reports/figures/*
+!/reports/figures/.gitkeep
+/models

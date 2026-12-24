@@ -1,0 +1,17 @@
+{
+  "blur": 3,
+  "canny_low": 15.0,
+  "canny_ratio": 2.207,
+  "dilation": 7,
+  "min_area": 0.006248,
+  "max_area": 0.159808,
+  "M1": 0.18683,
+  "M2": 0.00318,
+  "M3": 0.00132,
+  "M7": 0.00317,
+  "gamma": 0.25,
+  "size_ratio": 2.119,
+  "tolerance": 0.272,
+  "color_cut": 0.8,
+  "upper_q": 0.9
+}

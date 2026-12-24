@@ -1,0 +1,100 @@
+/* Fantasy: neon on dark purple, English */
+.pl { display: none; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #12002b;
+  color: #e0fbff;
+  font-family: "Courier New", monospace;
+}
+
+#main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+#header {
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #ff2fd6;
+  box-shadow: 0 6px 10px -8px #ff2fd6;
+}
+
+#title {
+  display: block;
+  font-size: 24px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: #00f0ff;
+  text-shadow: 0 0 8px #00f0ff;
+}
+
+#puzzle {
+  color: #ff2fd6;
+}
+
+select {
+  background: #12002b;
+  color: #00f0ff;
+  border: 1px solid #00f0ff;
+}
+
+#scramble-box {
+  margin-top: 20px;
+  padding: 14px;
+  border: 2px solid #00f0ff;
+  box-shadow: 0 0 12px #00f0ff;
+  text-align: center;
+}
+
+#scramble-label {
+  color: #ff2fd6;
+  font-size: 13px;
+}
+
+#scramble {
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 10px 0;
+}
+
+#prev, #next {
+  background: none;
+  color: #ff2fd6;
+  border: 1px solid #ff2fd6;
+  padding: 4px 16px;
+  text-transform: uppercase;
+}
+
+#timer {
+  font-size: 76px;
+  text-align: center;
+  margin-top: 30px;
+  color: #ff2fd6;
+  text-shadow: 0 0 14px #ff2fd6;
+}
+
+#stats {
+  text-align: center;
+  color: #7fe9f5;
+  margin-bottom: 24px;
+}
+
+#times-title {
+  color: #00f0ff;
+  text-decoration: underline;
+}
+
+#times {
+  width: 100%;
+  color: #b9a7ff;
+}
+
+#times td {
+  text-align: center;
+  border-bottom: 1px solid #3a1d6e;
+  padding: 4px;
+}

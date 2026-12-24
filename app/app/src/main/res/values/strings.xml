@@ -1,3 +1,141 @@
 <resources>
-    <string name="app_name">Puzzle Vision</string>
+    <string name="app_name" translatable="false">DisMiss</string>
+    <string name="info_symbol" translatable="false">i</string>
+    <string name="wordmark_dis" translatable="false">Dis</string>
+    <string name="wordmark_miss" translatable="false">Miss</string>
+    <string name="puzzle_name_3x3" translatable="false">3x3</string>
+    <string name="puzzle_name_clock" translatable="false">Clock</string>
+    <string name="tagline" translatable="false">Cube Scramble Checker</string>
+    <string name="scramble_number" translatable="false">#%1$d</string>
+    <string name="no_scramble_number" translatable="false">–</string>
+    <string name="capture_count" translatable="false">%1$d / %2$d</string>
+    <string name="cd_settings">Settings</string>
+    <string name="settings">Settings</string>
+    <string name="language">Language</string>
+    <string name="language_system">System (%1$s)</string>
+    <string name="language_pl" translatable="false">Polski</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="scramble_lengths">Scramble length</string>
+    <string name="default_lengths">Default</string>
+    <string name="cd_fewer">Fewer</string>
+    <string name="cd_more">More</string>
+    <string name="licenses">Licenses</string>
+    <string name="version">Version</string>
+    <string name="parameter_grids">Parameter grids (debug)</string>
+    <string name="cd_info">About this screen</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_delete">Delete</string>
+    <string name="verdict_match">Matches the scramble</string>
+    <string name="verdict_warning">Matches, but check</string>
+    <string name="verdict_probable_match">Probably matches, check</string>
+    <string name="verdict_mismatch">Does not match the scramble</string>
+    <string name="verdict_impossible">Impossible state</string>
+    <string name="no_session">No session</string>
+    <string name="more">More</string>
+    <string name="new_scramble">New scramble</string>
+    <string name="new_scramble_title">New scramble · %1$s</string>
+    <string name="save_to">Save to</string>
+    <string name="new_session">New session</string>
+    <string name="existing_session">Session</string>
+    <string name="session_name">Session name</string>
+    <string name="save">Save</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="problem_half_typed_move">Finish the move before saving</string>
+    <string name="problem_empty">The scramble is empty</string>
+    <string name="problem_empty_detail">A scramble without moves cannot be saved.</string>
+    <string name="problem_warnings">Check the scramble</string>
+    <string name="warning_mergeable">Neighbouring moves can be merged into one.</string>
+    <string name="warning_length">Unusual number of moves.</string>
+    <string name="fix">Fix</string>
+    <string name="save_anyway">Save anyway</string>
+    <string name="discard_scramble">Discard the scramble?</string>
+    <string name="discard">Discard</string>
+    <string name="edit_scramble_title">Edit scramble · %1$s</string>
+    <string name="discard_changes">Discard the changes?</string>
+    <string name="scrambles_title">Scrambles</string>
+    <string name="no_scrambles">No saved scrambles</string>
+    <string name="add_scramble">Add scramble</string>
+    <string name="source_camera">Camera</string>
+    <string name="source_gallery">Gallery</string>
+    <string name="source_keyboard">Keyboard</string>
+    <string name="band_hint">Place the scramble in the band, drag its bottom edge to fit</string>
+    <string name="mode_one">One</string>
+    <string name="mode_many">Many</string>
+    <string name="add_picked">Add (%1$d)</string>
+    <string name="choose_scramble">Pick the scrambles to add</string>
+    <string name="no_scramble_found_view_detail">Fit the scrambles in the view and take a sharper photo.</string>
+    <string name="pick_another">Pick another</string>
+    <string name="scan_picked">Scan</string>
+    <string name="cd_turn_photo">Rotate by 90°</string>
+    <string name="no_scramble_found_picked_detail">Rotate the photo so that the text is level, and make sure you picked the right puzzle.</string>
+    <string name="cd_state_preview">State preview</string>
+    <string name="cd_swap_preview">Swap the photo and the state preview</string>
+    <string name="cd_take_photo">Take a photo</string>
+    <string name="no_scramble_found">No scramble found</string>
+    <string name="no_scramble_found_detail">Fit the whole scramble in the band and take the photo again.</string>
+    <string name="no_photo">The photo failed</string>
+    <string name="no_photo_detail">Take the photo again.</string>
+    <string name="rename_session">Rename session</string>
+    <string name="delete">Delete</string>
+    <string name="delete_scramble">Delete the scramble?</string>
+    <string name="delete_session">Delete the session?</string>
+    <string name="delete_day">Delete %1$s?</string>
+    <string name="delete_all">Delete all scrambles?</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete_all">Delete all</string>
+    <string name="camera_permission_needed">Scanning needs the camera. Allow it in the app settings.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="scan_duplicate">This side is already scanned</string>
+    <string name="scan_duplicate_detail">Show the next side.</string>
+    <string name="scan_complete">All sides scanned</string>
+    <string name="scan_turn">Turn the puzzle as the arrows show</string>
+    <string name="start_over">Start over</string>
+    <string name="other_scramble">Other scramble</string>
+    <string name="compare_scramble">Compare with a scramble</string>
+    <string name="scan_again">Scan again</string>
+    <string name="checking">Checking…</string>
+    <string name="issue_color_scheme_or_orientation">Wrong scrambling orientation or a non-standard color scheme</string>
+    <string name="issue_scan_turned">A side was scanned in a wrong orientation, or a scrambling error. Scan with 12 at the top</string>
+    <string name="issue_scan_from_back">Scanned starting from the back</string>
+    <string name="issue_wrong_orientation">Wrong scrambling orientation: the puzzle was held turned</string>
+    <string name="cube_impossible_detail">Avoid changing or warm light, shadows on the puzzle and glare</string>
+    <string name="clock_impossible_detail">The corners of the two sides do not match. Scan again</string>
+    <string name="column_number">no.</string>
+    <string name="column_cell">cell</string>
+    <string name="column_read">read</string>
+    <string name="column_expected">expected</string>
+    <string name="hour_value" translatable="false">%1$d</string>
+    <string name="face_front">front</string>
+    <string name="face_back">back</string>
+    <string name="color_white">white</string>
+    <string name="color_red">red</string>
+    <string name="color_green">green</string>
+    <string name="color_yellow">yellow</string>
+    <string name="color_orange">orange</string>
+    <string name="color_blue">blue</string>
+    <plurals name="differing_cells">
+        <item quantity="one">%d cell differs</item>
+        <item quantity="other">%d cells differ</item>
+    </plurals>
+    <string name="move_count_expected" translatable="false">%1$s (%2$s)</string>
+    <plurals name="move_count">
+        <item quantity="one">%d move</item>
+        <item quantity="other">%d moves</item>
+    </plurals>
+    <plurals name="scramble_count">
+        <item quantity="one">%d scramble</item>
+        <item quantity="other">%d scrambles</item>
+    </plurals>
+    <string name="info_title_scan">Scan</string>
+    <string name="info_title_result">Result</string>
+    <string name="info_scan">Place a face of the puzzle in the frame. It works best with the puzzle tilted a little towards the phone, so that the face looks just below the camera. The face is captured once the view is steady. Then turn the puzzle as the arrows show. Avoid shadows, glare and fingers over the cells.</string>
+    <string name="info_scan_3x3">Starting with the white centre on top and green in front is suggested, but the scan works in any orientation and with any colour scheme.</string>
+    <string name="info_scan_clock">Front first, then back. Hold the clock straight, the whole face in the frame.</string>
+    <string name="info_result">The read state against the picked scramble. Differences are numbered on the net and in the table. An impossible state means a cell was misread. Scan again then.</string>
+    <string name="info_scrambles">Scrambles grouped in sessions. Tap a scramble to pick it for the scan. Tap the pencil to edit it and “Add scramble” to add a new one.</string>
+    <string name="info_capture">One: fit the band on the scramble and take a photo. The algorithm reads one scramble in the notation. Many: a photo of a group of scrambles. The algorithm tries to recognise each of them. Gallery: a photo from the phone, which can be rotated before the scan. Keyboard: type it in.</string>
+    <string name="info_choice">Tap a scramble on the photo or in the list to pick it. Tap the pencil to fix the reading. Beside the photo is the state of the puzzle after the last tapped scramble. Tap the smaller view to swap it with the larger one. After tapping “Add”, the picked scrambles are saved in order from the top.</string>
+    <string name="info_edit">Type moves with the keys. Tap a move to select it. Tap it again to change its variant quickly. Yellow marks moves that merge or an unusual length. It can still be saved. The net button shows the state of the puzzle after the typed moves in place of the keyboard.</string>
+    <string name="info_settings">A scramble with another number of moves than set gets a warning. A photo with several scrambles is split into single ones by this length.</string>
 </resources>

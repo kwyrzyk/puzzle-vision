@@ -10,7 +10,7 @@ repos:
         exclude: \.ipynb$
       - id: check-added-large-files # notebooks with figure outputs
         name: check for added large notebooks
-        args: ["--maxkb=5000"]
+        args: ["--maxkb=6000"]
         files: \.ipynb$
       - id: check-toml
       - id: check-yaml
@@ -38,4 +38,11 @@ repos:
         language: system
         types: [python]
         files: ^research/
+        pass_filenames: false
+
+      - id: ktlint
+        name: ktlint
+        entry: app/gradlew -p app --quiet ktlintCheck
+        language: system
+        files: ^app/.*\.kts?$
         pass_filenames: false

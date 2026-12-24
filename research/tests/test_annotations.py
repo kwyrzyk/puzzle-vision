@@ -4,31 +4,45 @@ import random
 
 import pytest
 
-from puzzle_vision.annotations import (
-    PHOTO_TOP,
-    Point,
-    Sticker,
-    grid_order,
-    parse_cvat,
-    set_face_colors,
+from puzzle_vision.annotations import Region, parse_cvat, set_photo
+from puzzle_vision.puzzles.geometry import Point, grid_order
+from puzzle_vision.puzzles.puzzle_3x3 import (
+    FACELETS_PER_FACE,
+    UNSET,
+    Face,
+    Puzzle3x3,
 )
-from puzzle_vision.cube import FACELETS_PER_FACE, UNSET, CubeState, Face, face_view
+from puzzle_vision.puzzles.puzzle_clock import Face as ClockFace
+from puzzle_vision.puzzles.puzzle_clock import PuzzleClock
 
-FIXTURE = Path(__file__).parent / "fixtures" / "cvat_annotations.xml"
+FIXTURE_3X3 = Path(__file__).parent / "fixtures" / "cvat_3x3.xml"
+FIXTURE_CLOCK = Path(__file__).parent / "fixtures" / "cvat_clock.xml"
 
 
-def test_parse_cvat() -> None:
-    photo, empty = parse_cvat(FIXTURE)
+def test_parse_cvat_3x3() -> None:
+    photo, empty = parse_cvat(FIXTURE_3X3, Puzzle3x3)
     assert (photo.cube_id, photo.file_name, photo.size) == ("cube_0001", "1_white.jpg", (300, 300))
-    assert (photo.face, len(photo.stickers)) == (Face.U, 9)
-    assert photo.stickers[0] == Sticker(Face.F, [(200, 100), (300, 100), (300, 200), (200, 200)])
+    assert (photo.face, len(photo.regions)) == (Face.U, 9)
+    assert photo.regions[0] == Region("green", [(200, 100), (300, 100), (300, 200), (200, 200)])
     assert photo.outlines == [[(0, 0), (300, 0), (300, 300), (0, 300)]]
-    assert (empty.file_name, empty.face, empty.stickers) == ("2_green.jpg", Face.F, [])
+    assert (empty.file_name, empty.face, empty.regions) == ("2_green.jpg", Face.F, [])
     assert empty.outlines == []
 
 
-def test_sticker_center() -> None:
-    assert Sticker(Face.U, [(0, 0), (4, 0), (4, 2), (0, 2)]).center == (2, 1)
+def test_parse_cvat_clock() -> None:
+    front, back = parse_cvat(FIXTURE_CLOCK, PuzzleClock)
+    assert (front.cube_id, front.file_name, front.face) == (
+        "cube_0001",
+        "1_front.jpg",
+        ClockFace.FRONT,
+    )
+    assert front.regions[0] == Region("3", [(0, 0), (100, 0), (100, 100), (0, 100)])
+    assert front.outlines == [[(0, 0), (300, 0), (300, 300), (0, 300)]]
+    assert (back.face, len(back.regions)) == (ClockFace.BACK, 9)
+
+
+def test_region_center() -> None:
+    assert Region("white", [(0, 0), (4, 0), (4, 2), (0, 2)]).center == (2, 1)
 
 
 def skewed_grid(angle: float) -> list[Point]:
@@ -51,28 +65,26 @@ def test_grid_order(angle: float) -> None:
     assert [shuffled[i] for i in order] == list(range(9))
 
 
-@pytest.mark.parametrize("count", [0, 8, 10])
-def test_grid_needs_nine_stickers(count: int) -> None:
+@pytest.mark.parametrize("count", [0, 1, 8, 10])
+def test_grid_needs_square_grid(count: int) -> None:
     with pytest.raises(ValueError):
         grid_order((skewed_grid(0) * 2)[:count])
 
 
-def test_face_view() -> None:
-    # all photos have the same top face as the net, except D
-    for face in Face:
-        if face is not Face.D:
-            assert face_view(face, PHOTO_TOP[face]) == list(range(FACELETS_PER_FACE))
-    # D seen with R at the top: net rotated counterclockwise, D3 in the top left corner
-    assert face_view(Face.D, Face.R) == [2, 5, 8, 1, 4, 7, 0, 3, 6]
-
-
-def test_set_face_colors() -> None:
-    state = CubeState()
-    set_face_colors(state, parse_cvat(FIXTURE)[0])
-    after_r = str(CubeState.from_scramble("R"))
+def test_set_photo_3x3() -> None:
+    state = Puzzle3x3()
+    set_photo(state, parse_cvat(FIXTURE_3X3, Puzzle3x3)[0])
+    after_r = str(Puzzle3x3.from_scramble("R"))
     assert str(state) == after_r[:FACELETS_PER_FACE] + UNSET * 45
 
 
-def test_set_face_colors_needs_nine_stickers() -> None:
+def test_set_photo_clock() -> None:
+    state = PuzzleClock()
+    for image in parse_cvat(FIXTURE_CLOCK, PuzzleClock):
+        set_photo(state, image)
+    assert str(state) == "3 8 2 5 12 8 8 12 9 | 10 9 9 9 12 6 3 2 4"
+
+
+def test_set_photo_needs_all_cells_3x3() -> None:
     with pytest.raises(ValueError):
-        set_face_colors(CubeState(), parse_cvat(FIXTURE)[1])
+        set_photo(Puzzle3x3(), parse_cvat(FIXTURE_3X3, Puzzle3x3)[1])
