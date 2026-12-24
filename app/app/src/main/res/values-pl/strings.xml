@@ -120,7 +120,7 @@
     </plurals>
     <string name="info_title_scan">Skan</string>
     <string name="info_title_result">Wynik</string>
-    <string name="info_scan">Umieść ścianę układanki w ramce. Zdjęcie zrobi się samo, gdy obraz będzie stabilny. Potem obróć układankę zgodnie ze strzałkami. Unikaj cieni, odblasków i zasłaniania pól palcami.</string>
+    <string name="info_scan">Umieść ścianę układanki w ramce. Najlepiej pochyl układankę delikatnie w stronę telefonu, tak żeby ściana patrzyła tuż pod aparat. Zdjęcie zrobi się samo, gdy obraz będzie stabilny. Potem obróć układankę zgodnie ze strzałkami. Unikaj cieni, odblasków i zasłaniania pól palcami.</string>
     <string name="info_scan_3x3">Sugerowane jest, aby zacząć od białego środka u góry i zielonego z przodu, ale skan działa w każdym ułożeniu i przy każdym układzie kolorów.</string>
     <string name="info_scan_clock">Najpierw przód, potem tył. Trzymaj zegar prosto, z całą tarczą w ramce.</string>
     <string name="info_result">Porównanie odczytanego stanu z wybranym scramblem. Różnice są ponumerowane na siatce i w tabeli. Stan niemożliwy oznacza, że któreś pole odczytano źle. Zeskanuj wtedy ponownie.</string>

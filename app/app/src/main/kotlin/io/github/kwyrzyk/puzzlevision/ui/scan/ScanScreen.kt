@@ -61,7 +61,11 @@ import io.github.kwyrzyk.puzzlevision.ui.theme.DisMissTheme
 import io.github.kwyrzyk.puzzlevision.ui.theme.MonoStyles
 import io.github.kwyrzyk.puzzlevision.ui.theme.Palette
 
-class ScanEvents(val menus: ScrambleMenuEvents, val onStartOver: () -> Unit)
+class ScanEvents(
+    val menus: ScrambleMenuEvents,
+    val onStartOver: () -> Unit,
+    val onInfoClosed: () -> Unit = {}
+)
 
 /** E1; [preview] is the camera. */
 @Composable
@@ -72,6 +76,8 @@ fun ScanScreen(
     choice: ScrambleChoice,
     events: ScanEvents,
     modifier: Modifier = Modifier,
+    /** The info opens by itself, as on the first scan. */
+    infoFirst: Boolean = false,
     preview: @Composable () -> Unit
 ) {
     Column(
@@ -84,7 +90,9 @@ fun ScanScreen(
         val puzzleInfo = puzzles.picked.scanSetup?.info?.let { stringResource(it) }
         val info = rememberScreenInfo(
             stringResource(R.string.info_title_scan),
-            listOfNotNull(stringResource(R.string.info_scan), puzzleInfo).joinToString("\n\n")
+            listOfNotNull(stringResource(R.string.info_scan), puzzleInfo).joinToString("\n\n"),
+            infoFirst,
+            events.onInfoClosed
         )
         PickedHeader(puzzles, choice, events.menus, info)
         CameraPermissionGate(

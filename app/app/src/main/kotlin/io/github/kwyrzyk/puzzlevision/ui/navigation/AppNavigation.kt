@@ -108,7 +108,8 @@ fun AppNavigation() {
                         onPickScramble = pick,
                         onOpenList = { backStack.add(Screen.Scrambles(key.puzzle, it)) },
                         onOpenSettings = { backStack.add(Screen.Settings) }
-                    )
+                    ),
+                    seenInfo = app.seenInfo
                 )
             }
             entry<Screen.Settings> {

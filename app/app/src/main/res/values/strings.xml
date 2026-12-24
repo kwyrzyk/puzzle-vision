@@ -128,7 +128,7 @@
     </plurals>
     <string name="info_title_scan">Scan</string>
     <string name="info_title_result">Result</string>
-    <string name="info_scan">Place a face of the puzzle in the frame. It is captured once the view is steady. Then turn the puzzle as the arrows show. Avoid shadows, glare and fingers over the cells.</string>
+    <string name="info_scan">Place a face of the puzzle in the frame. It works best with the puzzle tilted a little towards the phone, so that the face looks just below the camera. The face is captured once the view is steady. Then turn the puzzle as the arrows show. Avoid shadows, glare and fingers over the cells.</string>
     <string name="info_scan_3x3">Starting with the white centre on top and green in front is suggested, but the scan works in any orientation and with any colour scheme.</string>
     <string name="info_scan_clock">Front first, then back. Hold the clock straight, the whole face in the frame.</string>
     <string name="info_result">The read state against the picked scramble. Differences are numbered on the net and in the table. An impossible state means a cell was misread. Scan again then.</string>

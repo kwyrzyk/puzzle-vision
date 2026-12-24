@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
+import io.github.kwyrzyk.puzzlevision.core.store.SeenInfo
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
 import io.github.kwyrzyk.puzzlevision.ui.components.bars.PuzzleChoice
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultEvents
@@ -20,7 +22,8 @@ fun ScanRoute(
     setup: ScanSetup<*, *>,
     puzzles: PuzzleChoice,
     choice: ScrambleChoice,
-    menus: ScrambleMenuEvents
+    menus: ScrambleMenuEvents,
+    seenInfo: SeenInfo
 ) {
     val viewModel = viewModel { ScanViewModel(setup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -32,7 +35,17 @@ fun ScanRoute(
         ResultScreen(it, puzzles, choice, ResultEvents(menus, viewModel::reset))
         return
     }
-    ScanScreen(state, setup.guide, puzzles, choice, ScanEvents(menus, viewModel::reset)) {
+    val infoFirst = remember { SCAN_INFO !in seenInfo }
+    ScanScreen(
+        state,
+        setup.guide,
+        puzzles,
+        choice,
+        ScanEvents(menus, viewModel::reset) { seenInfo.add(SCAN_INFO) },
+        infoFirst = infoFirst
+    ) {
         CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
     }
 }
+
+private const val SCAN_INFO = "scan"
