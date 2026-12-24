@@ -36,12 +36,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.R
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
@@ -91,7 +93,11 @@ fun ScanScreen(
                 .weight(1f)
                 .background(Palette.Surface)
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            BoxWithConstraints(
+                Modifier
+                    .fillMaxSize()
+                    .onSizeChanged { DebugLog.d("scan") { "preview ${it.width}x${it.height} px" } }
+            ) {
                 preview()
                 ScanOverlay(state, guide, Modifier.fillMaxSize())
                 state.turn?.let { TurnChevrons(it, Modifier.fillMaxSize()) }

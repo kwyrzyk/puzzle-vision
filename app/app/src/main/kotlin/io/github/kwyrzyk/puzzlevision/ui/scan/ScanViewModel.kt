@@ -198,7 +198,11 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         frameTimes += now() - frameStart
         DebugLog.d("frame") {
             val measures = view.detection.measures + autoCapture.measures
-            "${frameTimes.last()} ms, ${capture::class.simpleName}, ${measures.joinToString(" ")}"
+            val shape = "frame=${image.width}x${image.height} " +
+                "crop=${crop.x},${crop.y},${crop.width}x${crop.height} " +
+                "rotation=${image.imageInfo.rotationDegrees}"
+            val judged = measures.joinToString(" ")
+            "${frameTimes.last()} ms, ${capture::class.simpleName}, $shape $judged"
         }
         val captured = autoCapture.captures.size
         val confirming = since(timeMs, TURN_MS)
