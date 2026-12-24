@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +51,9 @@ data class SettingsState(
     /** Null: no per-app language before Android 13. */
     val language: LanguageState?,
     val lengths: List<PuzzleLengths>,
-    val version: String
+    val version: String,
+    /** Debug builds only; null: not shown. */
+    val parameterGrids: Boolean? = null
 )
 
 /** [tag] in [LANGUAGES]; [system]: the name of the system language. */
@@ -60,7 +64,8 @@ class SettingsEvents(
     val onLanguage: (String?) -> Unit,
     /** By the index of a puzzle; null: back to the default. */
     val onLengths: (Int, IntRange?) -> Unit,
-    val onLicenses: () -> Unit
+    val onLicenses: () -> Unit,
+    val onParameterGrids: (Boolean) -> Unit = {}
 )
 
 /** E8. */
@@ -86,6 +91,24 @@ fun SettingsScreen(state: SettingsState, events: SettingsEvents, modifier: Modif
             Section(stringResource(R.string.scramble_lengths)) {
                 state.lengths.forEachIndexed { index, puzzle ->
                     LengthsRow(puzzle) { events.onLengths(index, it) }
+                }
+            }
+            state.parameterGrids?.let { on ->
+                Section {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(
+                                on,
+                                role = Role.Switch,
+                                onValueChange = events.onParameterGrids
+                            )
+                            .padding(vertical = 4.dp)
+                    ) {
+                        Label(stringResource(R.string.parameter_grids), Modifier.weight(1f))
+                        Switch(on, onCheckedChange = null)
+                    }
                 }
             }
             Section {

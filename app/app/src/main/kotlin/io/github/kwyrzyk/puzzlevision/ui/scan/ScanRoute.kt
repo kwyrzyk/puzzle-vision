@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.DebugOptions
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleChoice
 import io.github.kwyrzyk.puzzlevision.core.store.SeenInfo
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
@@ -44,7 +45,14 @@ fun ScanRoute(
         ScanEvents(menus, viewModel::reset) { seenInfo.add(SCAN_INFO) },
         infoFirst = infoFirst
     ) {
-        CameraPreview(viewModel.analyzer, viewModel.executor, Modifier.fillMaxSize())
+        CameraPreview(
+            viewModel.analyzer,
+            viewModel.executor,
+            Modifier.fillMaxSize(),
+            // Details for variants larger than the app's cut.
+            largeFrames = DebugOptions.parameterGrids &&
+                setup.variants.any { it.size > ScanFrame.CUT_SIZE }
+        )
     }
 }
 

@@ -5,11 +5,14 @@ import androidx.camera.core.ImageProxy
 import androidx.compose.ui.geometry.Offset
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.kwyrzyk.puzzlevision.BuildConfig
 import io.github.kwyrzyk.puzzlevision.DebugLog
+import io.github.kwyrzyk.puzzlevision.DebugOptions
 import io.github.kwyrzyk.puzzlevision.core.scan.AutoCapture
 import io.github.kwyrzyk.puzzlevision.core.scan.CaptureState
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameLimit
 import io.github.kwyrzyk.puzzlevision.core.scan.FrameReading
+import io.github.kwyrzyk.puzzlevision.core.scan.ViewTemplate
 import io.github.kwyrzyk.puzzlevision.puzzle.CheckedScan
 import io.github.kwyrzyk.puzzlevision.puzzle.ScanSetup
 import io.github.kwyrzyk.puzzlevision.ui.result.ResultUiState
@@ -59,6 +62,7 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
     private val views = setup.scan.plan.views
     private val frameLimit = FrameLimit(FRAME_MS)
     private val cut = SquareCut(ScanFrame.CUT, ScanFrame.CUT_SIZE)
+    private val variantCuts = setup.variants.map { SquareCut(ScanFrame.CUT, it.size) }
     private val mutableState = MutableStateFlow(start())
 
     /** Held until the next capture: the duplicate is held again right after. */
@@ -126,6 +130,24 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
         }
     }
 
+    /** The same frame through each variant: found cells (9: a capture is possible), regions, ms. */
+    private fun logVariants(rgba: Mat, crop: Rect, rotation: Int, template: ViewTemplate) {
+        if (setup.variants.isEmpty()) return
+        val parts = setup.variants.mapIndexed { idx, variant ->
+            val start = System.nanoTime()
+            val image = variantCuts[idx].cut(rgba, crop, rotation)
+            val detection = variant.detector.detect(image, template)
+            image.release()
+            val ms = (System.nanoTime() - start) / 1_000_000
+            // Found cells: the Clock's grid may still drop a lattice, so not its measure.
+            val cells = detection.cells.count { it != null }
+            "${variant.name} cells=$cells shape=${detection.regions.size} ms=$ms"
+        }
+        // The view being looked for: 0 is the first face of the scan.
+        val view = autoCapture.captures.size
+        DebugLog.d("variants") { "view=$view | trial=${trial + 1} | " + parts.joinToString(" | ") }
+    }
+
     /** Main thread. */
     fun reset() {
         checking?.cancel()
@@ -166,7 +188,6 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
             Mat(image.height, image.width, CvType.CV_8UC4, plane.buffer, plane.rowStride.toLong())
         val crop = image.cropRect.run { Rect(left, top, width(), height()) }
         val upright = cut.cut(rgba, crop, image.imageInfo.rotationDegrees)
-        rgba.release()
         val next = autoCapture.captures.size.coerceAtMost(views.lastIndex)
         // One pattern per view for grid puzzles.
         val template = views[next].patterns.first().template
@@ -204,6 +225,11 @@ class ScanViewModel<R>(private val setup: ScanSetup<*, R>) : ViewModel() {
             val judged = measures.joinToString(" ")
             "${frameTimes.last()} ms, ${capture::class.simpleName}, $shape $judged"
         }
+        // After the frame time: the variants do not count in it.
+        if (BuildConfig.DEBUG && DebugOptions.parameterGrids) {
+            logVariants(rgba, crop, image.imageInfo.rotationDegrees, template)
+        }
+        rgba.release()
         val captured = autoCapture.captures.size
         val confirming = since(timeMs, TURN_MS)
         val notice = when {

@@ -30,15 +30,16 @@ import java.util.concurrent.Executor
 import kotlinx.coroutines.delay
 
 /**
- * Back camera preview; [analyzer] gets RGBA frames of about 640 x 480, the latest only. The
- * analysis crop is the part shown in the preview. Exposure is metered in the middle, where the
- * puzzle is; a tap focuses and meters there for a while.
+ * Back camera preview; [analyzer] gets RGBA frames of about 640 x 480, 1280 x 960 if
+ * [largeFrames], the latest only. The analysis crop is the part shown in the preview. Exposure is
+ * metered in the middle, where the puzzle is; a tap focuses and meters there for a while.
  */
 @Composable
 fun CameraPreview(
     analyzer: ImageAnalysis.Analyzer,
     executor: Executor,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    largeFrames: Boolean = false
 ) {
     val context = LocalContext.current
     // Its end releases this preview only; unbind() would also stop the one that replaces it.
@@ -47,7 +48,7 @@ fun CameraPreview(
         LifecycleCameraController(context).apply {
             setEnabledUseCases(CameraController.IMAGE_ANALYSIS)
             previewResolutionSelector = FOUR_THREE
-            imageAnalysisResolutionSelector = ANALYSIS
+            imageAnalysisResolutionSelector = if (largeFrames) ANALYSIS_LARGE else ANALYSIS
             // Taps are handled below: the controller's would clear the metering of the middle.
             isTapToFocusEnabled = false
             // Frames turned as the screen, fixed in portrait: the motion sensor flips them when
@@ -62,7 +63,13 @@ fun CameraPreview(
         controller.bindToLifecycle(lifecycleOwner)
         onDispose { controller.clearImageAnalysisAnalyzer() }
     }
-    LaunchedEffect(controller) {
+    LaunchedEffect(controller, largeFrames) {
+        val selector = if (largeFrames) ANALYSIS_LARGE else ANALYSIS
+        if (controller.imageAnalysisResolutionSelector !== selector) {
+            controller.imageAnalysisResolutionSelector = selector
+            // The camera binds again.
+            delay(REBIND_MS)
+        }
         controller.awaitOpen()
         controller.meterMiddle()
     }
@@ -123,6 +130,8 @@ private const val METERED = 0.5f
 
 private const val CAMERA_WAIT_MS = 100L
 
+private const val REBIND_MS = 500L
+
 /** ms a tap holds its focus and metering. */
 private const val TAP_MS = 5_000L
 
@@ -131,11 +140,15 @@ private val FOUR_THREE = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
     .build()
 
-private val ANALYSIS = ResolutionSelector.Builder()
+private val ANALYSIS = analysis(Size(640, 480))
+
+private val ANALYSIS_LARGE = analysis(Size(1280, 960))
+
+private fun analysis(size: Size) = ResolutionSelector.Builder()
     .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
     .setResolutionStrategy(
         ResolutionStrategy(
-            Size(640, 480),
+            size,
             ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
         )
     )

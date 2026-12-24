@@ -75,9 +75,13 @@ class EdgeRegions(
         val areas = params.minArea * side * side..params.maxArea * side * side
         val inside = contours.filter { it.offBorder(image) }
         val sized = inside.filter { Imgproc.contourArea(it) in areas }
-        val failures = sized.map { it.shapeFailures() }
+        val features = sized.map { it.shapeFeatures() }
+        val failures = features.map(::failuresOf)
         val found = sized.filterIndexed { idx, _ -> failures[idx].isEmpty() }
             .map { contour -> contour.toList().map { Point(it.x, it.y) } }
+        // Of the regions of a cell's size that K rejects: how far off its limits they are.
+        val rejected = sized.indices.filter { failures[it].isNotEmpty() }
+            .map { Imgproc.contourArea(sized[it]) / (side * side) to features[it] }
         contours.forEach(Mat::release)
         val outlines = contours.size
         return Segmented(found) {
@@ -86,10 +90,16 @@ class EdgeRegions(
                 Measure("off_border", inside.size.toDouble()),
                 Measure("area", sized.size.toDouble())
             )
-            val rejected = SHAPE_FEATURES.map { feature ->
+            val rejectedCounts = SHAPE_FEATURES.map { feature ->
                 Measure("rejected_$feature", failures.count { feature in it }.toDouble())
             }
-            counts + rejected + Measure("shape", found.size.toDouble())
+            val values = rejected.flatMapIndexed { n, (area, shape) ->
+                val prefix = "k${n + 1}_"
+                listOf(Measure("${prefix}area", area)) + SHAPE_FEATURES.map {
+                    Measure(prefix + it, shape.getValue(it), limitOf(it))
+                }
+            }
+            counts + rejectedCounts + Measure("shape", found.size.toDouble()) + values
         }
     }
 
@@ -110,8 +120,8 @@ class EdgeRegions(
             box.y + box.height <= image.height() - BORDER
     }
 
-    /** Features of K out of their limits: moments M1, M2, M3, M7 and compactness, Kasprzak 2006. */
-    private fun MatOfPoint.shapeFailures(): List<String> {
+    /** Features of K: moments M1, M2, M3, M7 and compactness `gamma`, Kasprzak 2006. */
+    private fun MatOfPoint.shapeFeatures(): Map<String, Double> {
         val m = Imgproc.moments(this)
         val m00 = m.m00.takeIf { it != 0.0 } ?: 1e-9
         // Pixel steps of a slanted edge lengthen the outline; the simplified one has none.
@@ -126,13 +136,21 @@ class EdgeRegions(
         val m3 = ((m.mu30 - 3 * m.mu12).pow(2) + (3 * m.mu21 - m.mu03).pow(2)) / m00.pow(5)
         val m7 = (m.mu20 * m.mu02 - m.mu11.pow(2)) / m00.pow(4)
         val gamma = perimeter / (2 * sqrt(PI * m00)) - 1
-        return listOfNotNull(
-            "M1".takeIf { m1 > limits.m1 },
-            "M2".takeIf { m2 > limits.m2 },
-            "M3".takeIf { m3 > limits.m3 },
-            "M7".takeIf { m7 < limits.m7 },
-            "gamma".takeIf { gamma > limits.gamma }
-        )
+        return mapOf("M1" to m1, "M2" to m2, "M3" to m3, "M7" to m7, "gamma" to gamma)
+    }
+
+    /** Features out of their limits; M7 is a lower limit. */
+    private fun failuresOf(features: Map<String, Double>) = SHAPE_FEATURES.filter {
+        val value = features.getValue(it)
+        if (it == "M7") value < limitOf(it) else value > limitOf(it)
+    }
+
+    private fun limitOf(feature: String) = when (feature) {
+        "M1" -> limits.m1
+        "M2" -> limits.m2
+        "M3" -> limits.m3
+        "M7" -> limits.m7
+        else -> limits.gamma
     }
 
     private companion object {

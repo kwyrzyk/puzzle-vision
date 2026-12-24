@@ -47,5 +47,6 @@ class DisMissApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         check(OpenCVLoader.initLocal()) { "OpenCV not loaded" }
+        DebugOptions.load(this)
     }
 }

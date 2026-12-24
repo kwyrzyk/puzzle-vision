@@ -21,6 +21,7 @@
     <string name="cd_more">More</string>
     <string name="licenses">Licenses</string>
     <string name="version">Version</string>
+    <string name="parameter_grids">Parameter grids (debug)</string>
     <string name="cd_info">About this screen</string>
     <string name="cd_back">Back</string>
     <string name="cd_delete">Delete</string>

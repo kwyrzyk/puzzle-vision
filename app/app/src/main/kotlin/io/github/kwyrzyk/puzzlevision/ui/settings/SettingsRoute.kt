@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import io.github.kwyrzyk.puzzlevision.BuildConfig
+import io.github.kwyrzyk.puzzlevision.DebugOptions
 import io.github.kwyrzyk.puzzlevision.core.store.ScrambleLengths
 import io.github.kwyrzyk.puzzlevision.puzzle.PuzzleRegistry
 
@@ -37,7 +39,8 @@ fun SettingsRoute(
         puzzles.mapIndexed { i, puzzle ->
             PuzzleLengths(puzzle.name, lengths[i], puzzle.editRules.defaultLengths)
         },
-        version
+        version,
+        DebugOptions.parameterGrids.takeIf { BuildConfig.DEBUG }
     )
     SettingsScreen(
         state,
@@ -56,7 +59,8 @@ fun SettingsRoute(
                 store[puzzle.id] = picked?.takeIf { it != default }
                 lengths = lengths.toMutableList().also { it[index] = picked ?: default }
             },
-            onLicenses = onLicenses
+            onLicenses = onLicenses,
+            onParameterGrids = { DebugOptions.parameterGrids = it }
         )
     )
 }
