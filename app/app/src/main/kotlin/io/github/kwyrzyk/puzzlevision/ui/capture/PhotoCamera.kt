@@ -34,6 +34,9 @@ class PhotoCamera(private val context: Context) {
         previewResolutionSelector = FOUR_THREE
         imageCaptureResolutionSelector = FOUR_THREE
         imageCaptureMode = ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
+        // Photos turned as the screen, fixed in portrait: the motion sensor turns them when the
+        // phone points down at a sheet.
+        isAutoRotationEnabled = false
     }
 
     internal var view: PreviewView? = null
