@@ -58,7 +58,7 @@
     <string name="mode_many">Wiele</string>
     <string name="add_picked">Dodaj (%1$d)</string>
     <string name="choose_scramble">Wybierz scramble do dodania</string>
-    <string name="no_scramble_found_view_detail">Zmieść scramble w kadrze i zrób ostrzejsze zdjęcie.</string>
+    <string name="no_scramble_found_view_detail">Zmieść scramble w kadrze i zrób ostrzejsze zdjęcie. Sprawdź, czy wybrałeś właściwą układankę.</string>
     <string name="pick_another">Wybierz inne</string>
     <string name="scan_picked">Skanuj</string>
     <string name="cd_turn_photo">Obróć o 90°</string>
@@ -67,7 +67,7 @@
     <string name="cd_swap_preview">Zamień zdjęcie i podgląd stanu</string>
     <string name="cd_take_photo">Zrób zdjęcie</string>
     <string name="no_scramble_found">Nie znaleziono scrambla</string>
-    <string name="no_scramble_found_detail">Obejmij pasem cały scramble i zrób zdjęcie jeszcze raz.</string>
+    <string name="no_scramble_found_detail">Obejmij pasem cały scramble i zrób zdjęcie jeszcze raz. Sprawdź, czy wybrałeś właściwą układankę.</string>
     <string name="no_photo">Nie udało się zrobić zdjęcia</string>
     <string name="no_photo_detail">Zrób zdjęcie jeszcze raz.</string>
     <string name="rename_session">Zmień nazwę sesji</string>
