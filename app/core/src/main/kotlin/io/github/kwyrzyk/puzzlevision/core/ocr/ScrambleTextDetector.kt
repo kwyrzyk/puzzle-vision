@@ -69,9 +69,11 @@ class ScrambleTextDetector<in P>(
         }
     }
 
+    /** Mostly moves, read with few errors. */
     private fun isMoves(text: TextProbabilities, decoder: MoveDecoder): Boolean {
-        val loss = decoder.decode(text)?.loss ?: return false
-        return loss / text.frames.size > MIN_LOSS_PER_FRAME
+        val decoded = decoder.decode(text) ?: return false
+        return decoded.loss / text.frames.size > MIN_LOSS_PER_FRAME &&
+            2 * decoded.otherFrames < text.frames.size
     }
 
     /**
