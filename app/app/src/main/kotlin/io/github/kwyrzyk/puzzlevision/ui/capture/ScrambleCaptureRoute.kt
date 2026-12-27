@@ -147,6 +147,6 @@ fun ScrambleCaptureRoute(
             onDismissProblem = viewModel::dismissProblem
         )
     ) {
-        PhotoPreview(camera, Modifier.fillMaxSize())
+        PhotoPreview(camera, state.band.takeUnless { state.many }, Modifier.fillMaxSize())
     }
 }
