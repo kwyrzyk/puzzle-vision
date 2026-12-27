@@ -144,4 +144,19 @@ class ScrambleTextDetectorTest {
         assertEquals(emptyList<String>(), find(line("11211", 0.0)))
         assertEquals(emptyList<String>(), find())
     }
+
+    @Test
+    fun `a free read joins held characters and keeps doubled ones`() {
+        val text = TextProbabilities(
+            LABELS,
+            listOf(
+                frame('A' to 0.9f),
+                frame('A' to 0.9f),
+                frame(),
+                frame('A' to 0.9f),
+                frame('1' to 0.6f)
+            )
+        )
+        assertEquals("AA1", text.freeText)
+    }
 }

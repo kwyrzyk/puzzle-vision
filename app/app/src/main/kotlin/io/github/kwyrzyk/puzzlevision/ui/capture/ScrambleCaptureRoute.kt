@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.kwyrzyk.puzzlevision.DebugLog
 import io.github.kwyrzyk.puzzlevision.core.ocr.FoundScramble
 import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextDetector
 import io.github.kwyrzyk.puzzlevision.core.ocr.ScrambleTextReader
@@ -47,7 +48,16 @@ fun ScrambleCaptureRoute(
             ScrambleTextDetector(
                 reader,
                 puzzle.ocrHints,
-                lengths
+                lengths,
+                onLines = { lines ->
+                    DebugLog.d("ocr") {
+                        DebugLog.fields(
+                            *lines.mapIndexed { idx, (text, isMoves) ->
+                                "line$idx" to (if (isMoves) "moves:" else "other:") + text
+                            }.toTypedArray()
+                        )
+                    }
+                }
             ),
             places
         )
