@@ -39,3 +39,10 @@ repos:
         types: [python]
         files: ^research/
         pass_filenames: false
+
+      - id: ktlint
+        name: ktlint
+        entry: app/gradlew -p app --quiet ktlintCheck
+        language: system
+        files: ^app/.*\.kts?$
+        pass_filenames: false
