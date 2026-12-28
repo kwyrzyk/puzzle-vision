@@ -37,6 +37,6 @@ class Cube3x3ScanTest {
 
     @Test
     fun `default params are read from the file`() {
-        assertEquals(Cube3x3ScanParams(300, 200, 0.2, 0.1, 0.23, 0.4), Cube3x3ScanParams.default())
+        assertEquals(Cube3x3ScanParams(300, 200, 0.2, 0.1, 0.5, 0.4), Cube3x3ScanParams.default())
     }
 }

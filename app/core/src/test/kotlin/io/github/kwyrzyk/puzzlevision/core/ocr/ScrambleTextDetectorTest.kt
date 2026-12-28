@@ -12,7 +12,7 @@ private object Letters : OcrHints {
     override fun group(move: String) = if (move.startsWith("A") && '2' !in move) "A" else null
 }
 
-private const val LABELS = "'12AB "
+private const val LABELS = "'12AB x:"
 
 /** Each character of [text] as one sure frame, then a blank one. */
 private fun sure(text: String) = TextProbabilities(
@@ -143,5 +143,38 @@ class ScrambleTextDetectorTest {
     fun `other text is no scramble`() = runTest {
         assertEquals(emptyList<String>(), find(line("11211", 0.0)))
         assertEquals(emptyList<String>(), find())
+    }
+
+    @Test
+    fun `a free read joins held characters and keeps doubled ones`() {
+        val text = TextProbabilities(
+            LABELS,
+            listOf(
+                frame('A' to 0.9f),
+                frame('A' to 0.9f),
+                frame(),
+                frame('A' to 0.9f),
+                frame('1' to 0.6f)
+            )
+        )
+        assertEquals("AA1", text.freeText)
+    }
+
+    @Test
+    fun `other text before and after the moves is left out`() = runTest {
+        assertEquals(listOf("A B A'"), find(line("xx: A B A'", 0.0)))
+        assertEquals(listOf("A B A'"), find(line("A B A' xx", 0.0)))
+        assertEquals(listOf("A B A'"), find(line("x:A B A'x", 0.0)))
+    }
+
+    @Test
+    fun `a character of no move between moves does not end them`() {
+        assertEquals(listOf("A", "B", "A'"), decode(sure("A B x A'"))?.moves)
+        assertEquals(listOf("AB2", "B", "A"), decode(sure("AB2 x B A"))?.moves)
+    }
+
+    @Test
+    fun `a line mostly of other text is no line of moves`() = runTest {
+        assertEquals(emptyList<String>(), find(line("xxxxxx: A B A'", 0.0)))
     }
 }

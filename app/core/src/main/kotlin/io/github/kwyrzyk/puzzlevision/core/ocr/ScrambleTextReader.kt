@@ -6,7 +6,18 @@ import io.github.kwyrzyk.puzzlevision.core.scan.Point
  * Output of a text recognizer for one line of text: for each frame, left to right, the
  * probabilities of "no new character" and then of each of [labels] (CTC).
  */
-class TextProbabilities(val labels: String, val frames: List<FloatArray>)
+class TextProbabilities(val labels: String, val frames: List<FloatArray>) {
+    /** Read freely: the likeliest of each frame, repeats and "no new character" dropped. */
+    val freeText: String
+        get() {
+            val best = frames.map { frame -> frame.indices.maxBy(frame::get) }
+            return best.filterIndexed { idx, label ->
+                label != 0 && label != best.getOrNull(idx - 1)
+            }
+                .map { labels[it - 1] }
+                .joinToString("")
+        }
+}
 
 /**
  * A line of text on a photo; [y] of its middle and [height] in units common to the photo,

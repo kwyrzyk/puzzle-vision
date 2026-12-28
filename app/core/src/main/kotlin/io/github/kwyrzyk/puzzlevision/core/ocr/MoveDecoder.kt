@@ -2,8 +2,11 @@ package io.github.kwyrzyk.puzzlevision.core.ocr
 
 import kotlin.math.ln
 
-/** [loss]: log probability of the moves less that of the freely read text, 0 at best. */
-internal class DecodedMoves(val moves: List<String>, val loss: Double)
+/**
+ * [loss]: log probability of the moves less that of the freely read text, 0 at best;
+ * [otherFrames]: frames of the text before and after the moves.
+ */
+internal class DecodedMoves(val moves: List<String>, val loss: Double, val otherFrames: Int)
 
 /** Finds the most probable moves of a [grammar] in a read text (Viterbi over CTC frames). */
 internal class MoveDecoder(
@@ -48,21 +51,24 @@ internal class MoveDecoder(
             .maxBy { maxOf(inCharacter[it], inBlank[it]) }
         val score = maxOf(inCharacter[end], inBlank[end])
         if (score == Double.NEGATIVE_INFINITY) return null
-        val states = path(end, inCharacter[end] >= inBlank[end], steps, fromBlank)
-        return DecodedMoves(moves(states), score - text.frames.sumOf { logOf(it.max().toDouble()) })
+        val (states, otherFrames) = path(end, inCharacter[end] >= inBlank[end], steps, fromBlank)
+        val loss = score - text.frames.sumOf { logOf(it.max().toDouble()) }
+        return DecodedMoves(moves(states), loss, otherFrames)
     }
 
-    /** States entered on the way to [end]. */
+    /** States entered on the way to [end], and the frames spent in other text. */
     private fun path(
         end: Int,
         endsInCharacter: Boolean,
         steps: List<IntArray>,
         fromBlank: List<BooleanArray>
-    ): List<Int> {
+    ): Pair<List<Int>, Int> {
         val entered = ArrayDeque<Int>()
         var state = end
         var inCharacter = endsInCharacter
+        var otherFrames = 0
         for (time in steps.indices.reversed()) {
+            if (grammar.isOther[state]) otherFrames++
             val step = steps[time][state]
             if (!inCharacter) {
                 inCharacter = !fromBlank[time][state]
@@ -72,14 +78,14 @@ internal class MoveDecoder(
                 inCharacter = step % 2 == 1
             }
         }
-        return entered
+        return entered to otherFrames
     }
 
     private fun moves(states: List<Int>): List<String> {
         val moves = mutableListOf<StringBuilder>()
         for (state in states) {
             val character = grammar.alphabet[grammar.written[state]]
-            if (character == ' ') continue
+            if (character == ' ' || character == MoveGrammar.OTHER) continue
             if (grammar.startsMove[state]) moves += StringBuilder()
             moves.last().append(character)
         }
@@ -96,12 +102,21 @@ internal class MoveDecoder(
             (alike + character).map(text.labels::indexOf).filter { it >= 0 }.map { it + 1 }
         }
         val bias = alphabet.map { habits.bias[it] ?: 0.0 }
+        val inMoves = alphabet.indices.filter {
+            alphabet[it] != ' ' &&
+                alphabet[it] != MoveGrammar.OTHER
+        }
+        val other = alphabet.indexOf(MoveGrammar.OTHER)
         return text.frames.map { frame ->
+            val characters = columns.map { column -> column.sumOf { frame[it].toDouble() } }
             DoubleArray(alphabet.length + 1) { idx ->
-                if (idx == 0) {
-                    logOf(frame[0].toDouble())
-                } else {
-                    logOf(columns[idx - 1].sumOf { frame[it].toDouble() }) + bias[idx - 1]
+                when (idx) {
+                    0 -> logOf(frame[0].toDouble())
+
+                    // All the rest of the frame: characters of no move and the space.
+                    other + 1 -> logOf(1 - frame[0] - inMoves.sumOf(characters::get))
+
+                    else -> logOf(characters[idx - 1]) + bias[idx - 1]
                 }
             }
         }

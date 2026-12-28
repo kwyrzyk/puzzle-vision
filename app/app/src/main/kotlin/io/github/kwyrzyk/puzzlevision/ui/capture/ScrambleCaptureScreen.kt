@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -319,11 +320,16 @@ private fun BandOverlay(band: ScrambleBand, events: ScrambleCaptureEvents) {
             color = Palette.Text,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodySmall,
-            // Under the band when there is no room above.
+            // Whole above the band, under it when there is no room above.
             modifier = Modifier
-                .offset(y = if (top >= HintRoom) top - HintRoom else bottom + 16.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .layout { measurable, constraints ->
+                    val hint = measurable.measure(constraints)
+                    val above = (top - HintGap).roundToPx() - hint.height
+                    val y = if (above >= 0) above else (bottom + 16.dp).roundToPx()
+                    layout(hint.width, hint.height) { hint.place(0, y) }
+                }
         )
     }
 }
@@ -410,7 +416,9 @@ private fun ShutterButton(enabled: Boolean, onClick: () -> Unit, modifier: Modif
 }
 
 private val Dimmed = Palette.Background.copy(alpha = 0.62f)
-private val HintRoom = 28.dp
+
+/** Between the hint and the top of the band. */
+private val HintGap = 12.dp
 
 private val PREVIEW_EVENTS = ScrambleCaptureEvents({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
 

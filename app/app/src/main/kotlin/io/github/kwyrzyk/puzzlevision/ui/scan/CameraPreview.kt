@@ -1,10 +1,7 @@
 package io.github.kwyrzyk.puzzlevision.ui.scan
 
 import android.util.Size
-import androidx.camera.core.CameraState
-import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.SurfaceOrientedMeteringPointFactory
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -26,6 +23,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.rememberLifecycleOwner
+import io.github.kwyrzyk.puzzlevision.ui.components.TAP_MS
+import io.github.kwyrzyk.puzzlevision.ui.components.awaitOpen
+import io.github.kwyrzyk.puzzlevision.ui.components.focusAndMeter
+import io.github.kwyrzyk.puzzlevision.ui.components.meterExposure
 import java.util.concurrent.Executor
 import kotlinx.coroutines.delay
 
@@ -71,14 +72,14 @@ fun CameraPreview(
             delay(REBIND_MS)
         }
         controller.awaitOpen()
-        controller.meterMiddle()
+        controller.meterExposure()
     }
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
     var tapAt by remember { mutableStateOf<Offset?>(null) }
     LaunchedEffect(tapAt) {
         if (tapAt == null) return@LaunchedEffect
         delay(TAP_MS)
-        controller.meterMiddle()
+        controller.meterExposure()
         tapAt = null
     }
     AndroidView(
@@ -100,40 +101,14 @@ fun CameraPreview(
                     val view = previewView ?: return@detectTapGestures
                     val point = view.meteringPointFactory.createPoint(at.x, at.y)
                     // Focus locks until the middle is metered again.
-                    controller.cameraControl?.startFocusAndMetering(
-                        FocusMeteringAction.Builder(point).disableAutoCancel().build()
-                    )
+                    controller.focusAndMeter(point)
                     tapAt = at
                 }
             }
     )
 }
 
-/** The camera opens once the preview is shown. */
-private suspend fun LifecycleCameraController.awaitOpen() {
-    while (cameraInfo?.cameraState?.value?.type != CameraState.Type.OPEN) delay(CAMERA_WAIT_MS)
-}
-
-/**
- * Exposure from the middle of the frame, kept; focus stays continuous. Without it, bright lamps
- * in view darken the puzzle.
- */
-private fun LifecycleCameraController.meterMiddle() {
-    val point = SurfaceOrientedMeteringPointFactory(1f, 1f).createPoint(0.5f, 0.5f, METERED)
-    cameraControl?.startFocusAndMetering(
-        FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AE).disableAutoCancel().build()
-    )
-}
-
-/** Share of the frame's width and height metered in the middle. */
-private const val METERED = 0.5f
-
-private const val CAMERA_WAIT_MS = 100L
-
 private const val REBIND_MS = 500L
-
-/** ms a tap holds its focus and metering. */
-private const val TAP_MS = 5_000L
 
 /** Preview and analysis of one aspect ratio, so both see the same field of view. */
 private val FOUR_THREE = ResolutionSelector.Builder()

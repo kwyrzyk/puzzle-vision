@@ -17,7 +17,9 @@ class ScrambleTextDetector<in P>(
     private val reader: ScrambleTextReader<P>,
     private val hints: OcrHints,
     private val lengths: IntRange,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** Each line read, freely, and whether it is moves; for the debug log. */
+    private val onLines: (List<Pair<String, Boolean>>) -> Unit = {}
 ) {
     private val grammar by lazy { MoveGrammar(hints) }
     private val moves by lazy { MoveDecoder(grammar, reader.habits) }
@@ -57,7 +59,9 @@ class ScrambleTextDetector<in P>(
     )
 
     private fun scrambles(lines: List<TextLine>): List<Scramble> {
-        val ofMoves = lines.filter { isMoves(it.text, moves) }
+        val kept = lines.map { isMoves(it.text, moves) }
+        onLines(lines.zip(kept) { line, isKept -> line.text.freeText to isKept })
+        val ofMoves = lines.filterIndexed { idx, _ -> kept[idx] }
         if (ofMoves.isEmpty()) return emptyList()
         val height = ofMoves.map { it.height }.median()
         return lineGroups(ofMoves.map { it.y }, height, SCRAMBLE_GAP).flatMap { group ->
@@ -65,9 +69,11 @@ class ScrambleTextDetector<in P>(
         }
     }
 
+    /** Mostly moves, read with few errors. */
     private fun isMoves(text: TextProbabilities, decoder: MoveDecoder): Boolean {
-        val loss = decoder.decode(text)?.loss ?: return false
-        return loss / text.frames.size > MIN_LOSS_PER_FRAME
+        val decoded = decoder.decode(text) ?: return false
+        return decoded.loss / text.frames.size > MIN_LOSS_PER_FRAME &&
+            2 * decoded.otherFrames < text.frames.size
     }
 
     /**
